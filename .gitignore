@@ -5,3 +5,7 @@
 __pycache__/
 *.pyc
 *.log
+
+# Generated import output; source package is tracked.
+/database/import/
+/database/generated/

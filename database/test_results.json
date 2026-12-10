@@ -1,0 +1,53 @@
+{
+  "engine": "PostgreSQL 19.0 (PGlite 0.6.3) on wasm32-unknown-emscripten, compiled by emcc (Emscripten gcc/clang-like replacement + linker emulating GNU ld) 6.0.13 (e13ee988ce3d87a738dd8f3661d02223308c412a), 32-bit",
+  "implementation": "PGlite, validation only; not a dashboard dependency",
+  "wrong_database_guard_rejected": true,
+  "full_import_passed": true,
+  "repeat_import_without_duplicates": true,
+  "telemetry_rows_roundtrip_compared": 24017,
+  "location_rows_roundtrip_compared": 24404,
+  "invalid_control_constraint_passed": true,
+  "foreign_key_constraints_passed": true,
+  "late_failure_rolls_back": true,
+  "production_database_guard": "Tested rejection separately; removed only for PGlite fixed-name execution",
+  "counts": [
+    {
+      "table_name": "laps",
+      "actual_rows": 55,
+      "expected_rows": 55
+    },
+    {
+      "table_name": "telemetry_samples",
+      "actual_rows": 24017,
+      "expected_rows": 24017
+    },
+    {
+      "table_name": "location_samples",
+      "actual_rows": 24404,
+      "expected_rows": 24404
+    },
+    {
+      "table_name": "tyre_stints",
+      "actual_rows": 3,
+      "expected_rows": 3
+    },
+    {
+      "table_name": "pit_stops",
+      "actual_rows": 2,
+      "expected_rows": 2
+    },
+    {
+      "table_name": "sector_events",
+      "actual_rows": 165,
+      "expected_rows": 165
+    },
+    {
+      "table_name": "position_events",
+      "actual_rows": 47,
+      "expected_rows": 47
+    }
+  ],
+  "user_database_executed": false,
+  "zip_reconstruction_identical": true,
+  "package_sha256": "53300ca55436b94365b3266a4e4976478acf2c543e67bb8fb087af1f986eec3f"
+}
