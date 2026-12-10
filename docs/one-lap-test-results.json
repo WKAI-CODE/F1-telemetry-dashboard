@@ -1,0 +1,27 @@
+{
+  "php_version": "PHP 8.4.27 (cli) (built: Oct 21 2026 07:53:46) (NTS)",
+  "postgres_version": "postgres (PostgreSQL) 17.12 (Debian 17.12-0+deb13u1)",
+  "all_55_lap_http_responses_match_reviewed_source": true,
+  "telemetry_rows_compared": 24017,
+  "location_rows_compared": 24404,
+  "preserved_null_throttle": 43,
+  "preserved_null_brake": 70,
+  "invalid_input_http400": true,
+  "method_http405": true,
+  "missing_lap_http404": true,
+  "wrong_password_http500_without_sensitive_details": true,
+  "private_project_files_not_served": true,
+  "read_only_transaction_rejects_writes": true,
+  "browser": {
+    "desktop_lap31": true,
+    "lap32_used_tyres_age4": true,
+    "lap2_calculated_split_label": true,
+    "lap1_provider_only_label": true,
+    "unavailable_controls_show_dashes": true,
+    "failed_load_clears_stale_results": true,
+    "mobile_no_page_overflow": true,
+    "page_errors": []
+  },
+  "windows_php86_launch_tested": false,
+  "user_database_modified_by_assistant": false
+}

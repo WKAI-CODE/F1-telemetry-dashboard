@@ -23,8 +23,8 @@ Development is local on the user's Windows computer using VS Code. PHP 8.6 and i
 
 ## Milestones
 
-1. **Database foundation (current):** import reviewed data and inspect useful SQL queries.
-2. **One-lap data flow:** PHP returns one lap as JSON; the browser displays readings.
+1. **Database foundation (complete):** reviewed data imported; the user inspected laps 28-34 and confirmed the tyre transition.
+2. **One-lap data flow (current):** PHP returns one lap as JSON; the browser displays results, quality labels and a telemetry preview. Needs the user's local browser check.
 3. **One-lap replay:** shared UTC clock, moving map dot and synchronized readings; visually check timing and gap handling.
 4. **Full race:** load/cache data ahead, timeline seeking, lap/pit jumps, tyre states and position changes.
 5. **Battery illustration and polish:** deterministic simulation, arrows, layout and readable quality labels.
