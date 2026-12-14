@@ -33,28 +33,41 @@ export function locationAt(rows, t) {
   };
 }
 
-export function batteryRate(sample) {
-  if (sample.brake === true) return 1.8;
+// Illustrative energy controller, not measured ERS data. Deployment is deliberately
+// faster than recovery; a reserve avoids a battery that sticks at an empty reading.
+export const BATTERY = Object.freeze({
+  start: 65,
+  reserve: 15,
+  charge: 1.4,
+  deploy: 2.8,
+});
+
+export function batteryRate(sample, value = BATTERY.start) {
+  if (sample.brake === true && sample.speed >= 40 && value < 100)
+    return BATTERY.charge;
   if (
     sample.brake === false &&
     sample.throttle !== null &&
-    sample.throttle >= 90 &&
-    sample.speed > 80
+    sample.throttle >= 85 &&
+    sample.speed >= 100 &&
+    value > BATTERY.reserve
   )
-    return -0.65;
+    return -BATTERY.deploy;
   return 0;
 }
 
-// Invented demonstration: 60% start, +1.8 percentage points/s braking,
-// -0.65 points/s at >=90% throttle and >80 km/h. No changes across feed gaps.
 export function buildBattery(samples) {
-  let value = 60;
+  let value = BATTERY.start;
   return samples.map((sample, i) => {
     if (i) {
       const previous = samples[i - 1],
         dt = sample.t - previous.t;
       if (dt <= GAP_LIMIT)
-        value = clamp(value + batteryRate(previous) * dt, 0, 100);
+        value = clamp(
+          value + batteryRate(previous, value) * dt,
+          BATTERY.reserve,
+          100,
+        );
     }
     return value;
   });
@@ -62,16 +75,69 @@ export function buildBattery(samples) {
 
 export function batteryAt(samples, values, t) {
   const i = indexAt(samples, t);
-  if (i < 0) return { value: 60, mode: "HOLD" };
-  const sample = samples[i];
-  const next = samples[i + 1];
-  const dt = t - sample.t;
+  if (i < 0) return { value: BATTERY.start, mode: "HOLD", rate: 0 };
+  const sample = samples[i],
+    next = samples[i + 1],
+    dt = t - sample.t;
   const valid = dt <= GAP_LIMIT && (!next || next.t - sample.t <= GAP_LIMIT);
-  const rate = valid ? batteryRate(sample) : 0;
+  const rate = valid ? batteryRate(sample, values[i]) : 0;
+  const value = clamp(values[i] + rate * dt, BATTERY.reserve, 100);
+  const actualRate = valid ? batteryRate(sample, value) : 0;
+  const atReserve =
+    valid &&
+    value <= BATTERY.reserve &&
+    sample.brake === false &&
+    sample.throttle >= 85 &&
+    sample.speed >= 100;
   return {
-    value: clamp(values[i] + (valid ? rate * dt : 0), 0, 100),
-    mode: rate > 0 ? "CHARGING" : rate < 0 ? "DEPLOYING" : "HOLD",
+    value,
+    mode:
+      actualRate > 0
+        ? "CHARGING"
+        : actualRate < 0
+          ? "DEPLOYING"
+          : atReserve
+            ? "RESERVE"
+            : "HOLD",
+    rate: actualRate,
   };
+}
+
+// Keep the source's positions, including transient duplicate ranks while the
+// feed updates asynchronously. Never invent an ordering to fill those gaps.
+export function fieldAt(field, t, duration) {
+  if (!field?.drivers?.length) return [];
+  const rows = field.drivers.map((driver) => {
+    const event = driver.events[indexAt(driver.events, t)];
+    const finished = t >= duration;
+    const position = finished
+      ? (driver.result?.position ?? event?.position)
+      : event?.position;
+    const result = finished ? driver.result : null;
+    return {
+      ...driver,
+      position: position ?? null,
+      status: result?.dsq
+        ? "DSQ"
+        : result?.dns
+          ? "DNS"
+          : result?.dnf
+            ? "DNF"
+            : "",
+      conflict: false,
+    };
+  });
+  const counts = new Map();
+  for (const row of rows)
+    if (row.position !== null)
+      counts.set(row.position, (counts.get(row.position) ?? 0) + 1);
+  for (const row of rows)
+    row.conflict = row.position !== null && counts.get(row.position) > 1;
+  return rows.sort(
+    (a, b) =>
+      (a.position ?? Infinity) - (b.position ?? Infinity) ||
+      a.number - b.number,
+  );
 }
 
 export function stateAt(data, t) {

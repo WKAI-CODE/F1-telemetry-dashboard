@@ -6,6 +6,7 @@ import {
   buildBattery,
   batteryAt,
   GAP_LIMIT,
+  fieldAt,
 } from "./replay-core.mjs";
 
 const $ = (id) => document.getElementById(id);
@@ -27,6 +28,7 @@ let lastPaint = -Infinity,
   reference = [],
   trackSegments = [];
 let loading = false;
+let positionSignature = "";
 const text = (id, value) => {
   const el = $(id);
   const next = String(value ?? "—");
@@ -123,6 +125,11 @@ function setupSession() {
     $("stints").append(item);
   }
   batteryValues = buildBattery(data.telemetry);
+  $("positions-panel").hidden = !data.field?.drivers?.length;
+  document
+    .querySelector(".workspace")
+    .classList.toggle("without-positions", !data.field?.drivers?.length);
+  text("field-count", data.field?.drivers?.length ?? "—");
   // A clean, complete racing lap supplies the background outline. Actual replay
   // coordinates remain independent, so the car follows the recorded pit lane too.
   const referenceLap =
@@ -162,6 +169,7 @@ function render() {
   text("sector", `S${sector}`);
   text("position", `P${state.position}`);
   text("lap-elapsed", clock(time - lap.start_s, true));
+  text("reported-lap-time", clock(lap.lap_time_s, true));
   if (document.activeElement !== $("lap-jump"))
     $("lap-jump").value = lap.lap_number;
   text("elapsed", clock(time));
@@ -230,9 +238,14 @@ function render() {
     "battery-mode",
     `${battery.mode === "CHARGING" ? "↑ " : battery.mode === "DEPLOYING" ? "↓ " : ""}${battery.mode}`,
   );
+  text(
+    "battery-rate",
+    `${battery.rate > 0 ? "+" : ""}${battery.rate.toFixed(1)}%/s`,
+  );
+  $("battery-panel").dataset.mode = battery.mode;
   $("battery-panel").classList.toggle(
     "energy-active",
-    playing && battery.mode !== "HOLD",
+    playing && ["DEPLOYING", "CHARGING"].includes(battery.mode),
   );
   if (pit)
     text(
@@ -253,6 +266,8 @@ function render() {
     );
   drawMap();
   drawTrace();
+  drawSpeedGauge();
+  renderPositions();
 }
 
 function contextFor(id) {
@@ -322,25 +337,8 @@ function drawMap() {
   ctx.fillRect(sf.x - 3, sf.y - 3, 6, 6);
   ctx.font = "8px Consolas, monospace";
   ctx.fillText("S/F", sf.x - 23, sf.y + 18);
-  const i = indexAt(data.locations, time),
-    from = indexAt(data.locations, time - 4);
-  const trail = data.locations.slice(Math.max(0, from), i + 1);
-  // Split the trail at dropouts rather than drawing a line through a gap.
-  let group = [];
-  for (const p of trail) {
-    if (group.length && p.t - group.at(-1).t > GAP_LIMIT) {
-      strokePath(ctx, group, project, "#f34d58", 3);
-      group = [];
-    }
-    group.push(p);
-  }
-  strokePath(ctx, group, project, "#f34d58", 3);
   if (state.location) {
     const p = project(state.location);
-    ctx.beginPath();
-    ctx.arc(p.x, p.y, 12, 0, Math.PI * 2);
-    ctx.fillStyle = "#f34d5826";
-    ctx.fill();
     ctx.beginPath();
     ctx.arc(p.x, p.y, 5, 0, Math.PI * 2);
     ctx.fillStyle = "#f34d58";
@@ -348,13 +346,6 @@ function drawMap() {
     ctx.strokeStyle = "white";
     ctx.lineWidth = 2;
     ctx.stroke();
-    const lx = clamp(p.x + 14, 5, w - 65),
-      ly = clamp(p.y - 24, 70, h - 40);
-    ctx.fillStyle = "#eb4d58";
-    ctx.fillRect(lx, ly, 59, 21);
-    ctx.fillStyle = "white";
-    ctx.font = "bold 10px Consolas, monospace";
-    ctx.fillText("44 HAM", lx + 7, ly + 14);
     text(
       "map-signal",
       state.location.interpolated
@@ -362,6 +353,111 @@ function drawMap() {
         : "RECORDED POSITION",
     );
   } else text("map-signal", "LOCATION UNAVAILABLE");
+}
+
+function renderPositions() {
+  const rows = fieldAt(data.field, time, data.race.duration_s);
+  if (!rows.length) return;
+  const final = time >= data.race.duration_s;
+  text(
+    "positions-scope",
+    final ? "FINAL CLASSIFICATION" : "RECORDED POSITION FEED",
+  );
+  const conflict = rows.some((r) => r.conflict);
+  text(
+    "positions-note",
+    conflict
+      ? "Source positions updating · duplicate ranks retained"
+      : "All drivers: position only. Hamilton: telemetry + map.",
+  );
+  const signature = JSON.stringify(
+    rows.map((r) => [r.number, r.position, r.status, r.conflict]),
+  );
+  if (signature === positionSignature) return;
+  positionSignature = signature;
+  const items = rows.map((row) => {
+    const li = document.createElement("li");
+    li.className = "position-row";
+    li.classList.toggle("selected", row.number === data.race.car_number);
+    li.classList.toggle("pending", row.conflict);
+    if (row.number === data.race.car_number)
+      li.setAttribute("aria-current", "true");
+    li.style.setProperty("--team-colour", row.colour);
+    li.title = `${row.name} · ${row.team}${row.number === data.race.car_number ? " · Telemetry selected" : " · Position data only"}`;
+    const pos = document.createElement("b");
+    pos.className = "position-rank";
+    pos.textContent = row.position ?? "—";
+    const stripe = document.createElement("i");
+    stripe.className = "team-stripe";
+    const driver = document.createElement("div");
+    driver.className = "position-driver";
+    const code = document.createElement("strong");
+    code.textContent = row.acronym;
+    const team = document.createElement("small");
+    team.textContent = row.team;
+    driver.append(code, team);
+    const status = document.createElement("span");
+    status.className = "position-status";
+    status.textContent = row.status || `#${row.number}`;
+    li.append(pos, stripe, driver, status);
+    return li;
+  });
+  $("positions-list").replaceChildren(...items);
+}
+
+function drawSpeedGauge() {
+  const { ctx, w, h } = contextFor("speed-gauge");
+  // A canvas can briefly be hidden or unlaid-out during resize/loading.
+  if (w < 80 || h < 80) return;
+  const cx = w / 2,
+    cy = h / 2,
+    r = Math.min(w, h) / 2 - 17,
+    start = Math.PI * 0.75,
+    sweep = Math.PI * 1.5;
+  const point = (angle, radius) => ({
+    x: cx + Math.cos(angle) * radius,
+    y: cy + Math.sin(angle) * radius,
+  });
+  ctx.lineWidth = 7;
+  ctx.lineCap = "round";
+  ctx.beginPath();
+  ctx.arc(cx, cy, r, start, start + sweep);
+  ctx.strokeStyle = "#2c3542";
+  ctx.stroke();
+  const value = state?.sample?.speed;
+  if (Number.isFinite(value)) {
+    const end = start + clamp(value / 400, 0, 1) * sweep;
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, start, end);
+    ctx.strokeStyle = "#f34d58";
+    ctx.stroke();
+    const tip = point(end, r);
+    ctx.beginPath();
+    ctx.arc(tip.x, tip.y, 4, 0, Math.PI * 2);
+    ctx.fillStyle = "#fff";
+    ctx.fill();
+  }
+  ctx.lineCap = "butt";
+  for (let speed = 0; speed <= 400; speed += 20) {
+    const angle = start + (speed / 400) * sweep,
+      major = speed % 100 === 0;
+    const a = point(angle, r - 10),
+      b = point(angle, r - (major ? 20 : 15));
+    ctx.strokeStyle = major ? "#9ca7b6" : "#485464";
+    ctx.lineWidth = major ? 1.5 : 1;
+    ctx.beginPath();
+    ctx.moveTo(a.x, a.y);
+    ctx.lineTo(b.x, b.y);
+    ctx.stroke();
+    if (major) {
+      const label = point(angle, r - 30);
+      ctx.font = "8px Consolas, monospace";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillStyle = "#9da9b8";
+      ctx.fillText(String(speed), label.x, label.y);
+    }
+  }
 }
 
 function drawTrace() {
@@ -470,6 +566,7 @@ new ResizeObserver(() => {
   if (data) {
     drawMap();
     drawTrace();
+    drawSpeedGauge();
   }
 }).observe($("circuit"));
 function frame(now) {

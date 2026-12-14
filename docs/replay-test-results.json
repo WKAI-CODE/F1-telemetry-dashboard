@@ -15,12 +15,21 @@
     "missing_controls": "passed",
     "battery_seek_determinism": "passed",
     "failed_load_and_retry": "passed",
-    "javascript_errors": []
+    "full_field_positions": "22 driver rows, source order and end classification passed",
+    "circular_speed_gauge": "passed",
+    "car_art_loaded": "passed",
+    "unavailable_system_panels_removed": "passed",
+    "javascript_errors": [],
+    "hidden_gauge_canvas": "passed"
   },
-  "response_bytes": 2858553,
+  "response_bytes": 2887568,
   "windows_tested_by_agent": false,
   "logic_tests": {
-    "passed": 6,
+    "passed": 7,
     "failed": 0
-  }
+  },
+  "source_field_drivers": 22,
+  "source_field_position_events": 880,
+  "hamilton_field_events_match_database": true,
+  "car_art": "Stylised transparent WebP; loaded in browser check"
 }

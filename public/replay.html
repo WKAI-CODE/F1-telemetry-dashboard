@@ -74,6 +74,30 @@
       </div>
 
       <div class="workspace">
+        <aside
+          class="panel positions-panel"
+          aria-labelledby="positions-heading"
+          id="positions-panel"
+        >
+          <div class="panel-header">
+            <h2 id="positions-heading">RACE POSITIONS</h2>
+            <span class="small-tag" id="field-count">—</span>
+          </div>
+          <div class="positions-subtitle">
+            <span id="positions-scope">RECORDED POSITION FEED</span
+            ><span>HAM telemetry selected</span>
+          </div>
+          <div
+            class="positions-scroll"
+            tabindex="0"
+            aria-label="All driver positions"
+          >
+            <ol id="positions-list" class="positions-list"></ol>
+          </div>
+          <p class="positions-note" id="positions-note">
+            Loading the position records…
+          </p>
+        </aside>
         <section class="panel circuit-panel" aria-labelledby="circuit-heading">
           <div class="panel-header">
             <h2 id="circuit-heading">
@@ -137,15 +161,23 @@
             </h2>
             <span id="sample-status" class="small-tag">WAITING</span>
           </div>
-          <div class="speed-row">
-            <div>
-              <span class="label">SPEED</span>
-              <div class="speed-value">
-                <strong id="speed">—</strong><span>km/h</span>
+          <div class="instrument-row">
+            <div class="speed-gauge">
+              <canvas id="speed-gauge" aria-hidden="true"></canvas>
+              <div class="gauge-reading">
+                <span class="label">SPEED</span><strong id="speed">—</strong
+                ><span class="gauge-unit">km/h</span>
               </div>
             </div>
-            <div class="gear-box">
-              <span class="label">GEAR</span><strong id="gear">—</strong>
+            <div class="instrument-stats">
+              <div class="gear-box">
+                <span class="label">GEAR</span><strong id="gear">—</strong>
+              </div>
+              <div class="recorded-lap">
+                <span class="label">REPORTED LAP TIME</span
+                ><strong id="reported-lap-time">—</strong
+                ><small>Selected lap result</small>
+              </div>
             </div>
           </div>
           <div class="rpm-heading">
@@ -167,112 +199,52 @@
               <div class="meter brake-meter"><span id="brake-fill"></span></div>
             </div>
           </div>
-          <div class="car-systems">
-            <div class="tyre-readout">
-              <span class="label">TYRE COMPOUND</span
-              ><span class="compound-icon" id="compound-icon">—</span
-              ><strong id="compound">—</strong
-              ><span class="tyre-set" id="tyre-set">—</span>
-              <div class="tyre-age">
-                <b id="tyre-age">—</b><span>REPORTED LAPS</span>
+          <div class="car-overview">
+            <figure class="car-portrait">
+              <img
+                src="assets/images/ferrari-panel-44.webp"
+                alt="Stylised top-view Ferrari-red Formula 1 car illustration, number 44"
+                  width="887"
+                  height="1774"
+              />
+              <figcaption>FERRARI-STYLE ILLUSTRATION / 44</figcaption>
+            </figure>
+            <div class="car-readouts">
+              <div class="tyre-card">
+                <span class="label">TYRE SET</span>
+                <div class="tyre-title">
+                  <span class="compound-icon" id="compound-icon">—</span>
+                  <div>
+                    <strong id="compound">—</strong
+                    ><span class="tyre-set" id="tyre-set">—</span>
+                  </div>
+                </div>
+                <div class="tyre-age">
+                  <b id="tyre-age">—</b><span>REPORTED LAPS</span>
+                </div>
+                <small id="tyre-age-note">Lap-end usage, not wear</small>
               </div>
-              <small id="tyre-age-note">Lap-end usage, not wear</small>
+              <div class="battery-panel" id="battery-panel">
+                <div class="battery-heading">
+                  <span class="label">BATTERY</span
+                  ><span class="sim-tag">SIMULATED</span>
+                </div>
+                <div class="battery-value">
+                  <strong id="battery">—</strong><span>%</span>
+                </div>
+                <div class="meter battery-meter">
+                  <span id="battery-fill"></span>
+                </div>
+                <div class="energy-status">
+                  <span id="battery-mode">HOLD</span
+                  ><span id="battery-rate">0.0%/s</span>
+                </div>
+                <p>
+                  Deploys faster than it recovers.<br />15% illustrative energy
+                  reserve.
+                </p>
+              </div>
             </div>
-            <svg
-              class="car-svg"
-              viewBox="0 0 200 340"
-              role="img"
-              aria-labelledby="car-svg-title"
-            >
-              <title id="car-svg-title">
-                Top-view car schematic; tyre rings show the selected compound
-              </title>
-              <defs>
-                <linearGradient id="body-paint" x1="0" x2="1">
-                  <stop stop-color="#8b1722" />
-                  <stop offset=".5" stop-color="#ef4d53" />
-                  <stop offset="1" stop-color="#8b1722" />
-                </linearGradient>
-              </defs>
-              <path class="car-guide" d="M100 0V340M0 86H200M0 252H200" />
-              <path
-                class="car-suspension"
-                d="M45 74L94 100M155 74L106 100M43 94L92 113M157 94L108 113M45 254L84 226M155 254L116 226M44 270L83 242M156 270L117 242"
-              />
-              <g class="tyre-outline">
-                <rect x="20" y="55" width="30" height="54" rx="7" />
-                <rect x="150" y="55" width="30" height="54" rx="7" />
-                <rect x="18" y="233" width="34" height="64" rx="7" />
-                <rect x="148" y="233" width="34" height="64" rx="7" />
-              </g>
-              <path
-                fill="#242932"
-                stroke="#505865"
-                d="M43 25H157V40H120L112 57H88L80 40H43ZM48 305H152V321H48Z"
-              />
-              <path
-                fill="url(#body-paint)"
-                stroke="#fa6b71"
-                stroke-width="1"
-                d="M97 34H103L111 128L131 160L135 232L119 270H81L65 232L69 160L89 128Z"
-              />
-              <path
-                fill="#7b1920"
-                d="M69 161L51 195L58 233L80 250L80 170ZM131 161L149 195L142 233L120 250L120 170Z"
-              />
-              <path
-                fill="#13171d"
-                stroke="#ee6b70"
-                stroke-width="2"
-                d="M89 143Q100 128 111 143L117 178Q100 188 83 178Z"
-              />
-              <path
-                fill="none"
-                stroke="#a1a7b0"
-                stroke-width="4"
-                d="M83 161Q100 142 117 161M100 149V177"
-              />
-              <path
-                stroke="#ff8b8b"
-                stroke-width="2"
-                d="M100 55V122M87 210H113M87 216H113M87 222H113"
-              />
-              <text
-                x="100"
-                y="250"
-                text-anchor="middle"
-                fill="white"
-                font-size="18"
-                font-family="monospace"
-                font-weight="bold"
-              >
-                44
-              </text>
-            </svg>
-            <div class="system-readout">
-              <span class="label">CAR SYSTEMS</span>
-              <div><span>POWER UNIT</span><b>RPM FEED</b></div>
-              <div><span>FRONT WING</span><b class="muted">NO DATA</b></div>
-              <div><span>REAR WING</span><b class="muted">NO DATA</b></div>
-              <small>Visual schematic<br />Health readings unavailable</small>
-            </div>
-          </div>
-          <div class="battery-panel" id="battery-panel">
-            <div class="battery-heading">
-              <span class="label">BATTERY / ENERGY</span
-              ><span class="sim-tag">SIMULATED</span>
-            </div>
-            <div class="battery-value">
-              <strong id="battery">—</strong><span>%</span
-              ><span id="battery-mode">HOLD</span>
-            </div>
-            <div class="meter battery-meter">
-              <span id="battery-fill"></span>
-            </div>
-            <p>
-              Illustration only · charging under braking, deploying under high
-              throttle.
-            </p>
           </div>
         </section>
       </div>
@@ -377,15 +349,21 @@
             calculated. Position comes from position events. Tyre age is the
             selected stint’s reported lap-end usage, not measured wear. The
             compound switches at the recorded pit exit as a display convention;
-            the fitting instant is unknown. All four tyre rings share the
-            reported compound, not individual tyre measurements.
+            the fitting instant is unknown. The car artwork is an illustrative
+            Ferrari-style render; compound is shown in the tyre card, not
+            measured for each tyre.
           </p>
           <p>
-            Battery is an invented illustration: starts at 60%; adds 1.8
-            percentage points/second while braking, subtracts 0.65 points/second
-            above 80 km/h at ≥90% throttle, and is capped at 0–100%. Feed gaps
-            freeze the model. No measured battery, wing state or engine health
-            is available. Seeking always recomputes the same battery state.
+            Battery is an invented illustration: starts at 65%; adds 1.4
+            percentage points/second under braking at ≥40 km/h, subtracts 2.8
+            points/second above 100 km/h at ≥85% throttle with no braking, and
+            holds a 15% reserve. Missing controls and feed gaps freeze the
+            model. Seeking always gives the same value. These are demonstration
+            rules, not measured Ferrari ERS behaviour. The position tower uses a
+            packaged OpenF1 snapshot for this same session; other drivers have
+            positions only. Final classification and DNF/DNS/DSQ labels appear
+            only at replay end. Brief duplicate ranks are retained while source
+            position events update.
           </p>
         </details>
       </footer>

@@ -1235,3 +1235,446 @@ footer summary {
   border-left: 2px solid currentColor;
   border-right: 2px solid currentColor;
 }
+
+/* Position tower and enlarged car instruments. */
+.workspace {
+  grid-template-columns: 185px minmax(0, 1.05fr) minmax(0, 1fr);
+  grid-template-areas: "positions circuit car";
+  align-items: stretch;
+}
+.positions-panel {
+  grid-area: positions;
+}
+.circuit-panel {
+  grid-area: circuit;
+}
+.car-panel {
+  grid-area: car;
+}
+.workspace.without-positions {
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  grid-template-areas: "circuit car";
+}
+.positions-panel .panel-header {
+  padding: 0 12px;
+}
+.positions-panel h2 {
+  font-size: 10px;
+  letter-spacing: 0.7px;
+}
+.positions-subtitle {
+  padding: 13px 12px;
+  border-bottom: 1px solid var(--line);
+  font: 7px/1.8 var(--mono);
+  color: var(--muted);
+  letter-spacing: 0.4px;
+}
+.positions-subtitle span {
+  display: block;
+}
+.positions-subtitle span:last-child {
+  color: var(--red);
+}
+.positions-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.position-row {
+  display: grid;
+  grid-template-columns: 19px 3px minmax(0, 1fr) 27px;
+  align-items: center;
+  column-gap: 8px;
+  padding: 8px 10px;
+  border-bottom: 1px solid #242b34;
+  min-height: 37px;
+}
+.position-row.selected {
+  background: #ed4d5715;
+  box-shadow: inset 2px 0 var(--red);
+}
+.position-rank {
+  font: 700 13px var(--mono);
+  color: #cbd3df;
+  text-align: center;
+}
+.team-stripe {
+  width: 3px;
+  height: 19px;
+  border-radius: 1px;
+  background: var(--team-colour);
+}
+.position-driver {
+  min-width: 0;
+}
+.position-driver strong {
+  font: 700 11px var(--mono);
+  letter-spacing: 0.5px;
+  display: block;
+}
+.position-driver small {
+  display: block;
+  font-size: 7px;
+  color: var(--muted);
+  margin-top: 3px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.position-status {
+  font: 8px var(--mono);
+  color: var(--muted);
+  text-align: right;
+}
+.position-row.selected .position-driver strong,
+.position-row.selected .position-rank {
+  color: var(--red);
+}
+.position-row.pending .position-rank {
+  color: var(--amber);
+}
+.positions-note {
+  font: 8px/1.8 var(--mono);
+  color: var(--muted);
+  margin: 12px;
+}
+.positions-scroll {
+  max-height: 955px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+.circuit-stage {
+  height: 570px;
+}
+.instrument-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 130px;
+  align-items: center;
+  gap: 15px;
+  padding: 12px 22px 0;
+}
+.speed-gauge {
+  position: relative;
+  width: 100%;
+  max-width: 250px;
+  aspect-ratio: 1;
+  margin: auto;
+}
+#speed-gauge {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.gauge-reading {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 38%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  pointer-events: none;
+}
+.gauge-reading .label {
+  font-size: 8px;
+}
+.gauge-reading strong {
+  font: 700 clamp(38px, 3.5vw, 56px)/1.2 var(--mono);
+  letter-spacing: -3px;
+}
+.gauge-unit {
+  font: 10px var(--mono);
+  color: var(--muted);
+}
+.instrument-stats {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  align-items: flex-start;
+}
+.instrument-stats .gear-box {
+  min-height: 73px;
+  width: 75px;
+}
+.instrument-stats .gear-box strong {
+  font-size: 35px;
+}
+.recorded-lap .label {
+  font-size: 8px;
+  line-height: 1.7;
+  letter-spacing: 0.5px;
+}
+.recorded-lap strong {
+  display: block;
+  font: 700 16px var(--mono);
+  margin-top: 6px;
+}
+.recorded-lap small {
+  color: var(--muted);
+  font-size: 8px;
+  display: block;
+  margin-top: 5px;
+}
+.car-overview {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  gap: 12px;
+  padding: 14px 18px 20px;
+  background: radial-gradient(ellipse at 30% 45%, #f34d5809, transparent 65%);
+}
+.car-portrait {
+  margin: 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+.car-portrait img {
+  display: block;
+  width: 100%;
+  height: 445px;
+  object-fit: contain;
+}
+.car-portrait figcaption {
+  font: 6px var(--mono);
+  color: var(--muted);
+  letter-spacing: 0.4px;
+  margin-top: 9px;
+  text-align: center;
+}
+.car-readouts {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 18px;
+  min-width: 0;
+}
+.tyre-card {
+  padding: 16px 13px;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  background: #1a2029;
+}
+.tyre-card > .label {
+  font-size: 8px;
+}
+.tyre-title {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin-top: 12px;
+}
+.tyre-title .compound-icon {
+  flex-shrink: 0;
+  margin: 0;
+  width: 35px;
+  height: 35px;
+  font-size: 20px;
+}
+.tyre-title strong {
+  display: block;
+  font: 700 12px var(--mono);
+}
+.tyre-title .tyre-set {
+  display: block;
+  font-size: 7px;
+  margin-top: 5px;
+  line-height: 1.5;
+}
+.tyre-card .tyre-age {
+  margin-top: 15px;
+  padding-top: 12px;
+  flex-wrap: wrap;
+}
+.tyre-card .tyre-age span {
+  font-size: 7px;
+}
+.tyre-card small {
+  display: block;
+  margin-top: 8px;
+  font: 8px/1.7 var(--mono);
+  color: var(--muted);
+}
+.car-readouts .battery-panel {
+  padding: 15px 13px;
+  border: 1px solid #51472e;
+  border-radius: 3px;
+  background: #e8bf4705;
+}
+.car-readouts .battery-heading {
+  align-items: flex-start;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.car-readouts .battery-heading .label {
+  font-size: 8px;
+}
+.car-readouts .battery-value {
+  margin: 15px 0 11px;
+}
+.car-readouts .battery-value strong {
+  font-size: 32px;
+}
+.car-readouts .battery-panel p {
+  font-size: 8px;
+  line-height: 1.8;
+  margin-top: 12px;
+}
+.energy-status {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-top: 11px;
+}
+.energy-status #battery-mode {
+  font: 9px var(--mono);
+  letter-spacing: 0.7px;
+  color: var(--amber);
+}
+#battery-rate {
+  font: 9px var(--mono);
+  color: var(--muted);
+}
+.battery-panel[data-mode="DEPLOYING"] .battery-meter > span {
+  background: var(--red);
+}
+.battery-panel[data-mode="CHARGING"] .battery-meter > span {
+  background: var(--green);
+}
+.battery-panel[data-mode="DEPLOYING"] #battery-mode {
+  color: var(--red);
+}
+.battery-panel[data-mode="CHARGING"] #battery-mode {
+  color: var(--green);
+}
+@media (min-width: 1600px) {
+  .workspace {
+    grid-template-columns: 205px minmax(0, 1.05fr) minmax(0, 1fr);
+  }
+  .car-portrait img {
+    height: 480px;
+  }
+}
+@media (max-width: 1180px) {
+  .workspace {
+    grid-template-columns: 180px minmax(0, 1fr);
+    grid-template-areas: "positions circuit" "positions car";
+  }
+  .circuit-stage {
+    height: 430px;
+  }
+  .instrument-row {
+    grid-template-columns: minmax(0, 1fr) 180px;
+  }
+  .car-portrait img {
+    height: 500px;
+  }
+  .car-overview {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 25px;
+    padding: 20px 35px;
+  }
+  .car-readouts .battery-panel,
+  .tyre-card {
+    padding: 20px;
+  }
+}
+@media (max-width: 850px) {
+  .workspace,
+  .workspace.without-positions {
+    grid-template-columns: 1fr;
+    grid-template-areas: "circuit" "car" "positions";
+  }
+  .positions-scroll {
+    max-height: 500px;
+  }
+  .positions-panel h2 {
+    font-size: 11px;
+  }
+  .position-row {
+    grid-template-columns: 30px 3px minmax(0, 1fr) 50px;
+    padding: 10px 17px;
+  }
+  .position-driver small {
+    font-size: 9px;
+  }
+  .position-driver strong {
+    font-size: 12px;
+  }
+  .position-status {
+    font-size: 10px;
+  }
+  .positions-note {
+    font-size: 9px;
+  }
+  .positions-subtitle {
+    font-size: 9px;
+  }
+  .circuit-stage {
+    height: 370px;
+  }
+  .gauge-reading strong {
+    font-size: 55px;
+  }
+}
+@media (max-width: 500px) {
+  .instrument-row {
+    grid-template-columns: minmax(0, 1fr) 105px;
+    gap: 4px;
+    padding: 10px 13px 0;
+  }
+  .speed-gauge {
+    max-width: 220px;
+  }
+  .gauge-reading strong {
+    font-size: 43px;
+  }
+  .recorded-lap strong {
+    font-size: 13px;
+  }
+  .recorded-lap .label {
+    font-size: 7px;
+  }
+  .instrument-stats {
+    gap: 13px;
+  }
+  .car-overview {
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    gap: 10px;
+    padding: 15px 13px 20px;
+  }
+  .car-portrait img {
+    height: 390px;
+  }
+  .car-readouts .battery-panel,
+  .tyre-card {
+    padding: 13px 10px;
+  }
+  .tyre-title {
+    gap: 6px;
+  }
+  .tyre-title strong {
+    font-size: 11px;
+  }
+  .tyre-title .compound-icon {
+    width: 30px;
+    height: 30px;
+    font-size: 18px;
+  }
+  .tyre-card .tyre-age span {
+    font-size: 6px;
+  }
+  .circuit-stage {
+    height: 300px;
+  }
+  .strip-stat strong {
+    white-space: nowrap;
+  }
+  .strip-stat small {
+    font-size: 9px;
+  }
+  .lap-clock {
+    min-width: 120px;
+  }
+}

@@ -11,7 +11,7 @@ function fetchReplay(PDO $db): ?array
         $db->exec('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY');
         $db->exec("SET LOCAL TIME ZONE 'UTC'");
         $race = $db->query(<<<'SQL'
-SELECT r.event_name, r.circuit_name, r.event_date, r.total_laps,
+SELECT r.event_name, r.circuit_name, r.event_date, r.total_laps, r.openf1_session_key AS session_key,
        extract(epoch FROM r.replay_end_utc-r.replay_start_utc)::float8 AS duration_s,
        to_char(r.replay_start_utc AT TIME ZONE 'UTC','YYYY-MM-DD"T"HH24:MI:SS.US"Z"') AS start_utc,
        d.full_name AS driver, d.abbreviation, e.car_number, e.team_name, e.grid_position
@@ -20,7 +20,7 @@ JOIN f1.drivers d USING(driver_id)
 WHERE r.race_id=1 AND e.driver_id=1
 SQL)->fetch();
         if ($race === false) { $db->commit(); return null; }
-        foreach (['total_laps','car_number','grid_position'] as $key) $race[$key] = (int) $race[$key];
+        foreach (['total_laps','car_number','grid_position','session_key'] as $key) $race[$key] = (int) $race[$key];
         $race['duration_s'] = (float) $race['duration_s'];
 
         // Fixed identifiers are the single reviewed race/driver supported by version one.
@@ -65,8 +65,19 @@ SQL)->fetchAll();
         if (count($laps) !== $race['total_laps'] || !$telemetry || !$locations || !$stints) {
             throw new RuntimeException('Replay import incomplete.');
         }
+        // Packaged position-only snapshot: no extra database import or live API call.
+        // Do not mix a different event or clock origin into the replay.
+        $field = null;
+        $fieldPath = dirname(__DIR__) . '/data/field-11731.json';
+        if (is_file($fieldPath)) {
+            $snapshot = json_decode(file_get_contents($fieldPath), true, 512, JSON_THROW_ON_ERROR);
+            if (($snapshot['session_key'] ?? null) === $race['session_key']
+                && ($snapshot['replay_start_utc'] ?? null) === $race['start_utc']) {
+                $field = $snapshot;
+            }
+        }
         $db->commit();
-        return compact('race','laps','stints','pits','positions','sectors','telemetry','locations');
+        return compact('race','laps','stints','pits','positions','sectors','telemetry','locations','field');
     } catch (Throwable $error) {
         if ($db->inTransaction()) $db->rollBack();
         throw $error;

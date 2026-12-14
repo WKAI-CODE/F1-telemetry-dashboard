@@ -1,0 +1,11 @@
+# Car illustration
+
+Runtime asset: `public/assets/images/ferrari-panel-44.webp`.
+
+The car is a generated, stylised Ferrari-red F1 illustration for this dashboard. It is not an official manufacturer drawing or a model of a specific homologated chassis. Tyre compound is shown separately in the telemetry card; the artwork uses neutral tyre colours.
+
+The built-in image-generation tool edited the earlier realistic render into a matte technical illustration. The original generated PNG retains transparency; the project asset is a WebP conversion at quality 92 with full-quality alpha, approximately 205 KB. The earlier photographic render is not used by the page.
+
+## Final edit prompt
+
+Edit this car illustration into a premium flat technical UI illustration for a dark Formula 1 telemetry panel. Preserve the directly overhead orthographic view, recognisable detailed F1 silhouette, four tyres, front and rear wing elements, suspension arms, halo, sculpted sidepods, Ferrari-red colour, white accents and number 44. Change its rendering style substantially: clean vector-like geometry, flat matte red surfaces with only two or three controlled shade tones, dark graphite tyres and carbon parts, fine crisp muted red/grey edge lines and simplified mechanical detail. It should look like a polished car illustration built for a sophisticated dark engineering dashboard, between a schematic and a stylised game minimap car. Remove photographic textures, shiny paint, bright reflections, naturalistic lighting, glossy 3D product rendering, embossed badges, microtext and tiny decals. Do not oversimplify into a toy or generic rocket silhouette; preserve the actual F1 car proportions and distinguish wings, cockpit, sidepods and suspension clearly. Red body #ed4d58, darker red shadows #9b2935, charcoal surfaces #202832 and subtle grey lines #647181, restrained white stripe highlights. Tyres neutral graphite with no coloured compound rings. Completely transparent alpha background. One complete car only, centred upright nose pointing to top, full wheels and wings visible with a small transparent margin, no labels, surrounding UI, ground, shadow, glow, border, diagram annotations or watermark. Intended as a subtle integrated illustration rather than a photo cutout.

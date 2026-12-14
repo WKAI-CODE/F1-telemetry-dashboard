@@ -33,15 +33,19 @@ These are build stages, not a fixed calendar schedule. The user chose to finish 
 
 ## Details still adjustable during implementation
 
-The first demonstration starts at 60%, charges at 1.8 percentage points/second while braking, and deploys at 0.65 points/second above 80 km/h with at least 90% throttle and no braking. These invented defaults are adjustable; they do not represent measured ERS behaviour. Seeking gives the same simulated value at the same timestamp. Full rules and gap handling are documented in docs/replay-panel.md.
+The revised demonstration starts at 65%, recovers at 1.4 percentage points/second while braking at at least 40 km/h, and deploys at 2.8 points/second at at least 100 km/h with at least 85% throttle and no braking. It preserves a 15% illustrative energy reserve and shows mode/rate; deployment is twice as fast as recovery. These invented defaults are adjustable; they do not represent measured ERS behaviour. Seeking gives the same simulated value at the same timestamp. Full rules and gap handling are documented in docs/replay-panel.md.
 
 The first browser layout targets a laptop/desktop with a side-by-side circuit/car engineering panel, and stacks on narrow screens. Browser checks cover 390, 768, 1024 and 1440px widths. Further design changes can follow the user's local review.
 
 Exact timing is not certified. Approximate UTC alignment has data cross-checks and the animation has browser checks, but this is not an official engineering tool. Stationary service time and pit-lane duration are different values. The actual tyre-fitting instant remains unknown.
 
-Custom strategy experiments, extra drivers, comparisons, accounts/login, engine health, wing damage/angle displays and measured battery/ERS data are outside the first version.
+A recorded position list now covers all 22 drivers from the same session, with Hamilton highlighted. Telemetry and the map remain Hamilton-only; additional telemetry cars and map dots are future work. Custom strategy experiments, comparisons, accounts/login, engine health, wing damage/angle displays and measured battery/ERS data remain outside this version.
 
 ## Import requirement
 
 The user will receive ready-to-import schema/data files, setup instructions and validation queries. No manual typing of telemetry rows is expected. Recorded, calculated, unavailable and simulated information must remain distinguishable.
 
+
+## Visual feedback incorporated
+
+The map now has a single dot without a trail or halo. A circular speed dial accompanies the numeric speed; a larger stylised Ferrari-red car illustration replaces the small schematic. Data is arranged in separate gear/RPM/pedal and tyre/battery areas. Unavailable wing and health panels are omitted. The original learning page remains separate.
