@@ -28,6 +28,14 @@ The replay is a separate page. Your original HTML/CSS exercises remain in `publi
 
 Playback pauses when the browser tab becomes hidden. At race end it stops; Play then restarts the race. The race data loads once into memory (about 2.9 MB of JSON for the current import), so seeking needs no further database requests. A packaged snapshot adds all 22 drivers’ recorded positions; it requires no new database import. Only Hamilton has telemetry and a map dot. The tower uses the same clock as the replay, highlights Hamilton and retains temporary duplicate source ranks during asynchronous updates. Final classification and DNF/DNS/DSQ labels are displayed only at replay end. On narrow screens the tower follows the car panel and scrolls to expose the full field.
 
+## Screen layout and controls
+
+Desktop windows at least 1000 CSS pixels wide and 640 pixels high use a screen-height layout. The header, driver strip, map, car instruments, controls and compact tyre strategy share one viewport; the page itself does not need scrolling. The position tower can scroll internally on shorter screens. The car and speed dial scale together, and the small trace remains visible. The important readings were checked for clipping as well as viewport bounds.
+
+On narrower or shorter windows, the content remains scrollable for readability but Play/Pause, restart, replay speed and the timeline stay fixed at the bottom. Use **Lap / pit jumps** to expand the secondary controls. Padding follows the dock's actual height so it does not cover the end of the page.
+
+**Full screen** expands the dashboard when the browser supports it; use the same button or Escape to leave. **Data notes** opens an accessible dialog instead of extending the page. Opening notes pauses replay; Close or Escape returns to the panel. Space toggles playback outside form controls and the notes dialog. The timeline has a larger pointer/touch hit area than its visible track.
+
 ## Readings and limitations
 
 Speed, RPM, gear and controls are recorded feed samples, held for at most 1.5 seconds. A missing throttle/brake value stays unavailable and appears as an em dash. Neutral gear zero displays as N. No future telemetry sample is displayed early. There can be a brief wait for the first sample at race start.
@@ -57,7 +65,8 @@ The model is precomputed from race start. Moving backwards and forwards gives th
 | File | Purpose |
 |---|---|
 | `public/replay.html` | Race panel structure, speed dial and car illustration. |
-| `public/assets/replay.css` | Race-style appearance and responsive layout. |
+| `public/assets/replay.css` | Race-style appearance and base responsive layout. |
+| `public/assets/replay-layout.css` | Screen-height desktop arrangement, fixed narrow-screen controls and notes dialog. |
 | `public/assets/replay-core.mjs` | Sample lookup, interpolation, tyres, timing and deterministic battery rules. |
 | `public/assets/replay.mjs` | Playback controls, browser updates and canvas drawing. |
 | `public/api/replay.php` | Read-only JSON endpoint with generic failure responses. |
@@ -69,6 +78,6 @@ The browser uses JavaScript modules (`.mjs`) and must load through PHP's HTTP se
 
 ## Validation
 
-See [replay-test-results.json](replay-test-results.json). The implementation was checked on Linux with PHP 8.4.27, PostgreSQL 17.12 and Chromium 156 using the existing import. All 24,017 telemetry rows and 24,404 location rows were compared against the packaged source CSV. Browser checks cover playback, pause, restart, seeking to the finish, lap/pit jumps, tyre transitions, missing controls, deterministic battery seeking, error/retry and layouts from 390–1440px. The updated checks also cover all 22 driver rows, the position order, final classification, image loading, speed dial and removal of unavailable system panels.
+See [replay-test-results.json](replay-test-results.json). The implementation was checked on Linux with PHP 8.4.27, PostgreSQL 17.12 and Chromium 156 using the existing import. All 24,017 telemetry rows and 24,404 location rows were compared against the packaged source CSV. Browser checks cover playback, pause, restart, seeking to the finish, lap/pit jumps, tyre transitions, missing controls, deterministic battery seeking, error/retry and desktop screen-fit at 1024×768, 1280×640, 1280×720, 1366×768, 1440×900, 1536×864 and 1920×1080, plus docked controls at 390px and 768px widths. Essential readings were checked against both the viewport and their containing panels; Play was checked for obstruction. Dialog, full-screen toggling and expandable jump controls were also exercised. The updated checks also cover all 22 driver rows, the position order, final classification, image loading, speed dial and removal of unavailable system panels.
 
 Run the portable logic tests with `node --test tests/replay-core.test.mjs` if Node.js is available. Node.js is not required to run the dashboard. Your Windows PHP 8.6 setup still needs a local check of the new replay page; earlier screenshots confirmed the separate one-lap page worked.

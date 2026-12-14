@@ -4,7 +4,7 @@ A learning project using Python, PHP, PostgreSQL, HTML, CSS and JavaScript.
 
 ## Current milestone
 
-The race-style replay panel now follows Hamilton through the full imported race: a single moving circuit dot, circular speed dial, enlarged stylised car illustration, synchronized telemetry, timeline controls, pit jumps, recorded tyre changes and a clearly labelled battery illustration. A recorded position tower covers all 22 drivers; Hamilton remains the only telemetry/map car. It uses the existing PHP/PostgreSQL setup; no additional runtime tools are required.
+The race-style replay panel now follows Hamilton through the full imported race: a single moving circuit dot, circular speed dial, enlarged stylised car illustration, synchronized telemetry, timeline controls, pit jumps, recorded tyre changes and a clearly labelled battery illustration. A recorded position tower covers all 22 drivers; Hamilton remains the only telemetry/map car. The desktop dashboard fits one screen, with a full-screen option and controls that remain reachable on smaller windows. It uses the existing PHP/PostgreSQL setup; no additional runtime tools are required.
 
 - [Run the race replay panel](docs/replay-panel.md)
 - Open `http://127.0.0.1:8000/replay.html` after starting the existing development server.

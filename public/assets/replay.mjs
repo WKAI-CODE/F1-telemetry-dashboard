@@ -174,6 +174,10 @@ function render() {
     $("lap-jump").value = lap.lap_number;
   text("elapsed", clock(time));
   if (document.activeElement !== $("timeline")) $("timeline").value = time;
+  $("timeline").style.setProperty(
+    "--played",
+    `${(time / data.race.duration_s) * 100}%`,
+  );
   $("timeline").setAttribute(
     "aria-valuetext",
     `${clock(time)}, lap ${lap.lap_number}`,
@@ -250,13 +254,13 @@ function render() {
   if (pit)
     text(
       "pit-message",
-      `PIT ${pit.stop_number} · LAP ${pit.lap_number} · Lane ${pit.lane_s.toFixed(3)}s · Stationary ${pit.stationary_s === null ? "unavailable" : pit.stationary_s.toFixed(1) + "s"} · Compound display changes at pit exit.`,
+      `PIT ${pit.stop_number} · L${pit.lap_number} · Lane ${pit.lane_s.toFixed(3)}s · Stop ${pit.stationary_s === null ? "—" : pit.stationary_s.toFixed(1) + "s"}`,
     );
   else {
     const completed = data.pits.filter((p) => p.exit_s <= time).length;
     text(
       "pit-message",
-      `${completed} / ${data.pits.length} pit stops completed · Reported compounds shown above. Tyre display switches at pit exit; actual fitting time is unknown.`,
+      `${completed}/${data.pits.length} stops complete${data.pits[completed] ? ` · Next: lap ${data.pits[completed].lap_number}` : " · All recorded stops complete"}`,
     );
   }
   for (const item of $("stints").children)
@@ -307,7 +311,7 @@ function strokePath(ctx, points, project, colour, width, close = false) {
 
 function drawMap() {
   const { ctx, w, h } = contextFor("circuit");
-  if (!reference.length || !state) return;
+  if (!reference.length || !state || w < 90 || h < 90) return;
   // Fit the reference circuit with margins for labels and nearby pit-lane points.
   const xs = reference.map((p) => p.x),
     ys = reference.map((p) => p.y);
@@ -315,10 +319,13 @@ function drawMap() {
     maxX = Math.max(...xs),
     minY = Math.min(...ys),
     maxY = Math.max(...ys);
-  const scale = Math.min((w - 90) / (maxX - minX), (h - 115) / (maxY - minY));
+  const scale = Math.min(
+    (w - 65) / (maxX - minX),
+    (h - (h < 260 ? 65 : 90)) / (maxY - minY),
+  );
   const project = (p) => ({
     x: w / 2 + (p.x - (maxX + minX) / 2) * scale,
-    y: h / 2 + 15 - (p.y - (maxY + minY) / 2) * scale,
+    y: h / 2 + 8 - (p.y - (maxY + minY) / 2) * scale,
   });
   strokePath(ctx, reference, project, "#29333e", 13, true);
   strokePath(ctx, reference, project, "#576471", 5, true);
@@ -449,7 +456,7 @@ function drawSpeedGauge() {
     ctx.moveTo(a.x, a.y);
     ctx.lineTo(b.x, b.y);
     ctx.stroke();
-    if (major) {
+    if (major && w >= 155) {
       const label = point(angle, r - 30);
       ctx.font = "8px Consolas, monospace";
       ctx.textAlign = "center";
@@ -548,6 +555,7 @@ $("lap-form").addEventListener("submit", (e) => {
   if (lap) seek(lap.start_s);
 });
 document.addEventListener("keydown", (e) => {
+  if ($("data-notes").open) return;
   if (
     e.code === "Space" &&
     !e.repeat &&
@@ -591,3 +599,36 @@ function frame(now) {
 }
 requestAnimationFrame(frame);
 load();
+
+// Secondary details stay available without increasing the dashboard's height.
+$("notes-open").addEventListener("click", () => {
+  if (playing) setPlaying(false);
+  $("data-notes").showModal();
+});
+$("notes-close").addEventListener("click", () => $("data-notes").close());
+$("jump-options").addEventListener("click", () => {
+  const open = $("jump-controls").classList.toggle("open");
+  $("jump-options").setAttribute("aria-expanded", String(open));
+});
+
+$("fullscreen").hidden = !document.fullscreenEnabled;
+$("fullscreen").addEventListener("click", async () => {
+  try {
+    if (document.fullscreenElement) await document.exitFullscreen();
+    else await document.documentElement.requestFullscreen();
+  } catch {
+    $("fullscreen").title =
+      "Full screen is unavailable in this browser window.";
+  }
+});
+document.addEventListener("fullscreenchange", () => {
+  const active = Boolean(document.fullscreenElement);
+  text("fullscreen", active ? "Exit full screen" : "Full screen");
+  $("fullscreen").setAttribute("aria-pressed", String(active));
+});
+new ResizeObserver(([entry]) => {
+  document.documentElement.style.setProperty(
+    "--dock-height",
+    `${entry.target.getBoundingClientRect().height}px`,
+  );
+}).observe(document.querySelector(".playback-panel"));

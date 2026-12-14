@@ -8,7 +8,10 @@
   "api_checks": "passed",
   "browser": {
     "engine": "Chromium 156",
-    "desktop_mobile_layout": "passed at 390, 768, 1024 and 1440px",
+    "desktop_mobile_layout": "single-screen at 1024x768, 1280x640, 1280x720, 1366x768, 1440x900, 1536x864, 1920x1080; docked controls at 390 and 768px",
+    "notes_dialog": "passed",
+    "fullscreen_toggle": "passed",
+    "timeline_pointer_seek": "passed",
     "play_pause_seek_restart": "passed",
     "lap_and_pit_jumps": "passed",
     "tyre_switch_at_pit_exit": "passed",
@@ -20,7 +23,8 @@
     "car_art_loaded": "passed",
     "unavailable_system_panels_removed": "passed",
     "javascript_errors": [],
-    "hidden_gauge_canvas": "passed"
+    "essential_readings_unclipped": "passed",
+    "play_button_unobstructed": "passed"
   },
   "response_bytes": 2887568,
   "windows_tested_by_agent": false,
@@ -31,5 +35,5 @@
   "source_field_drivers": 22,
   "source_field_position_events": 880,
   "hamilton_field_events_match_database": true,
-  "car_art": "Stylised transparent WebP; loaded in browser check"
+  "car_art": "Stylised transparent WebP"
 }

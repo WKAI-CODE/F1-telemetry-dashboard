@@ -1,0 +1,846 @@
+/* Screen-height desktop layout. Keep the data and transport controls together. */
+.header-button {
+  color: #bac4d1;
+  background: #1a2029;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  padding: 7px 10px;
+  font: 10px var(--mono);
+}
+.header-button:hover {
+  color: white;
+  border-color: #697587;
+}
+.connection-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.connection-row .load-status {
+  min-width: 0;
+  flex: 1;
+}
+#jump-controls {
+  display: contents;
+}
+#jump-options {
+  display: none;
+}
+.keyboard-hint {
+  color: var(--muted);
+  font: 8px var(--mono);
+}
+
+/* A thin visual track with a larger pointer/touch target. */
+#timeline {
+  appearance: none;
+  height: 20px;
+  margin: 0;
+  background: transparent;
+}
+#timeline::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 3px;
+  background: linear-gradient(
+    to right,
+    var(--red) var(--played, 0%),
+    #3b4553 var(--played, 0%)
+  );
+}
+#timeline::-webkit-slider-thumb {
+  appearance: none;
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: var(--red);
+  margin-top: -4.5px;
+}
+#timeline::-moz-range-track {
+  height: 4px;
+  border-radius: 3px;
+  background: linear-gradient(
+    to right,
+    var(--red) var(--played, 0%),
+    #3b4553 var(--played, 0%)
+  );
+}
+#timeline::-moz-range-thumb {
+  width: 13px;
+  height: 13px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--red);
+}
+
+#data-notes {
+  width: min(680px, 90vw);
+  max-height: 80dvh;
+  color: var(--text);
+  background: #171c24;
+  border: 1px solid #465263;
+  border-radius: 6px;
+  padding: 22px;
+  box-shadow: 0 16px 80px #0009;
+}
+#data-notes::backdrop {
+  background: #05080dbb;
+}
+.notes-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.notes-header h2 {
+  font-size: 16px;
+  margin: 0;
+}
+#data-notes p {
+  font-size: 13px;
+  line-height: 1.8;
+  color: #b3bdca;
+}
+
+@media (min-width: 1000px) and (min-height: 640px) {
+  html,
+  body {
+    height: 100%;
+    overflow: hidden;
+  }
+  .topbar {
+    height: 40px;
+    padding: 0 16px;
+  }
+  .wordmark {
+    font-size: 17px;
+  }
+  .brand-slash {
+    font-size: 22px;
+  }
+  .brand-caption {
+    font-size: 8px;
+  }
+  .top-right {
+    gap: 14px;
+  }
+  .tag {
+    font-size: 8px;
+  }
+  .header-button {
+    padding: 5px 8px;
+    font-size: 9px;
+  }
+  main {
+    height: calc(100dvh - 40px);
+    max-width: none;
+    padding: 8px 16px;
+    display: grid;
+    grid-template-rows: 32px 14px 46px minmax(0, 1fr) 88px 38px 14px;
+    gap: 6px;
+    min-height: 0;
+  }
+  .session-heading {
+    margin: 0;
+    min-width: 0;
+  }
+  .session-heading > div:first-child {
+    display: flex;
+    align-items: baseline;
+    gap: 14px;
+    min-width: 0;
+  }
+  .eyebrow {
+    display: none;
+  }
+  h1 {
+    font-size: 27px;
+    letter-spacing: -1px;
+    flex-shrink: 0;
+  }
+  .session-description {
+    font-size: 9px;
+    margin: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .session-badge {
+    flex-direction: row;
+    align-items: center;
+    gap: 10px;
+    padding-right: 10px;
+  }
+  .session-badge > .label,
+  .session-badge > .muted {
+    display: none;
+  }
+  .session-badge strong {
+    font-size: 15px;
+  }
+  .load-status {
+    margin: 0;
+    font-size: 8px;
+    line-height: 14px;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .retry {
+    min-height: 18px;
+    padding: 1px 7px;
+    margin: 0;
+    font-size: 8px;
+  }
+  .driver-strip {
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+    flex-wrap: nowrap;
+  }
+  .driver-name {
+    padding: 3px 13px;
+    gap: 12px;
+  }
+  .car-number {
+    font-size: 30px;
+    letter-spacing: -3px;
+  }
+  .driver-name h2 {
+    margin-top: 3px;
+    font-size: 13px;
+  }
+  .driver-name .label {
+    font-size: 7px;
+  }
+  .strip-stat {
+    padding: 0 17px;
+    min-width: 80px;
+    margin: 0;
+  }
+  .strip-stat .label {
+    font-size: 7px;
+    letter-spacing: 0.7px;
+  }
+  .strip-stat strong {
+    font-size: 20px;
+    margin-top: 3px;
+    white-space: nowrap;
+  }
+  .strip-stat small {
+    font-size: 10px;
+  }
+  .lap-clock {
+    min-width: 162px;
+  }
+  .lap-clock strong {
+    font-size: 17px;
+  }
+  .track-state {
+    font-size: 8px;
+    margin: 0 12px;
+    padding: 6px 8px;
+  }
+
+  .workspace {
+    min-height: 0;
+    min-width: 0;
+    gap: 10px;
+    grid-template-columns: 140px minmax(0, 1fr) minmax(360px, 1.05fr);
+    grid-template-areas: "positions circuit car";
+  }
+  .workspace.without-positions {
+    grid-template-columns: minmax(0, 1fr) minmax(360px, 1.05fr);
+    grid-template-areas: "circuit car";
+  }
+  .workspace > .panel {
+    min-height: 0;
+    min-width: 0;
+  }
+  .panel-header {
+    height: 30px;
+    min-height: 30px;
+    padding: 0 10px;
+  }
+  .panel h2 {
+    font-size: 9px;
+    letter-spacing: 0.7px;
+  }
+  .panel-index {
+    font-size: 8px;
+    margin-right: 6px;
+  }
+  .small-tag {
+    font-size: 6px;
+    letter-spacing: 0.4px;
+  }
+  .positions-panel {
+    display: grid;
+    grid-template-rows: 30px 24px minmax(0, 1fr) 26px;
+  }
+  .positions-panel .panel-header {
+    padding: 0 8px;
+  }
+  .positions-panel h2 {
+    font-size: 8px;
+    letter-spacing: 0.3px;
+  }
+  .positions-subtitle {
+    padding: 3px 8px;
+    font-size: 6px;
+    line-height: 1.4;
+  }
+  .positions-scroll {
+    min-height: 0;
+    max-height: none;
+    overflow-y: auto;
+  }
+  .positions-list {
+    height: 100%;
+    display: grid;
+    grid-template-rows: repeat(22, minmax(16px, 1fr));
+  }
+  .position-row {
+    grid-template-columns: 17px 2px minmax(0, 1fr) 24px;
+    column-gap: 6px;
+    min-height: 16px;
+    padding: 0 7px;
+  }
+  .position-rank {
+    font-size: 10px;
+  }
+  .position-driver strong {
+    font-size: 9px;
+  }
+  .position-driver small {
+    display: none;
+  }
+  .position-status {
+    font-size: 7px;
+  }
+  .team-stripe {
+    height: 12px;
+    width: 2px;
+  }
+  .positions-note {
+    margin: 3px 7px;
+    font-size: 6px;
+    line-height: 1.5;
+  }
+
+  .circuit-panel {
+    display: flex;
+    flex-direction: column;
+  }
+  .circuit-stage {
+    flex: 1;
+    min-height: 0;
+    height: auto;
+  }
+  .circuit-stage canvas {
+    position: absolute;
+    inset: 0;
+  }
+  .map-caption {
+    top: 9px;
+    left: 10px;
+    font-size: 6px;
+    gap: 6px;
+  }
+  .map-caption strong {
+    font-size: 6px;
+  }
+  .map-cross {
+    font-size: 15px;
+  }
+  .map-corner {
+    bottom: 7px;
+    left: 10px;
+    right: 10px;
+    font-size: 7px;
+  }
+  .map-watermark {
+    font-size: 45px;
+    bottom: 10px;
+  }
+  .split-caption {
+    flex-shrink: 0;
+    padding-top: 6px;
+    margin: 0 10px;
+    font-size: 6px;
+  }
+  .sector-grid {
+    flex-shrink: 0;
+    margin: 0 10px;
+    padding: 8px 0;
+  }
+  .sector-grid > div {
+    padding: 0 10px;
+  }
+  .sector-grid .label {
+    font-size: 7px;
+    letter-spacing: 0.4px;
+  }
+  .sector-grid strong {
+    font-size: 16px;
+    margin: 5px 0 3px;
+  }
+  .sector-grid small {
+    font-size: 7px;
+  }
+  .trace-header {
+    flex-shrink: 0;
+    margin: 7px 10px 0;
+  }
+  .trace-header .label,
+  .trace-key {
+    font-size: 6px;
+  }
+  #speed-trace {
+    flex-shrink: 0;
+    width: calc(100% - 20px);
+    height: 30px;
+    margin: 4px 10px 7px;
+  }
+
+  .car-panel {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1.1fr) minmax(0, 1.5fr);
+    grid-template-rows: 30px minmax(0, 1fr) 16px 5px 40px;
+  }
+  .car-panel > .panel-header {
+    grid-column: 1 / -1;
+    grid-row: 1;
+  }
+  .instrument-row {
+    grid-column: 1;
+    grid-row: 2;
+    padding: 6px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 9px;
+    min-height: 0;
+  }
+  .speed-gauge {
+    width: min(100%, 22dvh, 170px);
+    max-width: 170px;
+    flex: 0 1 auto;
+    margin: 0;
+  }
+  .gauge-reading {
+    top: 38%;
+  }
+  .gauge-reading .label {
+    font-size: 6px;
+  }
+  .gauge-reading strong {
+    font-size: clamp(29px, 3vw, 43px);
+    line-height: 1.15;
+    letter-spacing: -2px;
+  }
+  .gauge-unit {
+    font-size: 8px;
+  }
+  .instrument-stats {
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+  }
+  .instrument-stats .gear-box {
+    width: 40px;
+    min-height: 0;
+    padding: 4px 5px;
+    flex-shrink: 0;
+  }
+  .gear-box .label {
+    font-size: 6px;
+  }
+  .instrument-stats .gear-box strong {
+    font-size: 23px;
+    line-height: 1;
+    margin-top: 3px;
+  }
+  .recorded-lap .label {
+    font-size: 6px;
+    letter-spacing: 0;
+  }
+  .recorded-lap strong {
+    font-size: 12px;
+    margin-top: 4px;
+  }
+  .recorded-lap small {
+    font-size: 6px;
+    margin-top: 3px;
+  }
+  .rpm-heading {
+    grid-column: 1;
+    grid-row: 3;
+    margin: 0 7px;
+    font-size: 10px;
+  }
+  .rpm-heading .label {
+    font-size: 7px;
+    letter-spacing: 0;
+  }
+  .rpm-lights {
+    grid-column: 1;
+    grid-row: 4;
+    margin: 0 7px;
+    gap: 2px;
+    height: 5px;
+  }
+  .pedals {
+    grid-column: 1;
+    grid-row: 5;
+    margin: 0;
+    padding: 9px 7px 7px;
+    border: 0;
+    gap: 8px;
+  }
+  .meter-label {
+    margin-bottom: 5px;
+    font-size: 9px;
+  }
+  .meter-label .label {
+    font-size: 7px;
+  }
+  .pedals .meter {
+    height: 4px;
+  }
+  .car-overview {
+    display: contents;
+  }
+  .car-portrait {
+    grid-column: 2;
+    grid-row: 2 / -1;
+    min-height: 0;
+    padding: 9px 2px;
+    overflow: hidden;
+  }
+  .car-portrait img {
+    width: 100%;
+    height: calc(100% - 16px);
+    min-height: 0;
+    object-fit: contain;
+  }
+  .car-portrait figcaption {
+    font-size: 5px;
+    margin-top: 5px;
+    line-height: 1.5;
+  }
+  .car-readouts {
+    grid-column: 3;
+    grid-row: 2 / -1;
+    min-height: 0;
+    gap: 8px;
+    padding: 8px;
+    justify-content: center;
+  }
+  .tyre-card,
+  .car-readouts .battery-panel {
+    padding: 9px;
+  }
+  .tyre-card > .label,
+  .car-readouts .battery-heading .label {
+    font-size: 7px;
+  }
+  .tyre-title {
+    margin-top: 8px;
+    gap: 6px;
+  }
+  .tyre-title .compound-icon {
+    width: 27px;
+    height: 27px;
+    font-size: 16px;
+    border-width: 2px;
+  }
+  .tyre-title strong {
+    font-size: 10px;
+  }
+  .tyre-title .tyre-set {
+    font-size: 6px;
+    margin-top: 3px;
+  }
+  .tyre-card .tyre-age {
+    margin-top: 9px;
+    padding-top: 7px;
+    gap: 5px;
+  }
+  .tyre-age b {
+    font-size: 22px;
+  }
+  .tyre-card .tyre-age span {
+    font-size: 6px;
+  }
+  .tyre-card small {
+    font-size: 6px;
+    margin-top: 5px;
+    line-height: 1.5;
+  }
+  .car-readouts .battery-value {
+    margin: 9px 0;
+  }
+  .car-readouts .battery-value strong {
+    font-size: 27px;
+  }
+  .sim-tag {
+    font-size: 6px;
+    padding: 2px 3px;
+    letter-spacing: 0.5px;
+  }
+  .energy-status {
+    margin-top: 8px;
+    gap: 4px;
+  }
+  .energy-status #battery-mode {
+    font-size: 8px;
+    letter-spacing: 0.3px;
+  }
+  #battery-rate {
+    font-size: 7px;
+  }
+  .car-readouts .battery-panel p {
+    display: none;
+  }
+
+  .playback-panel {
+    margin: 0;
+    padding: 7px 12px;
+    display: grid;
+    grid-template-rows: 14px 20px minmax(0, 1fr);
+    row-gap: 3px;
+  }
+  .playback-top > span {
+    font-size: 10px;
+  }
+  .timeline-wrap {
+    height: 20px;
+    margin: 0;
+  }
+  input[type="range"] {
+    margin: 4px 0;
+  }
+  .pit-marker {
+    top: 16px;
+    height: 3px;
+  }
+  .timeline-labels {
+    display: none;
+  }
+  .playback-buttons {
+    margin: 0;
+    gap: 12px;
+    flex-wrap: nowrap;
+  }
+  .button,
+  select,
+  input[type="number"] {
+    min-height: 28px;
+    padding: 6px 10px;
+    font-size: 9px;
+  }
+  .play-button {
+    min-width: 90px;
+  }
+  .icon-button {
+    font-size: 18px;
+  }
+  #lap-form label {
+    font-size: 8px;
+  }
+  #lap-jump {
+    width: 58px;
+  }
+  .pit-buttons {
+    width: auto;
+  }
+  .pit-buttons button {
+    font-size: 8px;
+  }
+  .strategy-panel {
+    margin: 0;
+    display: grid;
+    grid-template-columns: 135px minmax(0, 1fr) minmax(180px, 0.75fr);
+    gap: 8px;
+    align-items: center;
+  }
+  .strategy-panel .panel-header {
+    border: 0;
+    padding: 0 10px;
+    height: auto;
+    min-height: 0;
+  }
+  .strategy-panel h2 {
+    font-size: 7px;
+    line-height: 1.5;
+    letter-spacing: 0.2px;
+  }
+  .strategy-panel .small-tag {
+    display: none;
+  }
+  .stints {
+    padding: 0;
+    gap: 3px;
+  }
+  .stint {
+    padding: 4px 7px;
+    border-top-width: 2px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 3px 8px;
+  }
+  .stint strong {
+    font-size: 7px;
+  }
+  .stint span {
+    font-size: 6px;
+    margin: 0;
+  }
+  .pit-message {
+    margin: 0 9px 0 0;
+    font-size: 7px;
+    line-height: 1.5;
+  }
+  footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin: 0;
+    gap: 12px;
+    overflow: hidden;
+  }
+  footer > p {
+    margin: 0;
+    font-size: 7px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .keyboard-hint {
+    font-size: 7px;
+    white-space: nowrap;
+  }
+}
+
+/* On phones or short windows, allow readable content but keep transport docked. */
+@media (max-width: 999px), (max-height: 639px) {
+  body {
+    padding-bottom: calc(var(--dock-height, 130px) + 18px);
+  }
+  .topbar {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+  .brand-caption,
+  .top-right .tag {
+    display: none;
+  }
+  .top-right {
+    gap: 7px;
+  }
+  .header-button {
+    font-size: 8px;
+    padding: 6px 7px;
+  }
+  .quiet-link {
+    font-size: 8px;
+  }
+  .session-heading {
+    margin-bottom: 12px;
+  }
+  .connection-row {
+    margin-bottom: 12px;
+  }
+  .connection-row .load-status {
+    margin: 0;
+    font-size: 9px;
+  }
+  .playback-panel {
+    position: fixed;
+    z-index: 20;
+    bottom: 8px;
+    left: 8px;
+    right: 8px;
+    padding: 10px 12px;
+    margin: 0;
+    box-shadow: 0 -10px 35px #0008;
+    background: #171d25f5;
+    backdrop-filter: blur(10px);
+  }
+  .playback-top h2 {
+    font-size: 8px;
+  }
+  .playback-top > span {
+    font-size: 10px;
+  }
+  .timeline-wrap {
+    height: 22px;
+    margin: 8px 0 0;
+  }
+  .pit-marker {
+    top: 12px;
+  }
+  .timeline-labels {
+    display: none;
+  }
+  .playback-buttons {
+    margin-top: 7px;
+    gap: 7px;
+  }
+  .transport {
+    width: auto;
+    flex: 1;
+    gap: 6px;
+  }
+  .transport select {
+    margin-left: 0;
+  }
+  .playback-buttons .button,
+  .playback-buttons select,
+  .playback-buttons input {
+    min-height: 32px;
+    padding: 7px 8px;
+    font-size: 9px;
+  }
+  .playback-buttons .icon-button {
+    font-size: 19px;
+  }
+  .play-button {
+    min-width: 77px;
+  }
+  #jump-options {
+    display: block;
+    font-size: 8px;
+  }
+  #jump-controls {
+    display: none;
+    width: 100%;
+  }
+  #jump-controls.open {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    border-top: 1px solid var(--line);
+    padding-top: 8px;
+  }
+  #jump-controls #lap-form {
+    width: 100%;
+    margin: 0;
+  }
+  #jump-controls #lap-jump {
+    flex: 1;
+  }
+  #jump-controls .pit-buttons {
+    width: 100%;
+  }
+  footer {
+    margin-bottom: 5px;
+  }
+  .keyboard-hint {
+    display: none;
+  }
+}

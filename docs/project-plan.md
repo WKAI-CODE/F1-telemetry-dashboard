@@ -49,3 +49,7 @@ The user will receive ready-to-import schema/data files, setup instructions and 
 ## Visual feedback incorporated
 
 The map now has a single dot without a trail or halo. A circular speed dial accompanies the numeric speed; a larger stylised Ferrari-red car illustration replaces the small schematic. Data is arranged in separate gear/RPM/pedal and tyre/battery areas. Unavailable wing and health panels are omitted. The original learning page remains separate.
+
+## Screen-fit refinement
+
+The desktop panel now uses one viewport at widths from 1000px and heights from 640px, with a compact header, map, car instruments, persistent playback row and slim strategy strip. On smaller windows the main content scrolls while a fixed control dock keeps playback usable; lap/pit jump controls expand on demand. Detailed data notes moved into a dialog, and a full-screen toggle provides more space. Tests cover 1024×768 through 1920×1080 desktop layouts and 390/768px dock behaviour, including clipping, visible controls, dialog and full-screen actions.
