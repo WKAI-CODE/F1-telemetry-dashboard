@@ -40,7 +40,11 @@ On narrower or shorter windows, the content remains scrollable for readability b
 
 Speed, RPM, gear and controls are recorded feed samples, held for at most 1.5 seconds. A missing throttle/brake value stays unavailable and appears as an em dash. Neutral gear zero displays as N. No future telemetry sample is displayed early. There can be a brief wait for the first sample at race start.
 
-The map outline is derived from a complete racing lap (lap 10); sector colours use that lap's approximate sector events. The moving dot follows full-race approximate feed coordinates, including pit visits. Nearby locations are linearly interpolated for visual motion; long gaps are not bridged. This is neither surveyed GPS nor certified timing. Only a single dot is drawn: there is no trailing path, glow or floating name bubble. Source X/Y orientation is preserved, with Y flipped for canvas display.
+The map outline is derived from a complete racing lap (lap 10). For display, approximate locations are projected onto continuous circuit segments rather than the individual sample points. This keeps the opening offset from appearing as a pit start and avoids treating small feed offsets as off-track motion. A brief opening feed delay (at most 1.5 seconds) uses the first aligned location as a starting anchor; telemetry still waits for its own timestamp.
+
+A distinct schematic pit route is derived from the first recorded pit visit. It has eased approaches starting three seconds before pit entry and ending eight seconds after pit exit, plus light corner smoothing and a minimum lateral separation for readability. Both visits use this same visible route. The dot is interpolated between aligned samples and projected back onto the visible line, so it stays on the circuit or pit path through corners. Long feed gaps still show unavailable. The map bounds include the pit route. This is a schematic display convention, not a surveyed lane width, verified grid location or exact physical trajectory. Raw API/database coordinates, telemetry values and timestamps remain unchanged.
+
+Hamilton's dot and position row turn amber during the recorded entry-to-exit interval, and his row shows **IN PIT**. The badge disappears at pit exit even while the display's exit-merge transition continues. Other drivers have position-only data, so their pit state is not inferred. Circuit/pit geometry is calculated once when loading the replay; there is still one moving dot and no tail or glow.
 
 The three sector cards are the selected lap's archived results, including splits later in that lap. They are explicitly labelled **REPORTED LAP RESULTS**, rather than presented as splits already completed in the replay. Official lap durations are not used to stretch or rescale the sample clock. Position uses recorded position events, not the future position at lap end.
 
@@ -67,6 +71,7 @@ The model is precomputed from race start. Moving backwards and forwards gives th
 | `public/replay.html` | Race panel structure, speed dial and car illustration. |
 | `public/assets/replay.css` | Race-style appearance and base responsive layout. |
 | `public/assets/replay-layout.css` | Screen-height desktop arrangement, fixed narrow-screen controls and notes dialog. |
+| `public/assets/replay-map.mjs` | Circuit alignment, schematic pit route and smooth display positions; leaves raw data untouched. |
 | `public/assets/replay-core.mjs` | Sample lookup, interpolation, tyres, timing and deterministic battery rules. |
 | `public/assets/replay.mjs` | Playback controls, browser updates and canvas drawing. |
 | `public/api/replay.php` | Read-only JSON endpoint with generic failure responses. |
@@ -80,4 +85,6 @@ The browser uses JavaScript modules (`.mjs`) and must load through PHP's HTTP se
 
 See [replay-test-results.json](replay-test-results.json). The implementation was checked on Linux with PHP 8.4.27, PostgreSQL 17.12 and Chromium 156 using the existing import. All 24,017 telemetry rows and 24,404 location rows were compared against the packaged source CSV. Browser checks cover playback, pause, restart, seeking to the finish, lap/pit jumps, tyre transitions, missing controls, deterministic battery seeking, error/retry and desktop screen-fit at 1024×768, 1280×640, 1280×720, 1366×768, 1440×900, 1536×864 and 1920×1080, plus docked controls at 390px and 768px widths. Essential readings were checked against both the viewport and their containing panels; Play was checked for obstruction. Dialog, full-screen toggling and expandable jump controls were also exercised. The updated checks also cover all 22 driver rows, the position order, final classification, image loading, speed dial and removal of unavailable system panels.
 
-Run the portable logic tests with `node --test tests/replay-core.test.mjs` if Node.js is available. Node.js is not required to run the dashboard. Your Windows PHP 8.6 setup still needs a local check of the new replay page; earlier screenshots confirmed the separate one-lap page worked.
+Run the portable logic tests with `node --test tests/replay-core.test.mjs tests/replay-map.test.mjs` if Node.js is available. Node.js is not required to run the dashboard. Your Windows PHP 8.6 setup still needs a local check of the new replay page; earlier screenshots confirmed the separate one-lap page worked.
+
+The latest balance refinement enlarges the desktop position tower, ranks/acronyms and key labels while preserving the screen-fit layout. On short windows the position list can scroll internally. Added checks cover the visible starting dot, both Hamilton pit badges, badge clearing at exit, continuous pit joins, and display alignment without raw-data mutation.

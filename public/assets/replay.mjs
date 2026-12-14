@@ -8,6 +8,7 @@ import {
   GAP_LIMIT,
   fieldAt,
 } from "./replay-core.mjs";
+import { buildMapModel, mapPositionAt } from "./replay-map.mjs";
 
 const $ = (id) => document.getElementById(id);
 const compoundColours = {
@@ -28,6 +29,7 @@ let lastPaint = -Infinity,
   reference = [],
   trackSegments = [];
 let loading = false;
+let mapModel = null;
 let positionSignature = "";
 const text = (id, value) => {
   const el = $(id);
@@ -135,6 +137,7 @@ function setupSession() {
   const referenceLap =
     data.laps.find((l) => l.lap_number === 10) ?? data.laps[0];
   reference = data.locations.filter((p) => p.lap === referenceLap.lap_number);
+  mapModel = buildMapModel(data, reference);
   const events = data.sectors.filter(
     (s) => s.lap_number === referenceLap.lap_number && s.t !== null,
   );
@@ -313,8 +316,8 @@ function drawMap() {
   const { ctx, w, h } = contextFor("circuit");
   if (!reference.length || !state || w < 90 || h < 90) return;
   // Fit the reference circuit with margins for labels and nearby pit-lane points.
-  const xs = reference.map((p) => p.x),
-    ys = reference.map((p) => p.y);
+  const xs = mapModel.bounds.map((p) => p.x),
+    ys = mapModel.bounds.map((p) => p.y);
   const minX = Math.min(...xs),
     maxX = Math.max(...xs),
     minY = Math.min(...ys),
@@ -327,8 +330,8 @@ function drawMap() {
     x: w / 2 + (p.x - (maxX + minX) / 2) * scale,
     y: h / 2 + 8 - (p.y - (maxY + minY) / 2) * scale,
   });
-  strokePath(ctx, reference, project, "#29333e", 13, true);
-  strokePath(ctx, reference, project, "#576471", 5, true);
+  strokePath(ctx, reference, project, "#29333e", 10, true);
+  strokePath(ctx, reference, project, "#576471", 4, true);
   ["#ef5762", "#aa9ef8", "#52b7c2"].forEach((colour, i) =>
     strokePath(ctx, trackSegments[i], project, colour, 2),
   );
@@ -344,20 +347,32 @@ function drawMap() {
   ctx.fillRect(sf.x - 3, sf.y - 3, 6, 6);
   ctx.font = "8px Consolas, monospace";
   ctx.fillText("S/F", sf.x - 23, sf.y + 18);
-  if (state.location) {
-    const p = project(state.location);
+  if (mapModel.pitRoute.length) {
+    strokePath(ctx, mapModel.pitRoute, project, "#33303a", 6);
+    strokePath(ctx, mapModel.pitRoute, project, "#c8a35d", 2);
+    const label = project(
+      mapModel.pitRoute[Math.floor(mapModel.pitRoute.length * 0.55)],
+    );
+    ctx.fillStyle = "#e2c17c";
+    ctx.font = "8px Consolas, monospace";
+    ctx.fillText("PIT", label.x + 5, label.y - 8);
+  }
+  const location = mapPositionAt(mapModel, time);
+  $("circuit")
+    .closest(".circuit-panel")
+    .classList.toggle("in-pit", Boolean(state.pit));
+  if (location) {
+    const p = project(location);
     ctx.beginPath();
     ctx.arc(p.x, p.y, 5, 0, Math.PI * 2);
-    ctx.fillStyle = "#f34d58";
+    ctx.fillStyle = state.pit ? "#f2c764" : "#f34d58";
     ctx.fill();
     ctx.strokeStyle = "white";
-    ctx.lineWidth = 2;
+    ctx.lineWidth = 1.5;
     ctx.stroke();
     text(
       "map-signal",
-      state.location.interpolated
-        ? "INTERPOLATED POSITION"
-        : "RECORDED POSITION",
+      state.pit ? "PIT ROUTE · APPROX." : "TRACK-ALIGNED · APPROX.",
     );
   } else text("map-signal", "LOCATION UNAVAILABLE");
 }
@@ -377,9 +392,10 @@ function renderPositions() {
       ? "Source positions updating · duplicate ranks retained"
       : "All drivers: position only. Hamilton: telemetry + map.",
   );
-  const signature = JSON.stringify(
+  const signature = JSON.stringify([
+    Boolean(state.pit),
     rows.map((r) => [r.number, r.position, r.status, r.conflict]),
-  );
+  ]);
   if (signature === positionSignature) return;
   positionSignature = signature;
   const items = rows.map((row) => {
@@ -387,6 +403,8 @@ function renderPositions() {
     li.className = "position-row";
     li.classList.toggle("selected", row.number === data.race.car_number);
     li.classList.toggle("pending", row.conflict);
+    const inPit = row.number === data.race.car_number && Boolean(state.pit);
+    li.classList.toggle("in-pit", inPit);
     if (row.number === data.race.car_number)
       li.setAttribute("aria-current", "true");
     li.style.setProperty("--team-colour", row.colour);
@@ -405,7 +423,10 @@ function renderPositions() {
     driver.append(code, team);
     const status = document.createElement("span");
     status.className = "position-status";
-    status.textContent = row.status || `#${row.number}`;
+    status.textContent = inPit ? "IN PIT" : row.status || `#${row.number}`;
+    status.classList.toggle("pit-badge", inPit);
+    if (inPit)
+      li.title += ` · In pit lane (recorded stop ${state.pit.stop_number})`;
     li.append(pos, stripe, driver, status);
     return li;
   });

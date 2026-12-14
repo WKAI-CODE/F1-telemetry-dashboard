@@ -12,6 +12,8 @@
     "notes_dialog": "passed",
     "fullscreen_toggle": "passed",
     "timeline_pointer_seek": "passed",
+    "pit_row_badge": "both visits and pit exit passed",
+    "opening_map_dot": "visible on aligned circuit",
     "play_pause_seek_restart": "passed",
     "lap_and_pit_jumps": "passed",
     "tyre_switch_at_pit_exit": "passed",
@@ -29,11 +31,17 @@
   "response_bytes": 2887568,
   "windows_tested_by_agent": false,
   "logic_tests": {
-    "passed": 7,
+    "passed": 10,
     "failed": 0
   },
   "source_field_drivers": 22,
   "source_field_position_events": 880,
   "hamilton_field_events_match_database": true,
-  "car_art": "Stylised transparent WebP"
+  "map_geometry_checks": {
+    "raw_locations_unchanged": true,
+    "opening_on_circuit": true,
+    "pit_route_joins_on_track": true,
+    "dot_follows_visible_pit_route": true,
+    "short_step_join_check": "passed for both recorded visits"
+  }
 }

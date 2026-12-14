@@ -53,3 +53,7 @@ The map now has a single dot without a trail or halo. A circular speed dial acco
 ## Screen-fit refinement
 
 The desktop panel now uses one viewport at widths from 1000px and heights from 640px, with a compact header, map, car instruments, persistent playback row and slim strategy strip. On smaller windows the main content scrolls while a fixed control dock keeps playback usable; lap/pit jump controls expand on demand. Detailed data notes moved into a dialog, and a full-screen toggle provides more space. Tests cover 1024×768 through 1920×1080 desktop layouts and 390/768px dock behaviour, including clipping, visible controls, dialog and full-screen actions.
+
+## Position and map refinement
+
+The position tower is wider, with larger driver/rank text and better-balanced key labels. Map locations are now aligned to the circuit centreline for display, including the opening position. A visible schematic pit route, eased transitions and light path smoothing keep the dot on a coherent route through both visits. Hamilton's position row shows IN PIT during the recorded entry/exit windows; other drivers remain position-only. Raw samples and UTC timings are unchanged. The map alignment and lane separation are explicitly approximate display conventions.

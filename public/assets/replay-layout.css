@@ -219,7 +219,7 @@
     margin: 0;
   }
   .strip-stat .label {
-    font-size: 7px;
+    font-size: 8px;
     letter-spacing: 0.7px;
   }
   .strip-stat strong {
@@ -246,7 +246,7 @@
     min-height: 0;
     min-width: 0;
     gap: 10px;
-    grid-template-columns: 140px minmax(0, 1fr) minmax(360px, 1.05fr);
+    grid-template-columns: 170px minmax(0, 1fr) minmax(360px, 1.05fr);
     grid-template-areas: "positions circuit car";
   }
   .workspace.without-positions {
@@ -282,7 +282,7 @@
     padding: 0 8px;
   }
   .positions-panel h2 {
-    font-size: 8px;
+    font-size: 9px;
     letter-spacing: 0.3px;
   }
   .positions-subtitle {
@@ -298,25 +298,25 @@
   .positions-list {
     height: 100%;
     display: grid;
-    grid-template-rows: repeat(22, minmax(16px, 1fr));
+    grid-template-rows: repeat(22, minmax(18px, 1fr));
   }
   .position-row {
-    grid-template-columns: 17px 2px minmax(0, 1fr) 24px;
+    grid-template-columns: 20px 3px minmax(0, 1fr) 37px;
     column-gap: 6px;
-    min-height: 16px;
+    min-height: 18px;
     padding: 0 7px;
   }
   .position-rank {
-    font-size: 10px;
+    font-size: 12px;
   }
   .position-driver strong {
-    font-size: 9px;
+    font-size: 11px;
   }
   .position-driver small {
     display: none;
   }
   .position-status {
-    font-size: 7px;
+    font-size: 8px;
   }
   .team-stripe {
     height: 12px;
@@ -324,7 +324,7 @@
   }
   .positions-note {
     margin: 3px 7px;
-    font-size: 6px;
+    font-size: 7px;
     line-height: 1.5;
   }
 
@@ -378,7 +378,7 @@
     padding: 0 10px;
   }
   .sector-grid .label {
-    font-size: 7px;
+    font-size: 8px;
     letter-spacing: 0.4px;
   }
   .sector-grid strong {
@@ -386,7 +386,7 @@
     margin: 5px 0 3px;
   }
   .sector-grid small {
-    font-size: 7px;
+    font-size: 8px;
   }
   .trace-header {
     flex-shrink: 0;
@@ -432,7 +432,7 @@
     top: 38%;
   }
   .gauge-reading .label {
-    font-size: 6px;
+    font-size: 8px;
   }
   .gauge-reading strong {
     font-size: clamp(29px, 3vw, 43px);
@@ -456,7 +456,7 @@
     flex-shrink: 0;
   }
   .gear-box .label {
-    font-size: 6px;
+    font-size: 7px;
   }
   .instrument-stats .gear-box strong {
     font-size: 23px;
@@ -464,7 +464,7 @@
     margin-top: 3px;
   }
   .recorded-lap .label {
-    font-size: 6px;
+    font-size: 7px;
     letter-spacing: 0;
   }
   .recorded-lap strong {
@@ -482,7 +482,7 @@
     font-size: 10px;
   }
   .rpm-heading .label {
-    font-size: 7px;
+    font-size: 8px;
     letter-spacing: 0;
   }
   .rpm-lights {
@@ -505,7 +505,7 @@
     font-size: 9px;
   }
   .meter-label .label {
-    font-size: 7px;
+    font-size: 8px;
   }
   .pedals .meter {
     height: 4px;
@@ -558,10 +558,10 @@
     border-width: 2px;
   }
   .tyre-title strong {
-    font-size: 10px;
+    font-size: 11px;
   }
   .tyre-title .tyre-set {
-    font-size: 6px;
+    font-size: 7px;
     margin-top: 3px;
   }
   .tyre-card .tyre-age {
@@ -576,7 +576,7 @@
     font-size: 6px;
   }
   .tyre-card small {
-    font-size: 6px;
+    font-size: 7px;
     margin-top: 5px;
     line-height: 1.5;
   }
@@ -596,11 +596,11 @@
     gap: 4px;
   }
   .energy-status #battery-mode {
-    font-size: 8px;
+    font-size: 9px;
     letter-spacing: 0.3px;
   }
   #battery-rate {
-    font-size: 7px;
+    font-size: 8px;
   }
   .car-readouts .battery-panel p {
     display: none;
@@ -843,4 +843,27 @@
   .keyboard-hint {
     display: none;
   }
+}
+
+/* Pit status uses the recorded Hamilton visit window, not inferred ranks. */
+.position-row.in-pit {
+  background: #f2c76416;
+  box-shadow: inset 2px 0 var(--amber);
+}
+.position-row.in-pit .position-rank,
+.position-row.in-pit .position-driver strong {
+  color: var(--amber);
+}
+.position-status.pit-badge {
+  color: var(--amber);
+  background: #3a3019;
+  border: 1px solid #6a572d;
+  border-radius: 2px;
+  padding: 2px 3px;
+  font-size: 7px;
+  white-space: nowrap;
+  text-align: center;
+}
+.circuit-panel.in-pit .map-corner > span:last-child {
+  color: var(--amber);
 }
