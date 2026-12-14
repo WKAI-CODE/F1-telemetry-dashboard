@@ -1,0 +1,74 @@
+<?php
+declare(strict_types=1);
+
+require_once __DIR__ . '/lap-data.php';
+
+/** One read-only snapshot. Every elapsed value uses the imported shared UTC origin. */
+function fetchReplay(PDO $db): ?array
+{
+    $db->beginTransaction();
+    try {
+        $db->exec('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY');
+        $db->exec("SET LOCAL TIME ZONE 'UTC'");
+        $race = $db->query(<<<'SQL'
+SELECT r.event_name, r.circuit_name, r.event_date, r.total_laps,
+       extract(epoch FROM r.replay_end_utc-r.replay_start_utc)::float8 AS duration_s,
+       to_char(r.replay_start_utc AT TIME ZONE 'UTC','YYYY-MM-DD"T"HH24:MI:SS.US"Z"') AS start_utc,
+       d.full_name AS driver, d.abbreviation, e.car_number, e.team_name, e.grid_position
+FROM f1.races r JOIN f1.race_entries e USING(race_id)
+JOIN f1.drivers d USING(driver_id)
+WHERE r.race_id=1 AND e.driver_id=1
+SQL)->fetch();
+        if ($race === false) { $db->commit(); return null; }
+        foreach (['total_laps','car_number','grid_position'] as $key) $race[$key] = (int) $race[$key];
+        $race['duration_s'] = (float) $race['duration_s'];
+
+        // Fixed identifiers are the single reviewed race/driver supported by version one.
+        $laps = $db->query(<<<'SQL'
+SELECT l.lap_number, l.stint_number,
+       extract(epoch FROM l.replay_start_utc-r.replay_start_utc)::float8 AS start_s,
+       extract(epoch FROM l.replay_end_utc-r.replay_start_utc)::float8 AS end_s,
+       l.reported_lap_time_s::float8 AS lap_time_s, l.position_at_end,
+       l.reported_tyre_age_lap_end AS tyre_age,
+       l.sector1_recorded_s::float8 AS s1, l.sector2_recorded_s::float8 AS s2,
+       l.sector3_recorded_s::float8 AS s3,
+       l.sector3_calculated_s::float8 AS s3_calculated, l.sector1_quality, l.sector3_quality
+FROM f1.laps l JOIN f1.races r USING(race_id)
+WHERE l.race_id=1 AND l.driver_id=1 ORDER BY l.lap_number
+SQL)->fetchAll();
+        $stints = $db->query("SELECT stint_number, first_lap, last_lap, compound, is_new FROM f1.tyre_stints WHERE race_id=1 AND driver_id=1 ORDER BY stint_number")->fetchAll();
+        foreach ($stints as &$stint) $stint['is_new'] = nullableBoolean($stint['is_new']);
+        unset($stint);
+        $pits = $db->query(<<<'SQL'
+SELECT p.stop_number, p.lap_number, p.next_stint_number,
+       extract(epoch FROM p.entry_utc-r.replay_start_utc)::float8 AS entry_s,
+       extract(epoch FROM p.exit_utc-r.replay_start_utc)::float8 AS exit_s,
+       extract(epoch FROM p.proposed_tyre_switch_utc-r.replay_start_utc)::float8 AS switch_s,
+       p.reported_lane_time_s::float8 AS lane_s,
+       p.reported_stationary_time_s::float8 AS stationary_s
+FROM f1.pit_stops p JOIN f1.races r USING(race_id)
+WHERE p.race_id=1 AND p.driver_id=1 ORDER BY p.entry_utc
+SQL)->fetchAll();
+        $positions = $db->query(<<<'SQL'
+SELECT extract(epoch FROM p.recorded_at-r.replay_start_utc)::float8 AS t, p.position
+FROM f1.position_events p JOIN f1.races r USING(race_id)
+WHERE p.race_id=1 AND p.driver_id=1 ORDER BY p.recorded_at
+SQL)->fetchAll();
+        $sectors = $db->query("SELECT lap_number, sector_number, elapsed_s::float8 AS t, quality FROM f1.sector_events WHERE race_id=1 AND driver_id=1 ORDER BY lap_number,sector_number")->fetchAll();
+        $telemetry = $db->query("SELECT elapsed_s::float8 AS t, speed_kmh AS speed, rpm, gear, throttle_percent AS throttle, brake_on AS brake FROM f1.telemetry_samples WHERE race_id=1 AND driver_id=1 ORDER BY recorded_at")->fetchAll();
+        foreach ($telemetry as &$sample) {
+            foreach (['speed','rpm','gear','throttle'] as $key) $sample[$key] = nullableInteger($sample[$key]);
+            $sample['brake'] = nullableBoolean($sample['brake']);
+        }
+        unset($sample);
+        $locations = $db->query("SELECT elapsed_s::float8 AS t, x, y, approximate_lap_number AS lap FROM f1.location_samples WHERE race_id=1 AND driver_id=1 ORDER BY recorded_at")->fetchAll();
+        if (count($laps) !== $race['total_laps'] || !$telemetry || !$locations || !$stints) {
+            throw new RuntimeException('Replay import incomplete.');
+        }
+        $db->commit();
+        return compact('race','laps','stints','pits','positions','sectors','telemetry','locations');
+    } catch (Throwable $error) {
+        if ($db->inTransaction()) $db->rollBack();
+        throw $error;
+    }
+}

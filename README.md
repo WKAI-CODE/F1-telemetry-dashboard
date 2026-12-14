@@ -4,7 +4,11 @@ A learning project using Python, PHP, PostgreSQL, HTML, CSS and JavaScript.
 
 ## Current milestone
 
-The reviewed data has been imported locally. A small browser page now reads a selected lap through PHP and PostgreSQL. The animated circuit map, playback controls and battery simulation are later milestones.
+The race-style replay panel now follows Hamilton through the full imported race: a moving circuit dot, synchronized telemetry, timeline controls, pit jumps, recorded tyre changes and a clearly labelled battery illustration. It uses the existing PHP/PostgreSQL setup; no additional runtime tools are required.
+
+- [Run the race replay panel](docs/replay-panel.md)
+- Open `http://127.0.0.1:8000/replay.html` after starting the existing development server.
+- The original `public/index.html`, `public/assets/app.js` and `public/assets/style.css` remain the separate one-lap check and learning page. The replay does not overwrite those files.
 
 - [Run the one-lap browser check](docs/one-lap-check.md)
 - [Database setup and import](database/README.md)
@@ -13,4 +17,5 @@ The reviewed data has been imported locally. A small browser page now reads a se
 - [Project plan and selected features](docs/project-plan.md)
 - [Data review and limitations](docs/data-review.md)
 
-If the database is already imported, start with the one-lap browser guide. Otherwise follow the database guide first. Passwords are entered locally at launch and are not stored in project files.
+If the database is already imported, start with the replay panel guide. Otherwise follow the database guide first. Passwords are entered locally at launch and are not stored in project files.
+

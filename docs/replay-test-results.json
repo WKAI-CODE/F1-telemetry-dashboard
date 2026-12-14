@@ -1,0 +1,26 @@
+{
+  "php": "8.4.27",
+  "postgresql": "17.12",
+  "source_telemetry_rows_compared": 24017,
+  "source_location_rows_compared": 24404,
+  "null_throttle_preserved": 43,
+  "null_brake_preserved": 70,
+  "api_checks": "passed",
+  "browser": {
+    "engine": "Chromium 156",
+    "desktop_mobile_layout": "passed at 390, 768, 1024 and 1440px",
+    "play_pause_seek_restart": "passed",
+    "lap_and_pit_jumps": "passed",
+    "tyre_switch_at_pit_exit": "passed",
+    "missing_controls": "passed",
+    "battery_seek_determinism": "passed",
+    "failed_load_and_retry": "passed",
+    "javascript_errors": []
+  },
+  "response_bytes": 2858553,
+  "windows_tested_by_agent": false,
+  "logic_tests": {
+    "passed": 6,
+    "failed": 0
+  }
+}

@@ -1,0 +1,394 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#101216" />
+    <title>Sector 44 · Race Telemetry Replay</title>
+    <link rel="stylesheet" href="assets/replay.css" />
+    <script type="module" src="assets/replay.mjs"></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="wordmark" href="replay.html" aria-label="Sector 44 replay home"
+        ><span class="brand-slash">///</span> SECTOR<span class="brand-number"
+          >44</span
+        ><span class="brand-caption">TELEMETRY REPLAY</span></a
+      >
+      <div class="top-right">
+        <span class="tag"><i class="status-dot"></i> RECORDED SESSION</span
+        ><a class="quiet-link" href="index.html">Data check</a>
+      </div>
+    </header>
+    <main>
+      <section class="session-heading" aria-labelledby="session-title">
+        <div>
+          <p class="eyebrow">RACE ENGINEERING / SINGLE CAR REPLAY</p>
+          <h1 id="session-title">SEPANG<span class="title-dot">.</span></h1>
+          <p class="session-description" id="session-description">
+            Loading the imported race session…
+          </p>
+        </div>
+        <div class="session-badge">
+          <span class="label">SESSION</span><strong>RACE</strong
+          ><span class="muted">ARCHIVE / REPLAY</span>
+        </div>
+      </section>
+      <div
+        id="load-status"
+        class="load-status"
+        role="status"
+        aria-live="polite"
+      >
+        Connecting to your race database…
+      </div>
+      <button id="retry" class="button retry" type="button" hidden>
+        Retry connection
+      </button>
+
+      <div class="driver-strip">
+        <div class="driver-name">
+          <span class="car-number" id="car-number">44</span>
+          <div>
+            <span class="label" id="driver-team">SELECTED DRIVER</span>
+            <h2 id="driver-name">LEWIS HAMILTON</h2>
+          </div>
+        </div>
+        <div class="strip-stat">
+          <span class="label">POSITION</span><strong id="position">—</strong>
+        </div>
+        <div class="strip-stat">
+          <span class="label">LAP</span
+          ><strong
+            ><span id="lap">—</span><small id="total-laps"> / —</small></strong
+          >
+        </div>
+        <div class="strip-stat">
+          <span class="label">SECTOR</span><strong id="sector">—</strong>
+        </div>
+        <div class="strip-stat lap-clock">
+          <span class="label">LAP ELAPSED · APPROX.</span
+          ><strong id="lap-elapsed">—</strong>
+        </div>
+        <span id="track-state" class="track-state">AWAITING DATA</span>
+      </div>
+
+      <div class="workspace">
+        <section class="panel circuit-panel" aria-labelledby="circuit-heading">
+          <div class="panel-header">
+            <h2 id="circuit-heading">
+              <span class="panel-index">01</span> CIRCUIT POSITION
+            </h2>
+            <span class="small-tag">APPROXIMATE COORDINATES</span>
+          </div>
+          <div class="circuit-stage">
+            <div class="map-caption">
+              <span class="map-cross">+</span
+              ><span
+                >SEPANG INTERNATIONAL CIRCUIT<br /><strong
+                  >ONE CAR / SHARED RACE CLOCK</strong
+                ></span
+              >
+            </div>
+            <canvas
+              id="circuit"
+              aria-label="Sepang circuit with Hamilton's replay position"
+            ></canvas>
+            <div class="map-corner">
+              <span id="map-signal">Waiting for location data</span
+              ><span>● <b>44</b> HAM</span>
+            </div>
+            <div class="map-watermark" aria-hidden="true">SIC</div>
+          </div>
+          <div class="split-caption label">
+            REPORTED LAP RESULTS / SELECTED LAP
+          </div>
+          <div class="sector-grid">
+            <div>
+              <span class="label"><i class="sector-key s1"></i> SECTOR 1</span
+              ><strong id="s1">—</strong
+              ><small id="s1-note">Reported split</small>
+            </div>
+            <div>
+              <span class="label"><i class="sector-key s2"></i> SECTOR 2</span
+              ><strong id="s2">—</strong><small>Reported split</small>
+            </div>
+            <div>
+              <span class="label"><i class="sector-key s3"></i> SECTOR 3</span
+              ><strong id="s3">—</strong
+              ><small id="s3-note">Reported split</small>
+            </div>
+          </div>
+          <div class="trace-header">
+            <span class="label"
+              >SPEED TRACE <span class="muted">/ LAST 15 SECONDS</span></span
+            ><span class="trace-key">km/h</span>
+          </div>
+          <canvas
+            id="speed-trace"
+            aria-label="Recorded speed over the last 15 replay seconds"
+          ></canvas>
+        </section>
+
+        <section class="panel car-panel" aria-labelledby="car-heading">
+          <div class="panel-header">
+            <h2 id="car-heading">
+              <span class="panel-index">02</span> CAR TELEMETRY
+            </h2>
+            <span id="sample-status" class="small-tag">WAITING</span>
+          </div>
+          <div class="speed-row">
+            <div>
+              <span class="label">SPEED</span>
+              <div class="speed-value">
+                <strong id="speed">—</strong><span>km/h</span>
+              </div>
+            </div>
+            <div class="gear-box">
+              <span class="label">GEAR</span><strong id="gear">—</strong>
+            </div>
+          </div>
+          <div class="rpm-heading">
+            <span class="label">ENGINE SPEED</span
+            ><span><b id="rpm">—</b> <span class="muted">RPM</span></span>
+          </div>
+          <div class="rpm-lights" id="rpm-lights" aria-hidden="true"></div>
+          <div class="pedals">
+            <div>
+              <div class="meter-label">
+                <span class="label">THROTTLE</span><b id="throttle">—</b>
+              </div>
+              <div class="meter"><span id="throttle-fill"></span></div>
+            </div>
+            <div>
+              <div class="meter-label">
+                <span class="label">BRAKE</span><b id="brake">—</b>
+              </div>
+              <div class="meter brake-meter"><span id="brake-fill"></span></div>
+            </div>
+          </div>
+          <div class="car-systems">
+            <div class="tyre-readout">
+              <span class="label">TYRE COMPOUND</span
+              ><span class="compound-icon" id="compound-icon">—</span
+              ><strong id="compound">—</strong
+              ><span class="tyre-set" id="tyre-set">—</span>
+              <div class="tyre-age">
+                <b id="tyre-age">—</b><span>REPORTED LAPS</span>
+              </div>
+              <small id="tyre-age-note">Lap-end usage, not wear</small>
+            </div>
+            <svg
+              class="car-svg"
+              viewBox="0 0 200 340"
+              role="img"
+              aria-labelledby="car-svg-title"
+            >
+              <title id="car-svg-title">
+                Top-view car schematic; tyre rings show the selected compound
+              </title>
+              <defs>
+                <linearGradient id="body-paint" x1="0" x2="1">
+                  <stop stop-color="#8b1722" />
+                  <stop offset=".5" stop-color="#ef4d53" />
+                  <stop offset="1" stop-color="#8b1722" />
+                </linearGradient>
+              </defs>
+              <path class="car-guide" d="M100 0V340M0 86H200M0 252H200" />
+              <path
+                class="car-suspension"
+                d="M45 74L94 100M155 74L106 100M43 94L92 113M157 94L108 113M45 254L84 226M155 254L116 226M44 270L83 242M156 270L117 242"
+              />
+              <g class="tyre-outline">
+                <rect x="20" y="55" width="30" height="54" rx="7" />
+                <rect x="150" y="55" width="30" height="54" rx="7" />
+                <rect x="18" y="233" width="34" height="64" rx="7" />
+                <rect x="148" y="233" width="34" height="64" rx="7" />
+              </g>
+              <path
+                fill="#242932"
+                stroke="#505865"
+                d="M43 25H157V40H120L112 57H88L80 40H43ZM48 305H152V321H48Z"
+              />
+              <path
+                fill="url(#body-paint)"
+                stroke="#fa6b71"
+                stroke-width="1"
+                d="M97 34H103L111 128L131 160L135 232L119 270H81L65 232L69 160L89 128Z"
+              />
+              <path
+                fill="#7b1920"
+                d="M69 161L51 195L58 233L80 250L80 170ZM131 161L149 195L142 233L120 250L120 170Z"
+              />
+              <path
+                fill="#13171d"
+                stroke="#ee6b70"
+                stroke-width="2"
+                d="M89 143Q100 128 111 143L117 178Q100 188 83 178Z"
+              />
+              <path
+                fill="none"
+                stroke="#a1a7b0"
+                stroke-width="4"
+                d="M83 161Q100 142 117 161M100 149V177"
+              />
+              <path
+                stroke="#ff8b8b"
+                stroke-width="2"
+                d="M100 55V122M87 210H113M87 216H113M87 222H113"
+              />
+              <text
+                x="100"
+                y="250"
+                text-anchor="middle"
+                fill="white"
+                font-size="18"
+                font-family="monospace"
+                font-weight="bold"
+              >
+                44
+              </text>
+            </svg>
+            <div class="system-readout">
+              <span class="label">CAR SYSTEMS</span>
+              <div><span>POWER UNIT</span><b>RPM FEED</b></div>
+              <div><span>FRONT WING</span><b class="muted">NO DATA</b></div>
+              <div><span>REAR WING</span><b class="muted">NO DATA</b></div>
+              <small>Visual schematic<br />Health readings unavailable</small>
+            </div>
+          </div>
+          <div class="battery-panel" id="battery-panel">
+            <div class="battery-heading">
+              <span class="label">BATTERY / ENERGY</span
+              ><span class="sim-tag">SIMULATED</span>
+            </div>
+            <div class="battery-value">
+              <strong id="battery">—</strong><span>%</span
+              ><span id="battery-mode">HOLD</span>
+            </div>
+            <div class="meter battery-meter">
+              <span id="battery-fill"></span>
+            </div>
+            <p>
+              Illustration only · charging under braking, deploying under high
+              throttle.
+            </p>
+          </div>
+        </section>
+      </div>
+
+      <section class="panel playback-panel" aria-labelledby="playback-heading">
+        <div class="playback-top">
+          <h2 id="playback-heading">
+            <span class="panel-index">03</span> REPLAY CONTROL
+          </h2>
+          <span
+            ><b id="elapsed">0:00</b><span class="muted"> / </span
+            ><span id="duration">—</span></span
+          >
+        </div>
+        <div class="timeline-wrap">
+          <label class="sr-only" for="timeline">Race timeline in seconds</label
+          ><input
+            id="timeline"
+            type="range"
+            min="0"
+            max="1"
+            step="0.05"
+            value="0"
+            disabled
+          />
+          <div id="pit-markers" class="pit-markers"></div>
+        </div>
+        <div class="timeline-labels">
+          <span>RACE START</span
+          ><span>FULL RACE / <span id="timeline-laps">—</span> LAPS</span
+          ><span>CHEQUERED FLAG</span>
+        </div>
+        <div class="playback-buttons">
+          <div class="transport">
+            <button
+              id="restart"
+              class="button icon-button"
+              type="button"
+              disabled
+              aria-label="Restart race"
+            >
+              ↺</button
+            ><button
+              id="play"
+              class="button play-button"
+              type="button"
+              disabled
+            >
+              PLAY</button
+            ><label class="sr-only" for="playback-speed">Playback speed</label
+            ><select id="playback-speed" disabled>
+              <option value="1">1× speed</option>
+              <option value="5" selected>5× speed</option>
+              <option value="10">10× speed</option>
+              <option value="20">20× speed</option>
+            </select>
+          </div>
+          <form id="lap-form">
+            <label for="lap-jump">JUMP TO LAP</label
+            ><input
+              id="lap-jump"
+              type="number"
+              min="1"
+              max="55"
+              value="1"
+              required
+              disabled
+            /><button class="button" id="jump-button" type="submit" disabled>
+              GO ↗
+            </button>
+          </form>
+          <div id="pit-buttons" class="pit-buttons"></div>
+        </div>
+      </section>
+
+      <section class="panel strategy-panel" aria-labelledby="strategy-heading">
+        <div class="panel-header">
+          <h2 id="strategy-heading">
+            <span class="panel-index">04</span> RECORDED TYRE STRATEGY
+          </h2>
+          <span class="small-tag">LAP-BASED STINTS</span>
+        </div>
+        <div id="stints" class="stints"></div>
+        <p id="pit-message" class="pit-message">
+          Pit events will appear here during playback.
+        </p>
+      </section>
+      <footer>
+        <p>
+          <span class="footer-dot"></span> EDUCATIONAL REPLAY · Recorded feed /
+          approximate timing and map motion / simulated battery
+        </p>
+        <details>
+          <summary>Data & simulation notes</summary>
+          <p>
+            Telemetry values are recorded samples, held until the next sample
+            for at most 1.5 seconds. Missing controls show —. The car dot is
+            interpolated between nearby approximate feed coordinates; it is not
+            surveyed GPS. Sector cards show the selected lap’s reported results,
+            including results later in that lap. Lap 1 sector 1 is
+            provider-only; the unavailable lap 2 sector 3 remainder is labelled
+            calculated. Position comes from position events. Tyre age is the
+            selected stint’s reported lap-end usage, not measured wear. The
+            compound switches at the recorded pit exit as a display convention;
+            the fitting instant is unknown. All four tyre rings share the
+            reported compound, not individual tyre measurements.
+          </p>
+          <p>
+            Battery is an invented illustration: starts at 60%; adds 1.8
+            percentage points/second while braking, subtracts 0.65 points/second
+            above 80 km/h at ≥90% throttle, and is capped at 0–100%. Feed gaps
+            freeze the model. No measured battery, wing state or engine health
+            is available. Seeking always recomputes the same battery state.
+          </p>
+        </details>
+      </footer>
+    </main>
+  </body>
+</html>

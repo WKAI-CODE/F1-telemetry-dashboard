@@ -24,23 +24,24 @@ Development is local on the user's Windows computer using VS Code. PHP 8.6 and i
 ## Milestones
 
 1. **Database foundation (complete):** reviewed data imported; the user inspected laps 28-34 and confirmed the tyre transition.
-2. **One-lap data flow (current):** PHP returns one lap as JSON; the browser displays results, quality labels and a telemetry preview. Needs the user's local browser check.
-3. **One-lap replay:** shared UTC clock, moving map dot and synchronized readings; visually check timing and gap handling.
-4. **Full race:** load/cache data ahead, timeline seeking, lap/pit jumps, tyre states and position changes.
-5. **Battery illustration and polish:** deterministic simulation, arrows, layout and readable quality labels.
+2. **One-lap data flow (complete):** PHP returns one lap as JSON; the user confirmed the browser page works locally and practised HTML/CSS edits there.
+3. **Animated replay (implemented):** the separate race-style `replay.html` page uses a shared clock, moving map dot and synchronized readings. Timing, missing samples and interpolation were checked in logic/browser tests.
+4. **Full race (implemented):** one snapshot is cached in browser memory, with timeline seeking, 1x/5x/10x/20x playback, lap/pit jumps, tyre changes at pit exit and recorded position events.
+5. **Battery illustration and layout (implemented):** deterministic model, charging/deployment indicators, responsive map/car panels and explicit quality labels. Awaiting the user's local Windows review of this new page.
 
-These are build stages, not a fixed calendar schedule. Each stage should be explained and tested before the next one.
+These are build stages, not a fixed calendar schedule. The user chose to finish a working dashboard first, then study its code feature by feature. The original learning page remains available.
 
 ## Details still adjustable during implementation
 
-The exact battery starting level and rates are not yet selected. The proposed demonstration charges under braking and uses energy under strong acceleration; these are invented educational rules. Seeking must give the same simulated value at the same timestamp.
+The first demonstration starts at 60%, charges at 1.8 percentage points/second while braking, and deploys at 0.65 points/second above 80 km/h with at least 90% throttle and no braking. These invented defaults are adjustable; they do not represent measured ERS behaviour. Seeking gives the same simulated value at the same timestamp. Full rules and gap handling are documented in docs/replay-panel.md.
 
-The first browser layout targets a laptop/desktop; detailed responsive arrangements can be refined later. The playback speed choices and control positions remain easy to adjust after a working one-lap view.
+The first browser layout targets a laptop/desktop with a side-by-side circuit/car engineering panel, and stacks on narrow screens. Browser checks cover 390, 768, 1024 and 1440px widths. Further design changes can follow the user's local review.
 
-Exact timing is not certified. Approximate UTC alignment has data cross-checks; the future animated replay still needs visual verification. Stationary service time and pit-lane duration are different values. An exact tyre-fitting animation would be a visual approximation.
+Exact timing is not certified. Approximate UTC alignment has data cross-checks and the animation has browser checks, but this is not an official engineering tool. Stationary service time and pit-lane duration are different values. The actual tyre-fitting instant remains unknown.
 
 Custom strategy experiments, extra drivers, comparisons, accounts/login, engine health, wing damage/angle displays and measured battery/ERS data are outside the first version.
 
 ## Import requirement
 
 The user will receive ready-to-import schema/data files, setup instructions and validation queries. No manual typing of telemetry rows is expected. Recorded, calculated, unavailable and simulated information must remain distinguishable.
+
