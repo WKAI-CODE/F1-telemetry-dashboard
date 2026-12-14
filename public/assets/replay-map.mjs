@@ -1,10 +1,12 @@
 import { GAP_LIMIT, indexAt, locationAt, clamp } from "./replay-core.mjs";
 
 /** Closest point on a polyline, including points between feed samples. */
-export function nearestOnPath(point, path) {
+export function nearestOnPath(point, path, withDistance = false) {
   if (!path.length) return null;
   let best = { x: path[0].x, y: path[0].y };
   let bestDistance2 = (point.x - best.x) ** 2 + (point.y - best.y) ** 2;
+  let along = 0,
+    bestAlong = 0;
   for (let i = 1; i < path.length; i++) {
     const a = path[i - 1],
       b = path[i];
@@ -20,9 +22,15 @@ export function nearestOnPath(point, path) {
     if (distance2 < bestDistance2) {
       best = { x, y };
       bestDistance2 = distance2;
+      if (withDistance) bestAlong = along + f * Math.sqrt(length2);
     }
+    if (withDistance) along += Math.sqrt(length2);
   }
-  return { ...best, distance: Math.sqrt(bestDistance2) };
+  return {
+    ...best,
+    distance: Math.sqrt(bestDistance2),
+    ...(withDistance ? { along: bestAlong } : {}),
+  };
 }
 
 const ease = (f) => {
@@ -54,21 +62,61 @@ function smoothLane(points) {
   return path;
 }
 
-/**
- * Display geometry only. Raw API locations, sample times and telemetry are not
- * modified. Centreline alignment avoids showing feed offsets as pit starts or
- * off-track excursions. Pit separation is schematic, not a surveyed distance.
- */
+function trackDistances(track) {
+  const distances = [0];
+  for (let i = 1; i < track.length; i++)
+    distances.push(
+      distances.at(-1) +
+        Math.hypot(track[i].x - track[i - 1].x, track[i].y - track[i - 1].y),
+    );
+  return distances;
+}
+function pointOnTrack(track, distances, value) {
+  const total = distances.at(-1);
+  if (!total) return { ...track[0] };
+  const d = ((value % total) + total) % total;
+  let i = 1;
+  while (i < distances.length - 1 && distances[i] < d) i++;
+  const f = (d - distances[i - 1]) / (distances[i] - distances[i - 1] || 1);
+  return {
+    x: track[i - 1].x + (track[i].x - track[i - 1].x) * f,
+    y: track[i - 1].y + (track[i].y - track[i - 1].y) * f,
+  };
+}
+
+/** Display geometry only; recorded coordinates and telemetry are never changed. */
 export function buildMapModel(data, reference) {
   const track = reference.map((p) => ({ x: p.x, y: p.y }));
   if (track.length > 1) track.push({ ...track[0] });
+  const distances = trackDistances(track);
+  const xs = track.map((p) => p.x),
+    ys = track.map((p) => p.y);
+  const extent = Math.max(
+    Math.max(...xs) - Math.min(...xs),
+    Math.max(...ys) - Math.min(...ys),
+  );
+  const movingAt =
+    data.telemetry?.find((s) => s.speed !== null && s.speed >= 5)?.t ?? 0;
+  const joinTime = Math.max(
+    movingAt + 1,
+    Math.min(movingAt + 25, (data.laps?.[0]?.end_s ?? Infinity) - 1),
+  );
+  const firstAlong = nearestOnPath(data.locations[0], track, true).along;
+  const backOffset = extent * 0.035;
+  const opening = {
+    movingAt,
+    joinTime,
+    backOffset,
+    startPoint: pointOnTrack(track, distances, -backOffset),
+  };
+  // The lane starts before the speed-limit timing line, at the final-corner approach.
   const windows = data.pits.map((p) => ({
     ...p,
-    start: Math.max(0, p.entry_s - 3),
-    end: p.exit_s + 8,
+    start: Math.max(0, p.entry_s - 12),
+    end: p.exit_s + 10,
   }));
   let normal = { x: 0, y: 1 },
-    offset = 0,
+    extraOffset = 0,
     pitRoute = [];
   const first = windows[0];
   if (first && track.length > 1) {
@@ -79,18 +127,13 @@ export function buildMapModel(data, reference) {
       const q = nearestOnPath(p, track);
       return { x: p.x - q.x, y: p.y - q.y };
     });
-    const dx = deltas.reduce((s, p) => s + p.x, 0),
-      dy = deltas.reduce((s, p) => s + p.y, 0);
-    const magnitude = Math.hypot(dx, dy);
+    const dx = deltas.reduce((v, p) => v + p.x, 0),
+      dy = deltas.reduce((v, p) => v + p.y, 0),
+      magnitude = Math.hypot(dx, dy);
     if (magnitude > 0) normal = { x: dx / magnitude, y: dy / magnitude };
-    const xs = track.map((p) => p.x),
-      ys = track.map((p) => p.y);
-    const extent = Math.max(
-      Math.max(...xs) - Math.min(...xs),
-      Math.max(...ys) - Math.min(...ys),
-    );
     const sourceOffset = deltas.length ? magnitude / deltas.length : 0;
-    offset = Math.max(sourceOffset, extent * 0.04);
+    // Preserve the recorded entry bend. Only the small lane separation is schematic.
+    extraOffset = Math.max(0, extent * 0.02 - sourceOffset);
     const lane = data.locations.filter(
       (p) => p.t >= first.start && p.t <= first.end,
     );
@@ -100,57 +143,66 @@ export function buildMapModel(data, reference) {
       indexAt(data.locations, first.end) + 1,
     );
     if (lane.length) {
-      const start = nearestOnPath(data.locations[firstIndex], track);
-      const end = nearestOnPath(data.locations[lastIndex], track);
-      pitRoute = [
+      const start = nearestOnPath(data.locations[firstIndex], track),
+        end = nearestOnPath(data.locations[lastIndex], track);
+      pitRoute = smoothLane([
         start,
         ...lane.map((p) => {
-          const q = nearestOnPath(p, track),
-            blend = blendAt(first, p.t);
+          const blend = blendAt(first, p.t);
           return {
-            x: q.x + normal.x * offset * blend,
-            y: q.y + normal.y * offset * blend,
+            x: p.x + normal.x * extraOffset * blend,
+            y: p.y + normal.y * extraOffset * blend,
           };
         }),
         end,
-      ];
-      pitRoute = smoothLane(pitRoute);
+      ]);
     }
   }
   const locations = data.locations.map((p) => {
-    const q = nearestOnPath(p, track);
     const window = windows.find((w) => p.t >= w.start && p.t <= w.end);
-    if (!window || !pitRoute.length) return { ...p, x: q.x, y: q.y };
-    const blend = blendAt(window, p.t);
-    const routePoint = nearestOnPath(
-      {
-        x: q.x + normal.x * offset * blend,
-        y: q.y + normal.y * offset * blend,
-      },
-      pitRoute,
-    );
-    return { ...p, x: routePoint.x, y: routePoint.y };
+    if (window && pitRoute.length) {
+      const blend = blendAt(window, p.t);
+      const q = nearestOnPath(
+        {
+          x: p.x + normal.x * extraOffset * blend,
+          y: p.y + normal.y * extraOffset * blend,
+        },
+        pitRoute,
+      );
+      return { ...p, x: q.x, y: q.y };
+    }
+    const openingActive = p.t < joinTime;
+    const q = nearestOnPath(p, track, openingActive);
+    if (openingActive) {
+      const blend = ease((p.t - movingAt) / (joinTime - movingAt));
+      const adjusted = pointOnTrack(
+        track,
+        distances,
+        q.along + (-backOffset - firstAlong) * (1 - blend),
+      );
+      return { ...p, x: adjusted.x, y: adjusted.y };
+    }
+    return { ...p, x: q.x, y: q.y };
   });
   return {
     track,
     pitRoute,
     locations,
     windows,
+    opening,
     bounds: [...track, ...pitRoute],
   };
 }
 
 export function mapPositionAt(model, t) {
   let point = locationAt(model.locations, t);
-  // A short opening feed delay must not hide the starting dot. This is an
-  // approximate display anchor; no future telemetry value is shown early.
   const first = model.locations[0];
   if (!point && first && t >= 0 && t < first.t && first.t <= GAP_LIMIT)
-    point = { ...first, interpolated: false };
+    point = { ...model.opening.startPoint, interpolated: false };
   if (!point) return null;
   const inRoute =
     model.pitRoute.length &&
     model.windows.some((w) => t >= w.start && t <= w.end);
-  const aligned = nearestOnPath(point, inRoute ? model.pitRoute : model.track);
-  return { ...point, x: aligned.x, y: aligned.y };
+  const q = nearestOnPath(point, inRoute ? model.pitRoute : model.track);
+  return { ...point, x: q.x, y: q.y };
 }

@@ -1,4 +1,5 @@
 import test from "node:test";
+import { locationAt as locationAtForTest } from "../public/assets/replay-core.mjs";
 import assert from "node:assert/strict";
 import {
   nearestOnPath,
@@ -42,6 +43,50 @@ test("the opening map anchor is on the circuit and raw coordinates are unchanged
     mapPositionAt(model, 2.5),
     null,
     "Long feed gaps stay unavailable",
+  );
+  assert.equal(JSON.stringify(data), before);
+});
+test("the grid anchor is behind the start marker, holds while stopped and rejoins the feed", () => {
+  const reference = [
+    { x: 50, y: 0 },
+    { x: 100, y: 0 },
+    { x: 100, y: 100 },
+    { x: 0, y: 100 },
+    { x: 0, y: 0 },
+  ];
+  const locations = Array.from({ length: 145 }, (_, i) => ({
+    t: 0.1 + i * 0.2,
+    x: 60 + Math.max(0, Math.min(10, (0.1 + i * 0.2 - 1) * 0.4)),
+    y: 5,
+  }));
+  const data = {
+    pits: [],
+    locations,
+    telemetry: [
+      { t: 0, speed: 0 },
+      { t: 1, speed: 5 },
+    ],
+    laps: [{ end_s: 100 }],
+  };
+  const before = JSON.stringify(data),
+    model = buildMapModel(data, reference);
+  const start = mapPositionAt(model, 0),
+    waiting = mapPositionAt(model, 0.5);
+  assert.ok(
+    start.x < reference[0].x,
+    "Behind the line in the forward +X direction",
+  );
+  assert.ok(
+    Math.hypot(start.x - waiting.x, start.y - waiting.y) < 1e-8,
+    "No movement while the opening feed is stationary",
+  );
+  const time = 27,
+    raw = locationAtForTest(locations, time),
+    expected = nearestOnPath(raw, model.track),
+    actual = mapPositionAt(model, time);
+  assert.ok(
+    Math.hypot(actual.x - expected.x, actual.y - expected.y) < 1e-6,
+    "Initial correction is gone after the opening blend",
   );
   assert.equal(JSON.stringify(data), before);
 });

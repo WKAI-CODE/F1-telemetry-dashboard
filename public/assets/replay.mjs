@@ -337,16 +337,24 @@ function drawMap() {
   );
   trackSegments.forEach((points, i) => {
     if (!points.length) return;
-    const p = project(points[Math.floor(points.length * 0.6)]);
+    const p = project(points[Math.floor(points.length * (i === 2 ? 0.35 : 0.6))]);
     ctx.font = "9px Consolas, monospace";
     ctx.fillStyle = ["#ef7681", "#bdb3ff", "#78c7ce"][i];
     ctx.fillText(`S${i + 1}`, p.x + 12, p.y - 10);
   });
   const sf = project(reference[0]);
+  const next = project(reference[1]);
+  ctx.save();
+  ctx.translate(sf.x, sf.y);
+  ctx.rotate(Math.atan2(next.y - sf.y, next.x - sf.x));
   ctx.fillStyle = "#e6edf5";
-  ctx.fillRect(sf.x - 3, sf.y - 3, 6, 6);
-  ctx.font = "8px Consolas, monospace";
-  ctx.fillText("S/F", sf.x - 23, sf.y + 18);
+  ctx.fillRect(-2, -7, 4, 14);
+  ctx.fillStyle = "#17202a";
+  for (let i = 0; i < 7; i++) ctx.fillRect(i % 2 ? 0 : -2, -7 + i * 2, 2, 2);
+  ctx.restore();
+  ctx.font = "7px Consolas, monospace";
+  ctx.fillStyle = "#e6edf5";
+  ctx.fillText("START", sf.x - 13, sf.y + 18);
   if (mapModel.pitRoute.length) {
     strokePath(ctx, mapModel.pitRoute, project, "#33303a", 6);
     strokePath(ctx, mapModel.pitRoute, project, "#c8a35d", 2);
@@ -372,7 +380,11 @@ function drawMap() {
     ctx.stroke();
     text(
       "map-signal",
-      state.pit ? "PIT ROUTE · APPROX." : "TRACK-ALIGNED · APPROX.",
+      state.pit
+        ? "PIT ROUTE · APPROX."
+        : time < mapModel.opening.joinTime
+          ? "OPENING ALIGNMENT · APPROX."
+          : "TRACK-ALIGNED · APPROX.",
     );
   } else text("map-signal", "LOCATION UNAVAILABLE");
 }

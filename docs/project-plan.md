@@ -57,3 +57,7 @@ The desktop panel now uses one viewport at widths from 1000px and heights from 6
 ## Position and map refinement
 
 The position tower is wider, with larger driver/rank text and better-balanced key labels. Map locations are now aligned to the circuit centreline for display, including the opening position. A visible schematic pit route, eased transitions and light path smoothing keep the dot on a coherent route through both visits. Hamilton's position row shows IN PIT during the recorded entry/exit windows; other drivers remain position-only. Raw samples and UTC timings are unchanged. The map alignment and lane separation are explicitly approximate display conventions.
+
+## Start marker and sensor readability
+
+The opening map dot is now anchored behind an explicit chequered start marker, holds while the recorded opening feed is stationary and eases into the aligned coordinate stream over 25 seconds after movement begins. This is an illustrative opening placement; the telemetry/race clock is not shifted. The pit route now retains the recorded entry bend rather than being made from a parallel offset of the racing line. The approach/merge window spans entry minus 12 seconds to exit plus 10 seconds, while IN PIT continues to use the actual recorded entry/exit bounds. RPM, throttle and brake labels/values and bars are slightly larger within the existing one-screen layout.
