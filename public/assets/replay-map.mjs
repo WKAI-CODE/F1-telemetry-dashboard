@@ -75,8 +75,14 @@ function pointOnTrack(track, distances, value, closed = true) {
   const total = distances.at(-1);
   if (!total) return { ...track[0] };
   const d = closed ? ((value % total) + total) % total : clamp(value, 0, total);
-  let i = 1;
-  while (i < distances.length - 1 && distances[i] < d) i++;
+  let low = 1,
+    high = distances.length - 1;
+  while (low < high) {
+    const mid = (low + high) >>> 1;
+    if (distances[mid] < d) low = mid + 1;
+    else high = mid;
+  }
+  const i = low;
   const f = (d - distances[i - 1]) / (distances[i] - distances[i - 1] || 1);
   return {
     x: track[i - 1].x + (track[i].x - track[i - 1].x) * f,
@@ -375,7 +381,7 @@ export function buildMapModel(data, reference) {
       return { ...p, x: q.x, y: q.y, pitAlong: q.along };
     }
     const openingActive = p.t < joinTime;
-    const q = nearestOnPath(p, track, openingActive);
+    const q = nearestOnPath(p, track, true);
     if (openingActive) {
       const blend = ease((p.t - movingAt) / (joinTime - movingAt));
       const adjusted = pointOnTrack(
@@ -383,9 +389,18 @@ export function buildMapModel(data, reference) {
         distances,
         q.along + (-backOffset - firstAlong) * (1 - blend),
       );
-      return { ...p, x: adjusted.x, y: adjusted.y };
+      return {
+        ...p,
+        x: adjusted.x,
+        y: adjusted.y,
+        trackAlong:
+          (((q.along + (-backOffset - firstAlong) * (1 - blend)) %
+            distances.at(-1)) +
+            distances.at(-1)) %
+          distances.at(-1),
+      };
     }
-    return { ...p, x: q.x, y: q.y };
+    return { ...p, x: q.x, y: q.y, trackAlong: q.along };
   });
   const pitDistances = trackDistances(pitRoute);
   const pitProgress = windows.map((window) => {
@@ -417,6 +432,31 @@ export function buildMapModel(data, reference) {
     points.push({ t: window.end, along: endAlong });
     return { ...window, points };
   });
+  // Explicit display join anchors let along-track interpolation meet the pit
+  // route between source samples. Never create anchors across a source gap.
+  if (calibrated) {
+    for (const window of pitProgress)
+      for (const [t, point] of [
+        [window.start, pitRoute[0]],
+        [window.end, pitRoute.at(-1)],
+      ]) {
+        const i = indexAt(data.locations, t),
+          a = data.locations[i],
+          b = data.locations[i + 1];
+        if (!a || !b || b.t - a.t > GAP_LIMIT) continue;
+        const anchor = {
+          t,
+          x: point.x,
+          y: point.y,
+          trackAlong: nearestOnPath(point, track, true).along,
+        };
+        const existing = locations.findIndex((p) => Math.abs(p.t - t) < 1e-9);
+        if (existing >= 0)
+          locations[existing] = { ...locations[existing], ...anchor };
+        else locations.push(anchor);
+      }
+    locations.sort((a, b) => a.t - b.t);
+  }
   return {
     pitDistances,
     pitProgress,
@@ -450,8 +490,24 @@ export function mapPositionAt(model, t) {
         routeProgressAt(window.points, t),
         false,
       )
-    : nearestOnPath(point, model.track);
+    : trackPositionAt(model, t, point);
   return { ...point, x: q.x, y: q.y };
+}
+
+// Interpolate distance along the circuit, avoiding chord cuts and branch snaps
+// through corners. Shortest signed distance also handles the start/finish wrap.
+function trackPositionAt(model, t, point) {
+  const i = indexAt(model.locations, t),
+    a = model.locations[i],
+    b = model.locations[i + 1];
+  if (!Number.isFinite(a?.trackAlong)) return nearestOnPath(point, model.track);
+  let along = a.trackAlong;
+  if (b && Number.isFinite(b.trackAlong) && b.t - a.t <= GAP_LIMIT) {
+    const total = model.distances.at(-1),
+      delta = ((b.trackAlong - a.trackAlong + total * 1.5) % total) - total / 2;
+    along += delta * clamp((t - a.t) / (b.t - a.t), 0, 1);
+  }
+  return pointOnTrack(model.track, model.distances, along);
 }
 
 /** Clearly simulated post-race movement; never appended to recorded samples. */

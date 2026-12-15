@@ -141,11 +141,20 @@
               <span><i class="track-key"></i> TRACK</span
               ><span><i class="pit-key"></i> PIT LANE</span>
               <label class="map-names"
-                ><input id="map-labels" type="checkbox" /> NAMES</label
+                ><input id="map-labels" type="checkbox" checked /> NAMES</label
               >
               <button id="field-map-retry" type="button" hidden>
                 Retry field
               </button>
+            </div>
+            <div id="circuit-alert" class="circuit-alert" hidden role="status">
+              <b id="circuit-alert-symbol">SC</b
+              ><span
+                ><strong id="circuit-alert-label">SAFETY CAR DEPLOYED</strong
+                ><small id="circuit-alert-detail"
+                  >Recorded race-control message</small
+                ></span
+              >
             </div>
             <canvas
               id="circuit"
@@ -362,6 +371,8 @@
             ><label class="sr-only" for="playback-speed">Playback speed</label
             ><select id="playback-speed" disabled>
               <option value="1">1× speed</option>
+              <option value="2">2× speed</option>
+              <option value="3">3× speed</option>
               <option value="5" selected>5× speed</option>
               <option value="10">10× speed</option>
               <option value="20">20× speed</option>
@@ -448,9 +459,10 @@
         gives the same value. These are demonstration rules, not measured
         Ferrari ERS behaviour. The position tower and full-field map use
         packaged OpenF1 snapshots for this same session; only Hamilton has
-        detailed telemetry. Final classification and DNF/DNS/DSQ labels appear
-        only at replay end. Brief duplicate ranks are retained while source
-        position events update.
+        detailed telemetry. Final classification and DNS/DSQ labels appear at
+        replay end. Confirmed DNF drivers may be marked earlier using the
+        estimated terminal-stop display times described below. Brief duplicate
+        ranks are retained while source position events update.
       </p>
       <p>
         Race status is resolved from recorded race-control messages on this same
@@ -463,13 +475,18 @@
         order is retained, rather than frozen or treated as a log of overtakes.
         Full-field dots use thinned approximate location samples on a shared
         clock. Their visual order is not an overtaking judgement. Grid anchors
-        are illustrative, gaps stay unavailable, and only Hamilton has a
-        simulated post-race cooldown. Brake is an on/off signal, not pressure.
-        Pit-lane geometry and motion remain schematic display alignment. After
-        the recorded finish, a simulated cooldown follows the circuit once,
-        enters the pit lane and parks. It is not a recorded 56th race lap.
-        Speed, RPM, gear and controls show unavailable during this extra
-        animation; race results and tyre age stay fixed and the battery
+        are illustrative, gaps stay unavailable. Confirmed final DNF results
+        gate retirement markers; the removal time is estimated from the final
+        stationary trace plus eight seconds, not an official retirement time.
+        Temporary stops are not treated as DNF. Driver labels never change dot
+        coordinates. The amber circuit overlay shows SC/VSC status, not a
+        measured physical safety-car position. Gaps stay unavailable, and only
+        Hamilton has a simulated post-race cooldown. Brake is an on/off signal,
+        not pressure. Pit-lane geometry and motion remain schematic display
+        alignment. After the recorded finish, a simulated cooldown follows the
+        circuit once, enters the pit lane and parks. It is not a recorded 56th
+        race lap. Speed, RPM, gear and controls show unavailable during this
+        extra animation; race results and tyre age stay fixed and the battery
         illustration holds at its finish value.
       </p>
     </dialog>

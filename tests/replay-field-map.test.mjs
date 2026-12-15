@@ -8,6 +8,9 @@ import {
   pitAt,
   neutralisationContext,
   neutralisationIntervals,
+  retiredAt,
+  retirementFrom,
+  layoutDriverLabels,
 } from "../public/assets/replay-field-map.mjs";
 import {
   buildRaceControl,
@@ -153,4 +156,60 @@ test("all 71 additional pit visits meet the shared route without a visible jump"
       }
   }
   assert.equal(joins, 142);
+});
+
+test("confirmed DNF cars disappear at a labelled estimate, and rewind restores them without mistaking grid waits", () => {
+  for (const [number, expected] of [
+    [77, 1144.023],
+    [23, 4801.786],
+    [63, 5761.147],
+  ]) {
+    const metadata = {
+      ...manifest.drivers.find((d) => d.number === number),
+      result: field.drivers.find((d) => d.number === number).result,
+      race_end_s: 6440.147,
+    };
+    const snapshot = read(`../data/locations-11731/${number}.json`),
+      car = buildFieldCar(snapshot, metadata, reference);
+    assert.ok(Math.abs(car.retirement.display_from_s - expected) < 1e-6);
+    assert.equal(
+      car.retirement.quality,
+      "estimated_from_terminal_stationary_trace",
+    );
+    assert.equal(retiredAt(car, expected - 0.1), false);
+    assert.equal(retiredAt(car, expected + 0.1), true);
+    assert.equal(fieldCarAt(car, expected + 0.1), null);
+    assert.ok(fieldCarAt(car, 350), "A temporary early stop is not retirement");
+    assert.equal(retiredAt(car, 350), false);
+    assert.equal(retirementFrom(snapshot, { dnf: false }, 6440.147), null);
+    assert.equal(
+      retirementFrom(snapshot, { dnf: true }, 10000),
+      null,
+      "A truncated feed is not confirmation of a terminal stop",
+    );
+  }
+});
+test("packed driver labels stay inside the canvas without overlapping or moving any dot", () => {
+  const dots = field.drivers.map((d, i) => ({
+    ...d,
+    x: 240 + i * 0.7,
+    y: 170,
+  }));
+  const before = JSON.stringify(dots),
+    labels = layoutDriverLabels(dots, 520, 300);
+  assert.equal(labels.length, 22);
+  assert.equal(labels[0].number, 44);
+  for (const a of labels) {
+    assert.ok(a.x >= 0 && a.y >= 43 && a.x + a.w <= 520 && a.y + a.h <= 300);
+    for (const b of labels)
+      if (a.number !== b.number)
+        assert.ok(
+          a.x + a.w <= b.x ||
+            b.x + b.w <= a.x ||
+            a.y + a.h <= b.y ||
+            b.y + b.h <= a.y,
+          "Labels do not cover one another",
+        );
+  }
+  assert.equal(JSON.stringify(dots), before);
 });

@@ -14,7 +14,7 @@ It contains session/meeting identifiers, the same UTC origin as the existing imp
 
 Hamilton's 47 position events were checked against the existing imported dataset and match exactly. Each driver's event list is sorted by timestamp. The PHP data layer only attaches this snapshot when the imported session identifier and exact clock origin match.
 
-The browser chooses the last recorded event at or before the replay time. Source updates are asynchronous: duplicate ranks can briefly appear, and are highlighted rather than replaced with invented positions. Drivers without an event yet remain unknown. DNF/DNS/DSQ statuses and final classification are shown only at the end of this Hamilton replay, under an explicit final-classification heading; they are not used to invent retirement timestamps.
+The browser chooses the last recorded event at or before the replay time. Source updates are asynchronous: duplicate ranks can briefly appear, and are highlighted rather than replaced with invented positions. Drivers without an event yet remain unknown. Final classification and DNS/DSQ are shown at the recorded race finish. A confirmed final DNF can also gate an earlier, explicitly estimated retirement display time, using the terminal-location method below; this does not supply an official retirement timestamp.
 
 This file is outside the public web directory. PHP includes its data in the existing replay JSON response; the browser makes no live OpenF1 calls. Additional telemetry feeds can be integrated separately later. Full-field map coordinates now have their own snapshots below.
 
@@ -47,3 +47,16 @@ python .\tools\build-field-map.py --cache C:\Temp\f1-map-api-cache
 ```
 
 This uses the existing reviewed manifest and Hamilton pit bounds. Review new captures and rerun the tests before replacing published snapshots. Python is not required to run the dashboard. Endpoint field definitions: https://openf1.org/docs/#location and https://openf1.org/docs/#pit.
+
+
+## Estimated retirement display times
+
+The final result confirms DNF for Bottas (#77), Albon (#23) and Russell (#63), but these snapshots do not give a certified retirement UTC timestamp. For display, the browser scans backwards from the last location for the final stationary sequence (within 10 source units), requires the feed to cover the race finish and a stationary tail of at least 30 seconds, then uses the first eight-second continuous stationary confirmation window as its removal time. Gaps larger than 1.5 seconds restart that confirmation window. A driver without a confirmed final DNF never gets this inferred retirement marker. Temporary grid waits and pit stops cannot trigger DNF merely because speed or location is zero.
+
+| Driver | Stationary-tail start (replay seconds) | Estimated removal / DNF display |
+|---|---:|---:|
+| Bottas #77 | 1136.023 | 1144.023 |
+| Albon #23 | 4793.786 | 4801.786 |
+| Russell #63 | 5753.147 | 5761.147 |
+
+This is a retrospective display estimate using the archived outcome, not a live retirement detector or official retirement time. The tower tooltip explains that distinction. Seeking before the estimate restores the dot and its recorded pre-retirement status. Source timing ranks, raw samples and results are unchanged.

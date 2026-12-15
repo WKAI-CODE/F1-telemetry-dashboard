@@ -27,6 +27,10 @@
     "all_driver_map": "22 independent dots, team colours/names, source clock and isolated map retry passed",
     "safety_car_context": "pit badges, authorised unlapping and stopped-car context passed",
     "finish_summary": "P3/55 laps/2 stops and Replay again passed",
+    "retirement_display": "DNF estimates hide 3 dots; temporary grid waits and backward seeking verified",
+    "circuit_caution_banner": "SC/VSC banner and track highlight with clear reset passed",
+    "driver_labels": "default labels, callouts and toggle passed",
+    "extra_playback_speeds": "2x and 3x advancement passed",
     "top_sensor_strip": "passed",
     "large_brake_state": "on and unavailable passed",
     "car_art_loaded": "passed",
@@ -53,7 +57,10 @@
     "pit_progress_monotone": true,
     "sepang_lane_on_paddock_side_of_main_straight": true,
     "pit_entry_wraps_outside_t15": true,
-    "operator_map_reference": "https://www.sepangcircuit.com/media/wysiwyg/pdf/Daily_Safety_Briefing.pdf (slides 03 and 06)"
+    "operator_map_reference": "https://www.sepangcircuit.com/media/wysiwyg/pdf/Daily_Safety_Briefing.pdf (slides 03 and 06)",
+    "along_track_corner_interpolation": true,
+    "start_line_wrap_interpolation": true,
+    "pit_join_anchors_do_not_bridge_source_gaps": true
   },
   "post_race_animation_checks": {
     "explicitly_simulated": true,
@@ -63,10 +70,6 @@
     "recorded_telemetry_hidden": true,
     "battery_finish_value_frozen": true,
     "seek_pause_restart_and_automatic_stop": true
-  },
-  "logic_tests": {
-    "passed": 24,
-    "failed": 0
   },
   "field_map_checks": {
     "additional_drivers": 21,
@@ -89,5 +92,44 @@
     "unlapping_instruction_retained": true,
     "source_positions_not_frozen_or_rewritten": true,
     "sc_return_control_line_context": true
-  }
+  },
+  "logic_tests": {
+    "passed": 27,
+    "failed": 0
+  },
+  "driver_label_checks": {
+    "default_visible": true,
+    "packed_field_nonoverlap": true,
+    "callouts_do_not_move_dots": true,
+    "toggle_and_hover_retained": true
+  },
+  "retirement_display_checks": {
+    "confirmed_final_dnf_required": true,
+    "source_coverage_required": true,
+    "temporary_stops_not_dnf": true,
+    "stationary_tail_minimum_seconds": 30,
+    "continuous_confirmation_seconds": 8,
+    "display_time_quality": "estimated, not official retirement time",
+    "estimated_display_seconds": {
+      "77": 1144.023,
+      "23": 4801.786,
+      "63": 5761.147
+    },
+    "hidden_dot_and_dnf_row_after_estimate": true,
+    "rewind_restores_pre_retirement_state": true
+  },
+  "circuit_caution_checks": {
+    "sc_vsc_banner": true,
+    "amber_track_highlight": true,
+    "clear_reset": true,
+    "physical_safety_car_position_simulated": false
+  },
+  "playback_speeds": [
+    1,
+    2,
+    3,
+    5,
+    10,
+    20
+  ]
 }

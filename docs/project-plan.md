@@ -11,7 +11,7 @@ A student learning project for F1 fans who enjoy seeing how car readings and rec
 - Show lap, sector and position beside the map.
 - Speed is the largest number. Gear, RPM, throttle bar, brake indicator, compound and reported tyre age are smaller supporting displays.
 - Recorded pit visits and tyre changes; replay keeps playing through the stops.
-- Proposed controls: play/pause, a timeline slider, 1x/5x/10x/20x speed, jump to lap and jump to either pit stop.
+- Proposed controls: play/pause, a timeline slider, 1x/2x/3x/5x/10x/20x speed, jump to lap and jump to either pit stop.
 - Simulated battery: bar, percentage and animated charging/deployment arrows. Always label it SIMULATED.
 - Missing readings display as unavailable. Calculated splits remain explicitly calculated.
 
@@ -26,7 +26,7 @@ Development is local on the user's Windows computer using VS Code. PHP 8.6 and i
 1. **Database foundation (complete):** reviewed data imported; the user inspected laps 28-34 and confirmed the tyre transition.
 2. **One-lap data flow (complete):** PHP returns one lap as JSON; the user confirmed the browser page works locally and practised HTML/CSS edits there.
 3. **Animated replay (implemented):** the separate race-style `replay.html` page uses a shared clock, moving map dot and synchronized readings. Timing, missing samples and interpolation were checked in logic/browser tests.
-4. **Full race (implemented):** one snapshot is cached in browser memory, with timeline seeking, 1x/5x/10x/20x playback, lap/pit jumps, tyre changes at pit exit and recorded position events.
+4. **Full race (implemented):** one snapshot is cached in browser memory, with timeline seeking, 1x/2x/3x/5x/10x/20x playback, lap/pit jumps, tyre changes at pit exit and recorded position events.
 5. **Battery illustration and layout (implemented):** deterministic model, charging/deployment indicators, responsive map/car panels and explicit quality labels. Awaiting the user's local Windows review of this new page.
 
 These are build stages, not a fixed calendar schedule. The user chose to finish a working dashboard first, then study its code feature by feature. The original learning page remains available.
@@ -82,3 +82,8 @@ After the recorded finish, a clearly labelled simulated cooldown follows the cir
 The expanded replay adds the other 21 recorded location feeds, sharing the existing circuit, pit route and UTC clock. Team colours, optional names, dot hover and tower-row focus identify cars; the right-hand telemetry stays Hamilton-only. Pit badges cover all drivers, with approximate non-Hamilton timing documented. Stationary-coordinate indicators do not invent retirement timestamps. Additional files stream separately and prepare in a worker; failures have an independent retry.
 
 Safety-car position changes were checked against pit cycles, stationary coordinates and the recorded unlapping instruction. Recorded timing order stays intact. SC/VSC bands support navigation, the tower explains neutralisation context, and SC-return wording reflects the restart/control-line distinction. The parked finish shows a result summary and Replay again. The 55 race laps and original Hamilton source arrays remain unchanged.
+
+
+## Driver visibility and caution refinement
+
+Driver-name callouts are enabled by default and choose clear positions near the true dot. Along-track interpolation and pit-join anchors improve motion through corners; the map updates at browser animation-frame cadence. Confirmed final DNF results gate estimated terminal-stop removal times, with DNF retained in the tower and restored correctly on backwards seeking. This estimate is documented and does not mistake temporary grid/pit stops for retirement. SC/VSC has a large map banner and amber circuit outline; no physical safety-car position is invented. Added playback choices: 2× and 3×.

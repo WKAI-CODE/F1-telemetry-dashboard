@@ -252,3 +252,33 @@ test("post-race animation follows a cooldown lap, eases into the pit lane and st
   );
   assert.equal(fixture.pits.length, 2, "Cooldown is not a third recorded stop");
 });
+
+test("on-track interpolation follows a corner and wraps the start line without cutting chords", () => {
+  const model = {
+    track: [
+      { x: 0, y: 0 },
+      { x: 100, y: 0 },
+      { x: 100, y: 100 },
+      { x: 0, y: 100 },
+      { x: 0, y: 0 },
+    ],
+    distances: [0, 100, 200, 300, 400],
+    pitRoute: [],
+    pitProgress: [],
+    opening: { startPoint: { x: 0, y: 0 } },
+    locations: [
+      { t: 1, x: 100, y: 80, trackAlong: 180 },
+      { t: 2, x: 80, y: 100, trackAlong: 220 },
+    ],
+  };
+  const corner = mapPositionAt(model, 1.5);
+  assert.equal(corner.x, 100);
+  assert.equal(corner.y, 100);
+  model.locations = [
+    { t: 1, x: 0, y: 5, trackAlong: 395 },
+    { t: 2, x: 5, y: 0, trackAlong: 5 },
+  ];
+  const crossing = mapPositionAt(model, 1.5);
+  assert.equal(crossing.x, 0);
+  assert.equal(crossing.y, 0);
+});

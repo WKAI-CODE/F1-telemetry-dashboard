@@ -34,11 +34,16 @@ export function buildFieldCar(snapshot, metadata, reference) {
     },
     reference,
   );
-  return { number: snapshot.driver_number, model, pits: metadata.pits };
+  return {
+    number: snapshot.driver_number,
+    model,
+    pits: metadata.pits,
+    retirement: retirementFrom(snapshot, metadata.result, metadata.race_end_s),
+  };
 }
 
 export function fieldCarAt(car, t) {
-  if (!car) return null;
+  if (!car || retiredAt(car, t)) return null;
   const point = mapPositionAt(car.model, t);
   if (!point) return null;
   return {
@@ -96,4 +101,107 @@ export function neutralisationIntervals(history, end) {
   }
   if (current) intervals.push({ ...current, end });
   return intervals;
+}
+
+/** Retrospective display estimate, gated by a confirmed final DNF result. */
+export function retirementFrom(snapshot, result, raceEnd) {
+  if (!result?.dnf || !Number.isFinite(raceEnd)) return null;
+  const rows = snapshot.samples,
+    last = rows.at(-1);
+  if (!last || last[0] / 1000 < raceEnd - GAP_LIMIT) return null;
+  let i = rows.length - 1;
+  while (
+    i > 0 &&
+    Math.hypot(rows[i - 1][1] - last[1], rows[i - 1][2] - last[2]) <= 10
+  )
+    i--;
+  const start = rows[i][0] / 1000;
+  if (last[0] / 1000 - start < 30) return null;
+  let runStart = start,
+    display = null;
+  for (let j = i + 1; j < rows.length; j++) {
+    if ((rows[j][0] - rows[j - 1][0]) / 1000 > GAP_LIMIT)
+      runStart = rows[j][0] / 1000;
+    if (rows[j][0] / 1000 - runStart >= 8) {
+      display = runStart + 8;
+      break;
+    }
+  }
+  if (display === null) return null;
+  return {
+    stationary_from_s: start,
+    display_from_s: display,
+    quality: "estimated_from_terminal_stationary_trace",
+    confirmed_final_dnf: true,
+  };
+}
+export function retiredAt(car, t) {
+  return Boolean(car?.retirement && t >= car.retirement.display_from_s);
+}
+
+/** Screen-space callouts; never move the recorded dot to make a label fit. */
+export function layoutDriverLabels(dots, width, height, focus = 44) {
+  const boxes = [],
+    ordered = [...dots].sort(
+      (a, b) =>
+        Number(b.number === focus) - Number(a.number === focus) ||
+        Number(b.number === 44) - Number(a.number === 44) ||
+        a.number - b.number,
+    );
+  const overlap = (a, b) =>
+    Math.max(0, Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x)) *
+    Math.max(0, Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y));
+  for (const dot of ordered) {
+    let best = null;
+    for (const radius of [10, 20, 32, 46, 62, 82, 106, 136])
+      for (const [dx, dy] of [
+        [1, -1],
+        [1, 1],
+        [-1, -1],
+        [-1, 1],
+        [0, -1],
+        [0, 1],
+        [1, 0],
+        [-1, 0],
+      ]) {
+        const w = 28,
+          h = 12;
+        const x = Math.max(
+          4,
+          Math.min(
+            width - w - 4,
+            dot.x + dx * radius - (dx < 0 ? w : dx === 0 ? w / 2 : 0),
+          ),
+        );
+        const y = Math.max(
+          43,
+          Math.min(height - h - 22, dot.y + dy * radius - (dy < 0 ? h : 0)),
+        );
+        const box = { x, y, w, h },
+          cost =
+            boxes.reduce((sum, b) => sum + overlap(box, b) * 100, 0) +
+            dots.reduce(
+              (sum, p) =>
+                sum +
+                (p.x > x - 3 &&
+                p.x < x + w + 3 &&
+                p.y > y - 3 &&
+                p.y < y + h + 3
+                  ? 500
+                  : 0),
+              0,
+            ) +
+            Math.hypot(x + w / 2 - dot.x, y + h / 2 - dot.y);
+        if (!best || cost < best.cost) best = { ...box, cost };
+      }
+    boxes.push({
+      ...best,
+      number: dot.number,
+      acronym: dot.acronym,
+      colour: dot.colour,
+      dotX: dot.x,
+      dotY: dot.y,
+    });
+  }
+  return boxes;
 }

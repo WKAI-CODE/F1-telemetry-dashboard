@@ -26,3 +26,8 @@ All times are seconds from the imported UTC replay origin. Pit windows below are
 - The approximate map cannot establish exact lateral placement, passing order or legality. OpenF1 location definitions: https://openf1.org/docs/#location.
 
 The automated checks exercise the pit coincidences, unchanged source ranks, no premature unlapping message, closed SC/VSC bands, exact clock matching and all retained location samples.
+
+
+## Later display refinement
+
+The map now prominently labels SC/VSC and highlights the circuit amber. DNF-confirmed drivers are removed at documented terminal-stop estimates, rather than left stationary on the map indefinitely. In particular Russell becomes DNF at estimated replay time 5761.147; this helps explain why cars can pass him. STOPPED remains distinct for temporary waits. The exact retirement clock is still unavailable; the confirmed result and estimated removal time are separate facts.

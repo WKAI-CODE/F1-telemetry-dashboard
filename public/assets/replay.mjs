@@ -22,6 +22,8 @@ import {
   pitAt,
   neutralisationContext,
   neutralisationIntervals,
+  retiredAt,
+  layoutDriverLabels,
 } from "./replay-field-map.mjs";
 
 const $ = (id) => document.getElementById(id);
@@ -59,6 +61,7 @@ let fieldWorker = null,
   fieldLoading = false,
   fieldFailures = new Set(),
   mapDots = [],
+  mapLabels = [],
   hoverNumber = null;
 const fieldPit = (number) =>
   number === data.race.car_number
@@ -473,7 +476,46 @@ function drawMap() {
     x: w / 2 + (p.x - (maxX + minX) / 2) * scale,
     y: h / 2 + 8 - (p.y - (maxY + minY) / 2) * scale,
   });
-  strokePath(ctx, reference, project, "#29333e", 6, true);
+  const mapControl = raceControlAt(
+    raceHistory,
+    Math.min(time, data.race.duration_s),
+  );
+  const caution = ["sc", "vsc", "red"].includes(mapControl.kind) && !postRace;
+  $("circuit-alert").hidden = !caution;
+  $("circuit")
+    .closest(".circuit-stage")
+    .classList.toggle("caution-active", caution);
+  $("circuit").closest(".circuit-panel").dataset.control = caution
+    ? mapControl.kind
+    : "clear";
+  if (caution) {
+    $("circuit-alert").dataset.kind = mapControl.kind;
+    text("circuit-alert-symbol", mapControl.kind.toUpperCase());
+    text(
+      "circuit-alert-label",
+      mapControl.label === "SAFETY CAR"
+        ? "SAFETY CAR DEPLOYED"
+        : mapControl.label,
+    );
+    text(
+      "circuit-alert-detail",
+      mapControl.label === "SC IN THIS LAP"
+        ? "Returning · follow the restart procedure"
+        : mapControl.kind === "vsc"
+          ? "Virtual neutralisation · reduced pace"
+          : "Field neutralised · passing restricted",
+    );
+    if (mapControl.kind === "vsc") ctx.setLineDash([7, 4]);
+  }
+  strokePath(
+    ctx,
+    reference,
+    project,
+    caution ? (mapControl.kind === "red" ? "#a84854" : "#af9148") : "#29333e",
+    caution ? 9 : 6,
+    true,
+  );
+  ctx.setLineDash([]);
   strokePath(ctx, reference, project, "#576471", 3, true);
   ["#ef5762", "#aa9ef8", "#52b7c2"].forEach((colour, i) =>
     strokePath(ctx, trackSegments[i], project, colour, 1.7),
@@ -553,11 +595,6 @@ function drawMap() {
     ctx.strokeStyle = "white";
     ctx.lineWidth = 1.5;
     ctx.stroke();
-    if ($("map-labels").checked || hoverNumber === data.race.car_number) {
-      ctx.font = "8px Consolas,monospace";
-      ctx.fillStyle = "#f34d58";
-      ctx.fillText("HAM", p.x + 7, p.y - 6);
-    }
     text(
       "map-signal",
       postRace
@@ -569,14 +606,49 @@ function drawMap() {
             : "TRACK-ALIGNED · APPROX.",
     );
   } else text("map-signal", "HAM LOCATION UNAVAILABLE");
+  const labelled = $("map-labels").checked
+    ? mapDots
+    : mapDots.filter(
+        (d) => d.number === hoverNumber || d.number === data.race.car_number,
+      );
+  mapLabels = layoutDriverLabels(
+    labelled,
+    w,
+    h,
+    hoverNumber ?? data.race.car_number,
+  );
+  for (const label of mapLabels) {
+    const edgeX = clamp(label.dotX, label.x, label.x + label.w),
+      edgeY = clamp(label.dotY, label.y, label.y + label.h);
+    ctx.beginPath();
+    ctx.moveTo(label.dotX, label.dotY);
+    ctx.lineTo(edgeX, edgeY);
+    ctx.strokeStyle = "#8a96a4a0";
+    ctx.lineWidth = 0.65;
+    ctx.stroke();
+    ctx.fillStyle = "#0c121bea";
+    ctx.fillRect(label.x, label.y, label.w, label.h);
+    ctx.fillStyle = label.colour || "#e5edf6";
+    ctx.fillRect(label.x, label.y, 2, label.h);
+    ctx.fillStyle = "#e6eef7";
+    ctx.font = `${label.number === 44 ? "bold " : ""}8px Consolas,monospace`;
+    ctx.textAlign = "left";
+    ctx.fillText(label.acronym, label.x + 4, label.y + 9);
+  }
   const available = 1 + fieldCars.size;
+  const retired = [...fieldCars.values()].filter((car) =>
+    retiredAt(car, time),
+  ).length;
+  $("circuit").dataset.loadedDrivers = available;
+  $("circuit").dataset.retiredDrivers = retired;
+  $("circuit").dataset.labelCount = mapLabels.length;
   text(
     "field-map-status",
     postRace
       ? "HAM COOLDOWN · SIMULATED"
       : fieldLoading
         ? `LOADING FIELD ${available}/22`
-        : `${mapDots.length}/22 DOTS${fieldFailures.size ? " · RETRY" : " · APPROX."}`,
+        : `${mapDots.length}/${22 - retired} ACTIVE${retired ? ` · ${retired} DNF` : ""}${fieldFailures.size ? " · RETRY" : ""}`,
   );
   $("circuit").dataset.dotCount = mapDots.length;
   $("circuit").setAttribute(
@@ -593,14 +665,6 @@ function drawCarDot(ctx, dot, highlight) {
   ctx.strokeStyle = dot.inPit ? "#7babff" : highlight ? "white" : "#111820";
   ctx.lineWidth = dot.inPit || highlight ? 1.5 : 1;
   ctx.stroke();
-  if ($("map-labels").checked || highlight) {
-    ctx.font = "8px Consolas,monospace";
-    ctx.textAlign = "left";
-    ctx.fillStyle = "#0d131c";
-    ctx.fillRect(dot.x + 5, dot.y - 13, 24, 11);
-    ctx.fillStyle = dot.colour || "white";
-    ctx.fillText(dot.acronym, dot.x + 6, dot.y - 5);
-  }
 }
 
 async function loadFieldMap() {
@@ -634,7 +698,13 @@ async function loadFieldMap() {
   let cursor = 0;
   const next = async () => {
     while (cursor < pending.length) {
-      const metadata = pending[cursor++];
+      const base = pending[cursor++];
+      const metadata = {
+        ...base,
+        result: data.field.drivers.find((d) => d.number === base.number)
+          ?.result,
+        race_end_s: data.race.duration_s,
+      };
       try {
         const response = await fetch(
           `api/field-map.php?driver=${metadata.number}`,
@@ -680,8 +750,13 @@ $("circuit").addEventListener("pointermove", (event) => {
   const rect = $("circuit").getBoundingClientRect(),
     x = event.clientX - rect.x,
     y = event.clientY - rect.y;
+  const labelHit = mapLabels.find(
+    (b) => x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h,
+  );
   const hit = mapDots
-    .filter((d) => Math.hypot(d.x - x, d.y - y) < 9)
+    .filter(
+      (d) => d.number === labelHit?.number || Math.hypot(d.x - x, d.y - y) < 9,
+    )
     .sort(
       (a, b) => Math.hypot(a.x - x, a.y - y) - Math.hypot(b.x - x, b.y - y),
     )[0];
@@ -738,6 +813,7 @@ function renderPositions() {
       r.conflict,
       Boolean(fieldPit(r.number)),
       Boolean(fieldPoint(r.number)?.stopped),
+      retiredAt(fieldCars.get(r.number), time),
     ]),
   ]);
   if (signature === positionSignature) return;
@@ -751,7 +827,10 @@ function renderPositions() {
     const inPit = postRace
       ? row.number === data.race.car_number && Boolean(postRace.inPit)
       : Boolean(fieldPit(row.number));
-    const stopped = !postRace && !inPit && fieldPoint(row.number)?.stopped;
+    const retired = retiredAt(fieldCars.get(row.number), time);
+    const stopped =
+      !postRace && !inPit && !retired && fieldPoint(row.number)?.stopped;
+    li.classList.toggle("retired", retired);
     li.classList.toggle("in-pit", inPit);
     li.classList.toggle("map-stopped", Boolean(stopped));
     if (row.number === data.race.car_number)
@@ -772,12 +851,17 @@ function renderPositions() {
     driver.append(code, team);
     const status = document.createElement("span");
     status.className = "position-status";
-    status.textContent = inPit
-      ? postRace?.phase === "PARKED"
-        ? "PARKED"
-        : "IN PIT"
-      : row.status || (stopped ? "STOPPED" : `#${row.number}`);
+    status.textContent = retired
+      ? "DNF"
+      : inPit
+        ? postRace?.phase === "PARKED"
+          ? "PARKED"
+          : "IN PIT"
+        : row.status || (stopped ? "STOPPED" : `#${row.number}`);
     status.classList.toggle("pit-badge", inPit);
+    if (retired)
+      li.title +=
+        " · DNF confirmed by final classification; disappearance time estimated from terminal stationary trace";
     if (stopped)
       li.title +=
         " · Approximate map coordinates stationary for at least 8 seconds; not a retirement timestamp";
@@ -986,6 +1070,10 @@ function frame(now) {
     if (now - lastPaint >= 33) {
       render();
       lastPaint = now;
+    } else {
+      // Keep map motion at browser refresh rate; heavier readouts stay at 30 Hz.
+      fieldFrame.clear();
+      drawMap();
     }
     if (time >= playbackEnd()) {
       setPlaying(false);

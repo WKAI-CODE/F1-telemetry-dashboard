@@ -1367,3 +1367,66 @@
   color: #f2ca55;
   font-size: 8px;
 }
+
+.circuit-alert {
+  position: absolute;
+  z-index: 2;
+  top: 9px;
+  left: 10px;
+  max-width: calc(100% - 85px);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 7px;
+  background: #302917ed;
+  border: 1px solid #9c803b;
+  border-radius: 3px;
+  color: #f8d36b;
+  pointer-events: none;
+}
+.circuit-alert[hidden] {
+  display: none;
+}
+.circuit-alert > b {
+  font: 800 15px var(--mono);
+  border: 1px solid currentColor;
+  padding: 3px;
+}
+.circuit-alert strong {
+  display: block;
+  font: 700 10px var(--mono);
+  letter-spacing: 0.5px;
+}
+.circuit-alert small {
+  display: block;
+  font: 7px var(--mono);
+  margin-top: 3px;
+  color: #e0cd9d;
+}
+.circuit-stage.caution-active .map-caption {
+  visibility: hidden;
+}
+.circuit-panel[data-control="sc"],
+.circuit-panel[data-control="vsc"] {
+  border-color: #b79a4e;
+}
+.circuit-panel[data-control="red"] {
+  border-color: #e95b67;
+}
+.circuit-alert[data-kind="red"] {
+  background: #351e25ed;
+  color: #ff8a94;
+  border-color: #e95b67;
+}
+.position-row.retired {
+  opacity: 0.6;
+}
+.position-row.retired .position-status {
+  color: #e8adb2;
+  font-weight: 700;
+}
+
+/* Brake is a binary feed: avoid a fading ON bar after the reading is OFF. */
+#brake-fill {
+  transition: none;
+}
