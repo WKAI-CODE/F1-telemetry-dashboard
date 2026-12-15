@@ -102,7 +102,7 @@ export function buildRaceControl(events = []) {
       state = {
         kind: "sc",
         label: "SC IN THIS LAP",
-        detail: "Still active until track-clear message",
+        detail: "Restart: Line after SC enters pit entry",
       };
     else if (safety === "vsc")
       state = {

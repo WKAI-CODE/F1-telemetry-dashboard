@@ -85,8 +85,15 @@ SQL)->fetchAll();
                 $race_control = $snapshot;
             }
         }
+        $field_map = null;
+        $mapPath = dirname(__DIR__) . '/data/field-map-11731.json';
+        if (is_file($mapPath)) {
+            $snapshot = json_decode(file_get_contents($mapPath), true, 512, JSON_THROW_ON_ERROR);
+            if (($snapshot['session_key'] ?? null) === $race['session_key']
+                && ($snapshot['replay_start_utc'] ?? null) === $race['start_utc']) $field_map = $snapshot;
+        }
         $db->commit();
-        return compact('race','laps','stints','pits','positions','sectors','telemetry','locations','field','race_control');
+        return compact('race','laps','stints','pits','positions','sectors','telemetry','locations','field','race_control','field_map');
     } catch (Throwable $error) {
         if ($db->inTransaction()) $db->rollBack();
         throw $error;

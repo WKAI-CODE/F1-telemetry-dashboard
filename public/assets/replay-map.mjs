@@ -265,13 +265,19 @@ export function buildMapModel(data, reference) {
     Math.max(...ys) - Math.min(...ys),
   );
   const movingAt =
-    data.telemetry?.find((s) => s.speed !== null && s.speed >= 5)?.t ?? 0;
+    data.map_moving_at ??
+    data.telemetry?.find((s) => s.speed !== null && s.speed >= 5)?.t ??
+    0;
   const joinTime = Math.max(
     movingAt + 1,
     Math.min(movingAt + 25, (data.laps?.[0]?.end_s ?? Infinity) - 1),
   );
   const firstAlong = nearestOnPath(data.locations[0], track, true).along;
-  const backOffset = extent * 0.035;
+  const backOffset =
+    extent *
+    (data.map_grid_position
+      ? 0.0175 + 0.00875 * data.map_grid_position
+      : 0.035);
   const opening = {
     movingAt,
     joinTime,

@@ -6,7 +6,7 @@ A student learning project for F1 fans who enjoy seeing how car readings and rec
 
 ## Chosen experience
 
-- Full race, one car dot; other drivers can be added later.
+- Full race, all 22 driver map dots; detailed telemetry remains Hamilton-only.
 - Design B: circuit map on the left, top-view car with detailed readings on the right.
 - Show lap, sector and position beside the map.
 - Speed is the largest number. Gear, RPM, throttle bar, brake indicator, compound and reported tyre age are smaller supporting displays.
@@ -39,7 +39,7 @@ The first browser layout targets a laptop/desktop with a side-by-side circuit/ca
 
 Exact timing is not certified. Approximate UTC alignment has data cross-checks and the animation has browser checks, but this is not an official engineering tool. Stationary service time and pit-lane duration are different values. The actual tyre-fitting instant remains unknown.
 
-A recorded position list now covers all 22 drivers from the same session, with Hamilton highlighted. Telemetry and the map remain Hamilton-only; additional telemetry cars and map dots are future work. Custom strategy experiments, comparisons, accounts/login, engine health, wing damage/angle displays and measured battery/ERS data remain outside this version.
+A recorded position list now covers all 22 drivers from the same session, with Hamilton highlighted. All drivers now have map dots; detailed telemetry remains Hamilton-only. Additional telemetry cars remain future work. Custom strategy experiments, comparisons, accounts/login, engine health, wing damage/angle displays and measured battery/ERS data remain outside this version.
 
 ## Import requirement
 
@@ -56,7 +56,7 @@ The desktop panel now uses one viewport at widths from 1000px and heights from 6
 
 ## Position and map refinement
 
-The position tower is wider, with larger driver/rank text and better-balanced key labels. Map locations are now aligned to the circuit centreline for display, including the opening position. A visible schematic pit route, eased transitions and light path smoothing keep the dot on a coherent route through both visits. Hamilton's position row shows IN PIT during the recorded entry/exit windows; other drivers remain position-only. Raw samples and UTC timings are unchanged. The map alignment and lane separation are explicitly approximate display conventions.
+The position tower is wider, with larger driver/rank text and better-balanced key labels. Map locations are now aligned to the circuit centreline for display, including the opening position. A visible schematic pit route, eased transitions and light path smoothing keep the dot on a coherent route through both visits. Hamilton's position row shows IN PIT during the recorded entry/exit windows; other drivers now also have map locations and approximate pit windows. Raw samples and UTC timings are unchanged. The map alignment and lane separation are explicitly approximate display conventions.
 
 ## Start marker and sensor readability
 
@@ -75,3 +75,10 @@ A packaged, clock-matched snapshot of 328 real race-control messages adds track 
 The Sepang lane is now drawn as a dedicated route around the outside of Turn 15 and along the paddock side of the main straight, with curved connectors instead of copying noisy pit samples. Its label and thinner line styling avoid the S1/S3 markings. Each visit maps its recorded distance progression onto this shared route; real pit-state and tyre-change times remain unchanged.
 
 After the recorded finish, a clearly labelled simulated cooldown follows the circuit, returns to the pit-lane garage marker and stops. This extends only the animation timeline. Race lap count stays 55, the final classification/results remain fixed, telemetry is unavailable during the extension, and battery/tyre age hold their finish values. The post-race phase supports seeking, pause, playback speed and restart.
+
+
+## Full-field map and safety-car review
+
+The expanded replay adds the other 21 recorded location feeds, sharing the existing circuit, pit route and UTC clock. Team colours, optional names, dot hover and tower-row focus identify cars; the right-hand telemetry stays Hamilton-only. Pit badges cover all drivers, with approximate non-Hamilton timing documented. Stationary-coordinate indicators do not invent retirement timestamps. Additional files stream separately and prepare in a worker; failures have an independent retry.
+
+Safety-car position changes were checked against pit cycles, stationary coordinates and the recorded unlapping instruction. Recorded timing order stays intact. SC/VSC bands support navigation, the tower explains neutralisation context, and SC-return wording reflects the restart/control-line distinction. The parked finish shows a result summary and Replay again. The 55 race laps and original Hamilton source arrays remain unchanged.

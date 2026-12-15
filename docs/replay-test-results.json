@@ -24,6 +24,9 @@
     "circular_speed_gauge": "passed",
     "race_control_timeline": "SC, SC return, clear, VSC and backward seeking passed",
     "post_race_cooldown": "continuous lap, pit return, park, telemetry hidden, battery frozen and seek/restart passed",
+    "all_driver_map": "22 independent dots, team colours/names, source clock and isolated map retry passed",
+    "safety_car_context": "pit badges, authorised unlapping and stopped-car context passed",
+    "finish_summary": "P3/55 laps/2 stops and Replay again passed",
     "top_sensor_strip": "passed",
     "large_brake_state": "on and unavailable passed",
     "car_art_loaded": "passed",
@@ -31,12 +34,8 @@
     "javascript_errors": [],
     "essential_readings_unclipped": "passed"
   },
-  "response_bytes": 2952687,
+  "response_bytes": 2966449,
   "windows_tested_by_agent": false,
-  "logic_tests": {
-    "passed": 19,
-    "failed": 0
-  },
   "source_field_drivers": 22,
   "source_field_position_events": 880,
   "hamilton_field_events_match_database": true,
@@ -64,5 +63,31 @@
     "recorded_telemetry_hidden": true,
     "battery_finish_value_frozen": true,
     "seek_pause_restart_and_automatic_stop": true
+  },
+  "logic_tests": {
+    "passed": 24,
+    "failed": 0
+  },
+  "field_map_checks": {
+    "additional_drivers": 21,
+    "source_location_rows": 512757,
+    "retained_recorded_points": 150129,
+    "snapshot_bytes": 3103067,
+    "every_retained_point_matches_captured_source": true,
+    "clock_and_manifest_hashes_match": true,
+    "additional_pit_visits_checked": 71,
+    "route_joins_checked": 142,
+    "all_driver_pit_badges": true,
+    "stationary_indicator_not_retirement_timestamp": true,
+    "worker_loading_and_isolated_retry": true,
+    "driver_whitelist_and_method_checks": true
+  },
+  "safety_car_review": {
+    "hamilton_p17_to_p15_coincides_with_norris_leclerc_pits": true,
+    "hamilton_p6_to_p5_coincides_with_piastri_pit": true,
+    "russell_stationary_location_feed_checked": true,
+    "unlapping_instruction_retained": true,
+    "source_positions_not_frozen_or_rewritten": true,
+    "sc_return_control_line_context": true
   }
 }

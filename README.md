@@ -4,7 +4,9 @@ A learning project using Python, PHP, PostgreSQL, HTML, CSS and JavaScript.
 
 ## Current milestone
 
-The race-style replay panel now follows Hamilton through the full imported race: a single circuit-aligned moving dot with a grid-start anchor, separated blue paddock-side pit route with smooth entry/exit motion, circular speed dial, enlarged stylised car illustration, synchronized telemetry, timeline controls, pit jumps, recorded tyre changes and a clearly labelled battery illustration. A top sensor strip makes RPM, throttle and the enlarged brake state easier to read. Recorded race-control messages show clear conditions, local yellows, safety car and VSC. A larger recorded position tower covers all 22 drivers; Hamilton remains the only telemetry/map car, with an IN PIT badge during his recorded visits. After the recorded finish, a labelled simulated cooldown lap returns to the pit lane and parks; recorded telemetry is hidden during that extension. The desktop dashboard fits one screen, with a full-screen option and controls that remain reachable on smaller windows. It uses the existing PHP/PostgreSQL setup; no additional runtime tools are required.
+The full-race panel shows all 22 drivers as moving, team-coloured map dots, with optional names and hover/focus identification. Hamilton remains the only driver with detailed speed, RPM, gear, pedal, tyre and battery panels. Recorded pit visits, race positions and SC/VSC messages follow a shared clock; the map is explicitly approximate. Safety-car context explains pit cycles and authorised unlapping without freezing or rewriting the timing order.
+
+The dashboard includes a separated paddock-side pit route, circular speed dial, stylised car illustration, timeline/lap/pit controls and clickable SC/VSC bands. After the recorded finish, a labelled simulated Hamilton cooldown returns to the pit lane and parks, then shows a result summary and **Replay again**. Desktop controls fit one screen, with docked playback on smaller windows. The existing PHP/PostgreSQL setup remains sufficient; the packaged field-map files require no new database import.
 
 - [Run the race replay panel](docs/replay-panel.md)
 - Open `http://127.0.0.1:8000/replay.html` after starting the existing development server.
@@ -16,6 +18,7 @@ The race-style replay panel now follows Hamilton through the full imported race:
 - [Validation queries](database/validate_import.sql)
 - [Project plan and selected features](docs/project-plan.md)
 - [Data review and limitations](docs/data-review.md)
+- [Safety-car position review](docs/safety-car-review.md)
 
 If the database is already imported, start with the replay panel guide. Otherwise follow the database guide first. Passwords are entered locally at launch and are not stored in project files.
 

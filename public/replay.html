@@ -126,29 +126,36 @@
             <h2 id="circuit-heading">
               <span class="panel-index">01</span> CIRCUIT POSITION
             </h2>
-            <span class="small-tag">SCHEMATIC MAP ALIGNMENT</span>
+            <span class="small-tag" id="field-map-status">HAM MAP READY</span>
           </div>
           <div class="circuit-stage">
             <div class="map-caption">
               <span class="map-cross">+</span
               ><span
                 >SEPANG INTERNATIONAL CIRCUIT<br /><strong
-                  >CIRCUIT + PIT ROUTE / ONE CAR</strong
+                  >FULL FIELD MAP / HAM TELEMETRY</strong
                 ></span
               >
             </div>
             <div class="map-legend" aria-label="Map legend">
               <span><i class="track-key"></i> TRACK</span
               ><span><i class="pit-key"></i> PIT LANE</span>
+              <label class="map-names"
+                ><input id="map-labels" type="checkbox" /> NAMES</label
+              >
+              <button id="field-map-retry" type="button" hidden>
+                Retry field
+              </button>
             </div>
             <canvas
               id="circuit"
-              aria-label="Sepang circuit with Hamilton's replay position"
+              aria-label="Sepang circuit with all recorded driver locations; Hamilton telemetry selected"
             ></canvas>
             <div class="map-corner">
               <span id="map-signal">Waiting for location data</span
               ><span>● <b>44</b> HAM</span>
             </div>
+            <div id="map-tooltip" class="map-tooltip" hidden></div>
             <div class="map-watermark" aria-hidden="true">SIC</div>
           </div>
           <div class="split-caption label">
@@ -189,6 +196,20 @@
             <span id="sample-status" class="small-tag">WAITING</span>
           </div>
           <div class="sensor-panel">
+            <div id="finish-summary" hidden aria-label="Race result summary">
+              <span class="label">RACE COMPLETE · LEWIS HAMILTON</span>
+              <div>
+                <span
+                  >FINAL POSITION<strong id="finish-position">—</strong></span
+                >
+                <span>RACE LAPS<strong id="finish-laps">—</strong></span>
+                <span>RECORDED STOPS<strong id="finish-stops">—</strong></span>
+              </div>
+              <small
+                >Cooldown complete · Use Replay again to watch from the
+                start</small
+              >
+            </div>
             <div class="rpm-heading">
               <span class="label">ENGINE SPEED</span
               ><span><b id="rpm">—</b> <span class="muted">RPM</span></span>
@@ -425,10 +446,11 @@
         above 100 km/h at ≥85% throttle with no braking, and holds a 15%
         reserve. Missing controls and feed gaps freeze the model. Seeking always
         gives the same value. These are demonstration rules, not measured
-        Ferrari ERS behaviour. The position tower uses a packaged OpenF1
-        snapshot for this same session; other drivers have positions only. Final
-        classification and DNF/DNS/DSQ labels appear only at replay end. Brief
-        duplicate ranks are retained while source position events update.
+        Ferrari ERS behaviour. The position tower and full-field map use
+        packaged OpenF1 snapshots for this same session; only Hamilton has
+        detailed telemetry. Final classification and DNF/DNS/DSQ labels appear
+        only at replay end. Brief duplicate ranks are retained while source
+        position events update.
       </p>
       <p>
         Race status is resolved from recorded race-control messages on this same
@@ -436,12 +458,19 @@
         local yellows refer to marshal mini-sectors, not the three timing
         sectors. Pit-exit lights and driver-specific flags do not clear a safety
         car. An SC return announcement remains active until a recorded release.
-        Brake is a recorded on/off signal, not pressure. Pit-lane geometry and
-        motion remain schematic display alignment. After the recorded finish, a
-        simulated cooldown follows the circuit once, enters the pit lane and
-        parks. It is not a recorded 56th race lap. Speed, RPM, gear and controls
-        show unavailable during this extra animation; race results and tyre age
-        stay fixed and the battery illustration holds at its finish value.
+        During SC/VSC, pit cycles and cars slowing with a problem can change
+        race positions; race control may also authorise unlapping. The timing
+        order is retained, rather than frozen or treated as a log of overtakes.
+        Full-field dots use thinned approximate location samples on a shared
+        clock. Their visual order is not an overtaking judgement. Grid anchors
+        are illustrative, gaps stay unavailable, and only Hamilton has a
+        simulated post-race cooldown. Brake is an on/off signal, not pressure.
+        Pit-lane geometry and motion remain schematic display alignment. After
+        the recorded finish, a simulated cooldown follows the circuit once,
+        enters the pit lane and parks. It is not a recorded 56th race lap.
+        Speed, RPM, gear and controls show unavailable during this extra
+        animation; race results and tyre age stay fixed and the battery
+        illustration holds at its finish value.
       </p>
     </dialog>
   </body>

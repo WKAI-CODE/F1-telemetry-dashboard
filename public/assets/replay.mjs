@@ -16,6 +16,14 @@ import {
 } from "./replay-map.mjs";
 import { buildRaceControl, raceControlAt } from "./replay-race-control.mjs";
 
+import {
+  buildFieldCar,
+  fieldCarAt,
+  pitAt,
+  neutralisationContext,
+  neutralisationIntervals,
+} from "./replay-field-map.mjs";
+
 const $ = (id) => document.getElementById(id);
 const compoundColours = {
   SOFT: "#f34d58",
@@ -40,6 +48,22 @@ let mapModel = null,
   postRace = null;
 const playbackEnd = () => cooldown?.end ?? data.race.duration_s;
 let raceHistory = [];
+const fieldCars = new Map(),
+  fieldFrame = new Map();
+const fieldPoint = (number) => {
+  if (!fieldFrame.has(number))
+    fieldFrame.set(number, fieldCarAt(fieldCars.get(number), time));
+  return fieldFrame.get(number);
+};
+let fieldWorker = null,
+  fieldLoading = false,
+  fieldFailures = new Set(),
+  mapDots = [],
+  hoverNumber = null;
+const fieldPit = (number) =>
+  number === data.race.car_number
+    ? state.pit
+    : pitAt(data.field_map, number, Math.min(time, data.race.duration_s));
 let positionSignature = "";
 const text = (id, value) => {
   const el = $(id);
@@ -164,6 +188,21 @@ function setupSession() {
   $("cooldown-band").style.left =
     `${(100 * data.race.duration_s) / playbackEnd()}%`;
   $("cooldown-band").title = "Simulated cooldown and return to pit lane";
+  for (const interval of neutralisationIntervals(
+    raceHistory,
+    data.race.duration_s,
+  )) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "neutral-marker";
+    button.dataset.kind = interval.kind;
+    button.style.left = `${(100 * interval.start) / playbackEnd()}%`;
+    button.style.width = `${(100 * (interval.end - interval.start)) / playbackEnd()}%`;
+    button.title = `${interval.kind.toUpperCase()}: ${clock(interval.start)}–${clock(interval.end)}. Jump to deployment.`;
+    button.setAttribute("aria-label", button.title);
+    button.addEventListener("click", () => seek(interval.start));
+    $("pit-markers").prepend(button);
+  }
   const events = data.sectors.filter(
     (s) => s.lap_number === referenceLap.lap_number && s.t !== null,
   );
@@ -188,10 +227,12 @@ function setupSession() {
   }
   setPlaying(false);
   render();
+  loadFieldMap();
 }
 
 function render() {
   if (!data) return;
+  fieldFrame.clear();
   const raceTime = Math.min(time, data.race.duration_s);
   postRace = cooldownAt(mapModel, cooldown, time);
   state = stateAt(data, raceTime);
@@ -243,6 +284,29 @@ function render() {
         ? "BRAKING"
         : "RELEASED",
   );
+  const parked = postRace?.phase === "PARKED";
+  $("finish-summary").hidden = !parked;
+  document.querySelector(".sensor-panel").classList.toggle("finished", parked);
+  if (parked) {
+    text(
+      "finish-position",
+      `P${data.field?.drivers?.find((d) => d.number === data.race.car_number)?.result?.position ?? state.position}`,
+    );
+    text("finish-laps", data.race.total_laps);
+    text("finish-stops", data.pits.length);
+  }
+  text(
+    "play",
+    parked && !playing ? "REPLAY AGAIN" : playing ? "PAUSE" : "PLAY",
+  );
+  $("play").setAttribute(
+    "aria-label",
+    parked
+      ? "Replay race from start"
+      : playing
+        ? "Pause replay"
+        : "Play replay",
+  );
   const control = raceControlAt(raceHistory, raceTime);
   $("race-status").dataset.kind = control.kind;
   text("race-status-label", control.label);
@@ -254,11 +318,13 @@ function render() {
   fill("brake-fill", sample?.brake === true ? 100 : 0);
   text(
     "sample-status",
-    postRace
-      ? "SIMULATED MOTION"
-      : sample
-        ? "RECORDED FEED"
-        : "NO CURRENT SAMPLE",
+    parked
+      ? "RACE COMPLETE"
+      : postRace
+        ? "SIMULATED MOTION"
+        : sample
+          ? "RECORDED FEED"
+          : "NO CURRENT SAMPLE",
   );
   text(
     "load-status",
@@ -454,11 +520,32 @@ function drawMap() {
       ctx.strokeRect(garage.x - 4, garage.y - 4, 8, 8);
     }
   }
+  mapDots = [];
+  if (!postRace) {
+    const field = fieldAt(data.field, time, data.race.duration_s);
+    for (const row of field) {
+      if (row.number === data.race.car_number) continue;
+      const position = fieldPoint(row.number);
+      if (!position) continue;
+      const p = project(position);
+      mapDots.push({ ...p, ...row, inPit: position.inPit });
+    }
+    // Hamilton and hovered drivers draw last and remain visible in a packed queue.
+    for (const dot of [...mapDots].sort(
+      (a, b) =>
+        Number(a.number === hoverNumber) - Number(b.number === hoverNumber),
+    ))
+      drawCarDot(ctx, dot, Boolean(hoverNumber === dot.number));
+  }
   const location = postRace ?? mapPositionAt(mapModel, time);
   const inPit = Boolean(state.pit || postRace?.inPit);
   $("circuit").closest(".circuit-panel").classList.toggle("in-pit", inPit);
   if (location) {
     const p = project(location);
+    const driver = data.field?.drivers?.find(
+      (d) => d.number === data.race.car_number,
+    );
+    mapDots.push({ ...p, ...driver, inPit });
     ctx.beginPath();
     ctx.arc(p.x, p.y, 5, 0, Math.PI * 2);
     ctx.fillStyle = inPit ? "#7babff" : "#f34d58";
@@ -466,6 +553,11 @@ function drawMap() {
     ctx.strokeStyle = "white";
     ctx.lineWidth = 1.5;
     ctx.stroke();
+    if ($("map-labels").checked || hoverNumber === data.race.car_number) {
+      ctx.font = "8px Consolas,monospace";
+      ctx.fillStyle = "#f34d58";
+      ctx.fillText("HAM", p.x + 7, p.y - 6);
+    }
     text(
       "map-signal",
       postRace
@@ -476,8 +568,137 @@ function drawMap() {
             ? "OPENING ALIGNMENT · APPROX."
             : "TRACK-ALIGNED · APPROX.",
     );
-  } else text("map-signal", "LOCATION UNAVAILABLE");
+  } else text("map-signal", "HAM LOCATION UNAVAILABLE");
+  const available = 1 + fieldCars.size;
+  text(
+    "field-map-status",
+    postRace
+      ? "HAM COOLDOWN · SIMULATED"
+      : fieldLoading
+        ? `LOADING FIELD ${available}/22`
+        : `${mapDots.length}/22 DOTS${fieldFailures.size ? " · RETRY" : " · APPROX."}`,
+  );
+  $("circuit").dataset.dotCount = mapDots.length;
+  $("circuit").setAttribute(
+    "aria-label",
+    `${postRace ? "Hamilton simulated cooldown" : "Recorded field map"}: ${mapDots.map((d) => `${d.acronym ?? "HAM"}${d.inPit ? " in pit lane" : ""}`).join(", ")}`,
+  );
 }
+
+function drawCarDot(ctx, dot, highlight) {
+  ctx.beginPath();
+  ctx.arc(dot.x, dot.y, highlight ? 4.5 : 3.2, 0, Math.PI * 2);
+  ctx.fillStyle = dot.colour || "#c0cad5";
+  ctx.fill();
+  ctx.strokeStyle = dot.inPit ? "#7babff" : highlight ? "white" : "#111820";
+  ctx.lineWidth = dot.inPit || highlight ? 1.5 : 1;
+  ctx.stroke();
+  if ($("map-labels").checked || highlight) {
+    ctx.font = "8px Consolas,monospace";
+    ctx.textAlign = "left";
+    ctx.fillStyle = "#0d131c";
+    ctx.fillRect(dot.x + 5, dot.y - 13, 24, 11);
+    ctx.fillStyle = dot.colour || "white";
+    ctx.fillText(dot.acronym, dot.x + 6, dot.y - 5);
+  }
+}
+
+async function loadFieldMap() {
+  if (fieldLoading || !data?.field_map) return;
+  fieldLoading = true;
+  text("field-map-status", `LOADING FIELD ${1 + fieldCars.size}/22`);
+  $("field-map-retry").hidden = true;
+  const pending = data.field_map.drivers.filter(
+    (d) => d.number !== data.race.car_number && !fieldCars.has(d.number),
+  );
+  if (!fieldWorker && typeof Worker !== "undefined") {
+    fieldWorker = new Worker(
+      new URL("./replay-field-worker.mjs", import.meta.url),
+      { type: "module" },
+    );
+    fieldWorker.postMessage({ type: "init", reference });
+  }
+  const waits = new Map();
+  if (fieldWorker) {
+    fieldWorker.onmessage = ({ data: reply }) => {
+      waits.get(reply.number)?.(reply);
+      waits.delete(reply.number);
+    };
+    fieldWorker.onerror = () => {
+      for (const [number, resolve] of waits) resolve({ number, error: true });
+      waits.clear();
+      fieldWorker.terminate();
+      fieldWorker = null;
+    };
+  }
+  let cursor = 0;
+  const next = async () => {
+    while (cursor < pending.length) {
+      const metadata = pending[cursor++];
+      try {
+        const response = await fetch(
+          `api/field-map.php?driver=${metadata.number}`,
+          { cache: "no-store" },
+        );
+        if (!response.ok) throw Error("Map unavailable");
+        const snapshot = await response.json();
+        if (
+          snapshot.driver_number !== metadata.number ||
+          snapshot.session_key !== data.race.session_key ||
+          snapshot.replay_start_utc !== data.race.start_utc
+        )
+          throw Error("Map clock mismatch");
+        let car;
+        if (fieldWorker) {
+          const job = new Promise((resolve) =>
+            waits.set(metadata.number, resolve),
+          );
+          fieldWorker.postMessage({ snapshot, metadata });
+          const result = await job;
+          if (result.error) throw Error("Map alignment failed");
+          car = result.car;
+        } else car = buildFieldCar(snapshot, metadata, reference);
+        if (!car) throw Error("Empty map");
+        fieldCars.set(metadata.number, car);
+        fieldFailures.delete(metadata.number);
+      } catch {
+        fieldFailures.add(metadata.number);
+      }
+      render();
+    }
+  };
+  await Promise.all([next(), next(), next()]);
+  fieldLoading = false;
+  $("field-map-retry").hidden = !fieldFailures.size;
+  render();
+}
+$("field-map-retry").addEventListener("click", loadFieldMap);
+$("map-labels").addEventListener("change", () => {
+  if (data) drawMap();
+});
+$("circuit").addEventListener("pointermove", (event) => {
+  const rect = $("circuit").getBoundingClientRect(),
+    x = event.clientX - rect.x,
+    y = event.clientY - rect.y;
+  const hit = mapDots
+    .filter((d) => Math.hypot(d.x - x, d.y - y) < 9)
+    .sort(
+      (a, b) => Math.hypot(a.x - x, a.y - y) - Math.hypot(b.x - x, b.y - y),
+    )[0];
+  hoverNumber = hit?.number ?? null;
+  $("map-tooltip").hidden = !hit;
+  if (hit)
+    text(
+      "map-tooltip",
+      `${hit.acronym} #${hit.number} · ${hit.position ? "P" + hit.position : "rank unavailable"}${hit.inPit ? " · IN PIT" : ""}${hit.number === 44 ? " · telemetry" : " · map only"}`,
+    );
+  if (data) drawMap();
+});
+$("circuit").addEventListener("pointerleave", () => {
+  hoverNumber = null;
+  $("map-tooltip").hidden = true;
+  if (data) drawMap();
+});
 
 function renderPositions() {
   const rows = fieldAt(data.field, time, data.race.duration_s);
@@ -488,31 +709,55 @@ function renderPositions() {
     final ? "FINAL CLASSIFICATION" : "RECORDED POSITION FEED",
   );
   const conflict = rows.some((r) => r.conflict);
+  const context = neutralisationContext(
+    raceControlAt(raceHistory, Math.min(time, data.race.duration_s)),
+    data.field_map,
+    data.race_control?.events ?? [],
+    time,
+  );
   text(
     "positions-note",
-    conflict
-      ? "Source positions updating · duplicate ranks retained"
-      : "All drivers: position only. Hamilton: telemetry + map.",
+    context
+      ? context + (conflict ? " · feed updating" : "")
+      : conflict
+        ? "Source positions updating · duplicate ranks retained"
+        : "All drivers: map + positions. Hamilton: telemetry.",
   );
+  $("positions-note").title =
+    (context ??
+      "Recorded timing ranks, separate from approximate map positions") +
+    (conflict
+      ? " · Duplicate source ranks are retained while timing updates arrive"
+      : "");
   const signature = JSON.stringify([
     [Boolean(state.pit), postRace?.phase],
-    rows.map((r) => [r.number, r.position, r.status, r.conflict]),
+    rows.map((r) => [
+      r.number,
+      r.position,
+      r.status,
+      r.conflict,
+      Boolean(fieldPit(r.number)),
+      Boolean(fieldPoint(r.number)?.stopped),
+    ]),
   ]);
   if (signature === positionSignature) return;
   positionSignature = signature;
   const items = rows.map((row) => {
     const li = document.createElement("li");
     li.className = "position-row";
+    li.dataset.driver = row.number;
     li.classList.toggle("selected", row.number === data.race.car_number);
     li.classList.toggle("pending", row.conflict);
-    const inPit =
-      row.number === data.race.car_number &&
-      Boolean(state.pit || postRace?.inPit);
+    const inPit = postRace
+      ? row.number === data.race.car_number && Boolean(postRace.inPit)
+      : Boolean(fieldPit(row.number));
+    const stopped = !postRace && !inPit && fieldPoint(row.number)?.stopped;
     li.classList.toggle("in-pit", inPit);
+    li.classList.toggle("map-stopped", Boolean(stopped));
     if (row.number === data.race.car_number)
       li.setAttribute("aria-current", "true");
     li.style.setProperty("--team-colour", row.colour);
-    li.title = `${row.name} · ${row.team}${row.number === data.race.car_number ? " · Telemetry selected" : " · Position data only"}`;
+    li.title = `${row.name} · ${row.team}${row.number === data.race.car_number ? " · Telemetry selected" : " · Map and position data only"}`;
     const pos = document.createElement("b");
     pos.className = "position-rank";
     pos.textContent = row.position ?? "—";
@@ -531,12 +776,36 @@ function renderPositions() {
       ? postRace?.phase === "PARKED"
         ? "PARKED"
         : "IN PIT"
-      : row.status || `#${row.number}`;
+      : row.status || (stopped ? "STOPPED" : `#${row.number}`);
     status.classList.toggle("pit-badge", inPit);
+    if (stopped)
+      li.title +=
+        " · Approximate map coordinates stationary for at least 8 seconds; not a retirement timestamp";
     if (inPit)
       li.title += postRace
         ? ` · ${postRace.phase} (simulated post-race motion)`
-        : ` · In pit lane (recorded stop ${state.pit.stop_number})`;
+        : ` · In pit lane (recorded pit timing; approximate API window for other drivers)`;
+    li.tabIndex = 0;
+    li.setAttribute(
+      "aria-label",
+      `${row.acronym}, position ${row.position ?? "unknown"}${inPit ? ", in pit lane" : ""}. Focus to highlight on map; Hamilton telemetry stays selected.`,
+    );
+    li.addEventListener("pointerenter", () => {
+      hoverNumber = row.number;
+      drawMap();
+    });
+    li.addEventListener("pointerleave", () => {
+      hoverNumber = null;
+      drawMap();
+    });
+    li.addEventListener("focus", () => {
+      hoverNumber = row.number;
+      drawMap();
+    });
+    li.addEventListener("blur", () => {
+      hoverNumber = null;
+      drawMap();
+    });
     li.append(pos, stripe, driver, status);
     return li;
   });

@@ -1,0 +1,798 @@
+{
+  "version": 1,
+  "session_key": 11731,
+  "meeting_key": 1308,
+  "replay_start_utc": "2026-10-04T08:33:00.114000Z",
+  "retrieved_on": "2026-12-15",
+  "location_sampling": "Retained recorded location samples, minimum spacing 0.75s, final sample retained. Browser interpolates; original Hamilton import unchanged.",
+  "pit_window_quality": "Other drivers: API date treated as exit and lane_duration subtracted. Checked against Hamilton reviewed stops within 0.03s; approximate, not certified entry timing. Hamilton retains database windows.",
+  "pit_source": {
+    "url": "https://api.openf1.org/v1/pit?session_key=11731",
+    "response_sha256": "48c25c0796c95cda8272d412bf1a80ee0ff2bf3c24e1b8c69dc5e43f9d25d6de"
+  },
+  "drivers": [
+    {
+      "number": 1,
+      "grid_position": 5,
+      "pits": [
+        {
+          "entry_s": 1264.225,
+          "exit_s": 1295.015,
+          "lap_number": 9,
+          "lane_s": 30.79,
+          "stationary_s": 5.3,
+          "quality": "api_date_exit_minus_lane_duration"
+        },
+        {
+          "entry_s": 3952.607,
+          "exit_s": 3980.857,
+          "lap_number": 34,
+          "lane_s": 28.25,
+          "stationary_s": 2.8,
+          "quality": "api_date_exit_minus_lane_duration"
+        },
+        {
+          "entry_s": 5183.569,
+          "exit_s": 5211.438,
+          "lap_number": 45,
+          "lane_s": 27.869,
+          "stationary_s": 2.6,
+          "quality": "api_date_exit_minus_lane_duration"
+        }
+      ],
+      "rows": 7149,
+      "source_rows": 24417,
+      "sha256": "c2c249b50d3f19286c7dfa84598957914cc304f64c393c4f87110d853dcb7647"
+    },
+    {
+      "number": 3,
+      "grid_position": 1,
+      "pits": [
+        {
+          "entry_s": 1176.186,
+          "exit_s": 1203.827,
+          "lap_number": 9,
+          "lane_s": 27.641,
+          "stationary_s": 2.2,
+          "quality": "api_date_exit_minus_lane_duration"
+        },
+        {
+          "entry_s": 3800.387,
+          "exit_s": 3828.221,
+          "lap_number": 33,
+          "lane_s": 27.834,
+          "stationary_s": 2.4,
+          "quality": "api_date_exit_minus_lane_duration"
+        },
+        {
+          "entry_s": 4845.123,
+          "exit_s": 4872.765,
+          "lap_number": 43,
+          "lane_s": 27.642,
+          "stationary_s": 2.2,
+          "quality": "api_date_exit_minus_lane_duration"
+        }
+      ],
+      "rows": 7149,
+      "source_rows": 24417,
+      "sha256": "12e8ae500c393c505d50c5bc90f756aaa4132de8d74a125e885431d0e01b9723"
+    },
+    {
+      "number": 5,
+      "grid_position": 10,
+      "pits": [
+        {
+          "entry_s": 332.632,
+          "exit_s": 406.498,
+          "lap_number": 2,
+          "lane_s": 73.866,
+          "stationary_s": 2.5,
+          "quality": "api_date_exit_minus_lane_duration"
+        },
+        {
+          "entry_s": 1213.305,
+          "exit_s": 1241.178,
+          "lap_number": 9,
+          "lane_s": 27.873,
+          "stationary_s": 2.2,
+          "quality": "api_date_exit_minus_lane_duration"
+        },
+        {
+          "entry_s": 1988.157,
+          "exit_s": 2024.93,
+          "lap_number": 15,
+          "lane_s": 36.773,
+          "stationary_s": 11.4,
+          "quality": "api_date_exit_minus_lane_duration"
+        },
+        {
+          "entry_s": 4001.737,
+          "exit_s": 4053.556,
+          "lap_number": 34,
+          "lane_s": 51.819,
+          "stationary_s": 26.0,
+          "quality": "api_date_exit_minus_lane_duration"
+        },
+        {
+          "entry_s": 5159.843,
+          "exit_s": 5187.547,
+          "lap_number": 44,
+          "lane_s": 27.704,
+          "stationary_s": 2.3,
+          "quality": "api_date_exit_minus_lane_duration"
+        }
+      ],
+      "rows": 7149,
+      "source_rows": 24417,
+      "sha256": "8338715e47585363ac65ce3bbdfac883c37997d4fd55c505f2e69c08772d8db5"
+    },
+    {
+      "number": 6,
+      "grid_position": 8,
+      "pits": [
+        {
+          "entry_s": 1189.763,
+          "exit_s": 1217.897,
+          "lap_number": 9,
+          "lane_s": 28.134,
+          "stationary_s": 2.8,
+          "quality": "api_date_exit_minus_lane_duration"
+        },
+        {
+          "entry_s": 3621.608,
+          "exit_s": 3650.108,
+          "lap_number": 31,
+          "lane_s": 28.5,
+          "stationary_s": null,
+          "quality": "api_date_exit_minus_lane_duration"
+        },
+        {
+          "entry_s": 5019.294,
+          "exit_s": 5046.594,
+          "lap_number": 44,
+          "lane_s": 27.3,
+          "stationary_s": null,
+          "quality": "api_date_exit_minus_lane_duration"
+        }
+      ],
+      "rows": 7149,
+      "source_rows": 24417,
+      "sha256": "39c82b48fecf7ad9d495887d541257debf1a91a5ed2069fabdd354d748d6455c"
+    },
+    {
+      "number": 10,
+      "grid_position": 9,
+      "pits": [
+        {
+          "entry_s": 1294.708,
+          "exit_s": 1322.86,
+          "lap_number": 9,
+          "lane_s": 28.152,
+          "stationary_s": 2.5,
+          "quality": "api_date_exit_minus_lane_duration"
+        },
+        {
+          "entry_s": 3039.598,
+          "exit_s": 3067.356,
+          "lap_number": 25,
+          "lane_s": 27.758,
+          "stationary_s": 2.5,
+          "quality": "api_date_exit_minus_lane_duration"
+        },
+        {
+          "entry_s": 4302.027,
+          "exit_s": 4329.881,
+          "lap_number": 37,
+          "lane_s": 27.854,
+          "stationary_s": 2.6,
+          "quality": "api_date_exit_minus_lane_duration"
+        },
+        {
+          "entry_s": 5251.268,
+          "exit_s": 5279.603,
+          "lap_number": 45,
+          "lane_s": 28.335,
+          "stationary_s": 2.7,
+          "quality": "api_date_exit_minus_lane_duration"
+        }
+      ],
+      "rows": 7149,
+      "source_rows": 24417,
+      "sha256": "8c3aefe944f4e9c30e4501667129d08144e0f7df5fca7334e652ad6b5d2283da"
+    },
+    {
+      "number": 11,
+      "grid_position": 20,
+      "pits": [
+        {
+          "entry_s": 211.908,
+          "exit_s": 249.94,
+          "lap_number": 1,
+          "lane_s": 38.032,
+          "stationary_s": 5.3,
+          "quality": "api_date_exit_minus_lane_duration"
+        },
+        {
+          "entry_s": 367.512,
+          "exit_s": 409.233,
+          "lap_number": 2,
+          "lane_s": 41.721,
+          "stationary_s": 12.3,
+          "quality": "api_date_exit_minus_lane_duration"
+        },
+        {
+          "entry_s": 1224.793,
+          "exit_s": 1254.663,
+          "lap_number": 9,
+          "lane_s": 29.87,
+          "stationary_s": 3.8,
+          "quality": "api_date_exit_minus_lane_duration"
+        },
+        {
+          "entry_s": 2313.882,
+          "exit_s": 2342.769,
+          "lap_number": 18,
+          "lane_s": 28.887,
+          "stationary_s": 3.1,
+          "quality": "api_date_exit_minus_lane_duration"
+        },
+        {
+          "entry_s": 2652.608,
+          "exit_s": 2681.808,
+          "lap_number": 21,
+          "lane_s": 29.2,
+          "stationary_s": null,
+          "quality": "api_date_exit_minus_lane_duration"
+        },
+        {
+          "entry_s": 4579.053,
+          "exit_s": 4610.391,
+          "lap_number": 39,
+          "lane_s": 31.338,
+          "stationary_s": 5.6,
+          "quality": "api_date_exit_minus_lane_duration"
+        },
+        {
+          "entry_s": 5217.829,
+          "exit_s": 5246.766,
+          "lap_number": 44,
+          "lane_s": 28.937,
+          "stationary_s": 3.2,
+          "quality": "api_date_exit_minus_lane_duration"
+        }
+      ],
+      "rows": 7149,
+      "source_rows": 24417,
+      "sha256": "ae3f49efc1bbf0e239f6060cbe5d55decea1cb07e9ee2cd4ebb1ee3242b0f12b"
+    },
+    {
+      "number": 12,
+      "grid_position": 3,
+      "pits": [
+        {
+          "entry_s": 1175.269,
+          "exit_s": 1202.969,
+          "lap_number": 9,
+          "lane_s": 27.7,
+          "stationary_s": null,
+          "quality": "api_date_exit_minus_lane_duration"
+        },
+        {
+          "entry_s": 3810.702,
+          "exit_s": 3838.302,
+          "lap_number": 33,
+          "lane_s": 27.6,
+          "stationary_s": null,
+          "quality": "api_date_exit_minus_lane_duration"
+        },
+        {
+          "entry_s": 4994.19,
+          "exit_s": 5021.39,
+          "lap_number": 44,
+          "lane_s": 27.2,
+          "stationary_s": null,
+          "quality": "api_date_exit_minus_lane_duration"
+        }
+      ],
+      "rows": 7149,
+      "source_rows": 24417,
+      "sha256": "3822e3ebaae95f496c9f85c38330803cf5b73a29927f3592ec41f39122f357ed"
+    },
+    {
+      "number": 14,
+      "grid_position": 12,
+      "pits": [
+        {
+          "entry_s": 1277.045,
+          "exit_s": 1305.359,
+          "lap_number": 9,
+          "lane_s": 28.314,
+          "stationary_s": 2.7,
+          "quality": "api_date_exit_minus_lane_duration"
+        },
+        {
+          "entry_s": 3652.749,
+          "exit_s": 3680.364,
+          "lap_number": 31,
+          "lane_s": 27.615,
+          "stationary_s": 3.0,
+          "quality": "api_date_exit_minus_lane_duration"
+        },
+        {
+          "entry_s": 5206.191,
+          "exit_s": 5234.0,
+          "lap_number": 45,
+          "lane_s": 27.809,
+          "stationary_s": 2.4,
+          "quality": "api_date_exit_minus_lane_duration"
+        }
+      ],
+      "rows": 7149,
+      "source_rows": 24417,
+      "sha256": "11e38535d1ecd30f7a842fa3d46f73c83ffb075d5106b4e87ad284f995e8b00d"
+    },
+    {
+      "number": 16,
+      "grid_position": 4,
+      "pits": [
+        {
+          "entry_s": 541.718,
+          "exit_s": 579.728,
+          "lap_number": 3,
+          "lane_s": 38.01,
+          "stationary_s": 12.1,
+          "quality": "api_date_exit_minus_lane_duration"
+        },
+        {
+          "entry_s": 1269.333,
+          "exit_s": 1297.984,
+          "lap_number": 9,
+          "lane_s": 28.651,
+          "stationary_s": 3.0,
+          "quality": "api_date_exit_minus_lane_duration"
+        },
+        {
+          "entry_s": 3332.337,
+          "exit_s": 3360.294,
+          "lap_number": 28,
+          "lane_s": 27.957,
+          "stationary_s": 2.3,
+          "quality": "api_date_exit_minus_lane_duration"
+        },
+        {
+          "entry_s": 4905.259,
+          "exit_s": 4933.437,
+          "lap_number": 43,
+          "lane_s": 28.178,
+          "stationary_s": 2.7,
+          "quality": "api_date_exit_minus_lane_duration"
+        }
+      ],
+      "rows": 7149,
+      "source_rows": 24417,
+      "sha256": "331a45c00df342f945b47eedf5fad2b08bd5e5e94cbe5a7549b70fbe36cf4de2"
+    },
+    {
+      "number": 18,
+      "grid_position": 14,
+      "pits": [
+        {
+          "entry_s": 346.943,
+          "exit_s": 407.389,
+          "lap_number": 2,
+          "lane_s": 60.446,
+          "stationary_s": 2.4,
+          "quality": "api_date_exit_minus_lane_duration"
+        },
+        {
+          "entry_s": 1216.257,
+          "exit_s": 1244.257,
+          "lap_number": 9,
+          "lane_s": 28.0,
+          "stationary_s": null,
+          "quality": "api_date_exit_minus_lane_duration"
+        },
+        {
+          "entry_s": 3341.276,
+          "exit_s": 3369.576,
+          "lap_number": 28,
+          "lane_s": 28.3,
+          "stationary_s": null,
+          "quality": "api_date_exit_minus_lane_duration"
+        },
+        {
+          "entry_s": 4946.006,
+          "exit_s": 4973.406,
+          "lap_number": 43,
+          "lane_s": 27.4,
+          "stationary_s": null,
+          "quality": "api_date_exit_minus_lane_duration"
+        }
+      ],
+      "rows": 7149,
+      "source_rows": 24417,
+      "sha256": "dba6bd01267a3be2427afa02c652773135a22b8fbfe05ef6277ab7c426833539"
+    },
+    {
+      "number": 23,
+      "grid_position": 18,
+      "pits": [
+        {
+          "entry_s": 1211.68,
+          "exit_s": 1244.147,
+          "lap_number": 9,
+          "lane_s": 32.467,
+          "stationary_s": 5.1,
+          "quality": "api_date_exit_minus_lane_duration"
+        },
+        {
+          "entry_s": 2100.338,
+          "exit_s": 2127.946,
+          "lap_number": 16,
+          "lane_s": 27.608,
+          "stationary_s": 2.2,
+          "quality": "api_date_exit_minus_lane_duration"
+        },
+        {
+          "entry_s": 3477.634,
+          "exit_s": 3505.493,
+          "lap_number": 29,
+          "lane_s": 27.859,
+          "stationary_s": 2.7,
+          "quality": "api_date_exit_minus_lane_duration"
+        }
+      ],
+      "rows": 7149,
+      "source_rows": 24417,
+      "sha256": "9192b7bfd8d34ae5a8e48826d84c694e88ca408eced7f3538fdea5099086972e"
+    },
+    {
+      "number": 27,
+      "grid_position": 15,
+      "pits": [
+        {
+          "entry_s": 347.464,
+          "exit_s": 408.641,
+          "lap_number": 2,
+          "lane_s": 61.177,
+          "stationary_s": null,
+          "quality": "api_date_exit_minus_lane_duration"
+        },
+        {
+          "entry_s": 1087.574,
+          "exit_s": 1115.168,
+          "lap_number": 8,
+          "lane_s": 27.594,
+          "stationary_s": 2.4,
+          "quality": "api_date_exit_minus_lane_duration"
+        },
+        {
+          "entry_s": 3755.823,
+          "exit_s": 3784.242,
+          "lap_number": 32,
+          "lane_s": 28.419,
+          "stationary_s": 3.3,
+          "quality": "api_date_exit_minus_lane_duration"
+        },
+        {
+          "entry_s": 5207.536,
+          "exit_s": 5235.813,
+          "lap_number": 45,
+          "lane_s": 28.277,
+          "stationary_s": 3.1,
+          "quality": "api_date_exit_minus_lane_duration"
+        }
+      ],
+      "rows": 7149,
+      "source_rows": 24417,
+      "sha256": "56e694b90c23611184fa4f837e9b3935a3d7a26577a6abf96542992d6dfe18a3"
+    },
+    {
+      "number": 30,
+      "grid_position": 11,
+      "pits": [
+        {
+          "entry_s": 1198.516,
+          "exit_s": 1227.116,
+          "lap_number": 9,
+          "lane_s": 28.6,
+          "stationary_s": 2.7,
+          "quality": "api_date_exit_minus_lane_duration"
+        },
+        {
+          "entry_s": 3540.019,
+          "exit_s": 3568.045,
+          "lap_number": 30,
+          "lane_s": 28.026,
+          "stationary_s": 2.6,
+          "quality": "api_date_exit_minus_lane_duration"
+        },
+        {
+          "entry_s": 5193.392,
+          "exit_s": 5223.016,
+          "lap_number": 45,
+          "lane_s": 29.624,
+          "stationary_s": 4.0,
+          "quality": "api_date_exit_minus_lane_duration"
+        }
+      ],
+      "rows": 7149,
+      "source_rows": 24417,
+      "sha256": "63068e4298e2b74e4f1c98bd166ca42c2c4390e86215125172dc0a1acbd0cc60"
+    },
+    {
+      "number": 31,
+      "grid_position": 17,
+      "pits": [
+        {
+          "entry_s": 1200.253,
+          "exit_s": 1228.944,
+          "lap_number": 9,
+          "lane_s": 28.691,
+          "stationary_s": null,
+          "quality": "api_date_exit_minus_lane_duration"
+        },
+        {
+          "entry_s": 3439.008,
+          "exit_s": 3468.008,
+          "lap_number": 29,
+          "lane_s": 29.0,
+          "stationary_s": null,
+          "quality": "api_date_exit_minus_lane_duration"
+        },
+        {
+          "entry_s": 4708.786,
+          "exit_s": 4737.186,
+          "lap_number": 41,
+          "lane_s": 28.4,
+          "stationary_s": null,
+          "quality": "api_date_exit_minus_lane_duration"
+        }
+      ],
+      "rows": 7149,
+      "source_rows": 24417,
+      "sha256": "f43d0efc099a84fb3384a453b127a9312d90c91fb4db4dc7241dcd32b2e1701b"
+    },
+    {
+      "number": 41,
+      "grid_position": 22,
+      "pits": [
+        {
+          "entry_s": 1205.252,
+          "exit_s": 1233.85,
+          "lap_number": 9,
+          "lane_s": 28.598,
+          "stationary_s": 2.8,
+          "quality": "api_date_exit_minus_lane_duration"
+        },
+        {
+          "entry_s": 3337.962,
+          "exit_s": 3367.216,
+          "lap_number": 28,
+          "lane_s": 29.254,
+          "stationary_s": 3.5,
+          "quality": "api_date_exit_minus_lane_duration"
+        },
+        {
+          "entry_s": 4942.99,
+          "exit_s": 4971.062,
+          "lap_number": 43,
+          "lane_s": 28.072,
+          "stationary_s": 2.5,
+          "quality": "api_date_exit_minus_lane_duration"
+        }
+      ],
+      "rows": 7149,
+      "source_rows": 24417,
+      "sha256": "77815b739e205e14a741e6ad4f7557804f62ae4b3a1db03b673d0d3b482ed18a"
+    },
+    {
+      "number": 43,
+      "grid_position": 21,
+      "pits": [
+        {
+          "entry_s": 1307.594,
+          "exit_s": 1335.549,
+          "lap_number": 9,
+          "lane_s": 27.955,
+          "stationary_s": 2.2,
+          "quality": "api_date_exit_minus_lane_duration"
+        },
+        {
+          "entry_s": 3669.874,
+          "exit_s": 3697.505,
+          "lap_number": 31,
+          "lane_s": 27.631,
+          "stationary_s": 2.1,
+          "quality": "api_date_exit_minus_lane_duration"
+        },
+        {
+          "entry_s": 4822.663,
+          "exit_s": 4850.874,
+          "lap_number": 42,
+          "lane_s": 28.211,
+          "stationary_s": 2.7,
+          "quality": "api_date_exit_minus_lane_duration"
+        }
+      ],
+      "rows": 7149,
+      "source_rows": 24417,
+      "sha256": "7caae8ed7037200ae1938be34132b830fe859ef1f1c2d14c619b9788e27db4aa"
+    },
+    {
+      "number": 44,
+      "grid_position": 2,
+      "pits": [
+        {
+          "stop_number": 1,
+          "lap_number": 31,
+          "next_stint_number": 2,
+          "entry_s": 3625.109,
+          "exit_s": 3652.937,
+          "switch_s": 3652.937,
+          "lane_s": 27.802,
+          "stationary_s": 2.3
+        },
+        {
+          "stop_number": 2,
+          "lap_number": 43,
+          "next_stint_number": 3,
+          "entry_s": 4886.656,
+          "exit_s": 4914.719,
+          "switch_s": 4914.719,
+          "lane_s": 28.053,
+          "stationary_s": 2.5
+        }
+      ]
+    },
+    {
+      "number": 55,
+      "grid_position": 13,
+      "pits": [
+        {
+          "entry_s": 1204.176,
+          "exit_s": 1236.241,
+          "lap_number": 9,
+          "lane_s": 32.065,
+          "stationary_s": 6.3,
+          "quality": "api_date_exit_minus_lane_duration"
+        },
+        {
+          "entry_s": 3142.951,
+          "exit_s": 3171.184,
+          "lap_number": 26,
+          "lane_s": 28.233,
+          "stationary_s": 3.0,
+          "quality": "api_date_exit_minus_lane_duration"
+        },
+        {
+          "entry_s": 4833.47,
+          "exit_s": 4873.155,
+          "lap_number": 42,
+          "lane_s": 39.685,
+          "stationary_s": 12.7,
+          "quality": "api_date_exit_minus_lane_duration"
+        }
+      ],
+      "rows": 7149,
+      "source_rows": 24417,
+      "sha256": "7369f020ec148871360d763a24d56a471df8a6f9a367e8030bbdf5fdd9673baf"
+    },
+    {
+      "number": 63,
+      "grid_position": 7,
+      "pits": [
+        {
+          "entry_s": 1180.488,
+          "exit_s": 1209.288,
+          "lap_number": 9,
+          "lane_s": 28.8,
+          "stationary_s": null,
+          "quality": "api_date_exit_minus_lane_duration"
+        },
+        {
+          "entry_s": 3713.958,
+          "exit_s": 3741.558,
+          "lap_number": 32,
+          "lane_s": 27.6,
+          "stationary_s": null,
+          "quality": "api_date_exit_minus_lane_duration"
+        },
+        {
+          "entry_s": 5002.256,
+          "exit_s": 5029.956,
+          "lap_number": 44,
+          "lane_s": 27.7,
+          "stationary_s": null,
+          "quality": "api_date_exit_minus_lane_duration"
+        }
+      ],
+      "rows": 7149,
+      "source_rows": 24417,
+      "sha256": "1275d731e346565f19c87eb5c04e95f1828f7e905ca7eae58bb89a9333962893"
+    },
+    {
+      "number": 77,
+      "grid_position": 19,
+      "pits": [],
+      "rows": 7149,
+      "source_rows": 24417,
+      "sha256": "d82fe006a2a23de12523e14807aab65f6e57b548d72939afa121d28cbbb59e4b"
+    },
+    {
+      "number": 81,
+      "grid_position": 6,
+      "pits": [
+        {
+          "entry_s": 323.927,
+          "exit_s": 405.327,
+          "lap_number": 2,
+          "lane_s": 81.4,
+          "stationary_s": null,
+          "quality": "api_date_exit_minus_lane_duration"
+        },
+        {
+          "entry_s": 1212.76,
+          "exit_s": 1241.96,
+          "lap_number": 9,
+          "lane_s": 29.2,
+          "stationary_s": null,
+          "quality": "api_date_exit_minus_lane_duration"
+        },
+        {
+          "entry_s": 3847.629,
+          "exit_s": 3875.929,
+          "lap_number": 33,
+          "lane_s": 28.3,
+          "stationary_s": null,
+          "quality": "api_date_exit_minus_lane_duration"
+        },
+        {
+          "entry_s": 5175.1,
+          "exit_s": 5202.5,
+          "lap_number": 45,
+          "lane_s": 27.4,
+          "stationary_s": null,
+          "quality": "api_date_exit_minus_lane_duration"
+        }
+      ],
+      "rows": 7149,
+      "source_rows": 24417,
+      "sha256": "31168b4d6b2cc240134ce81914e8d47ac08c69b7f21d2b3a5aa93380a9a0c455"
+    },
+    {
+      "number": 87,
+      "grid_position": 16,
+      "pits": [
+        {
+          "entry_s": 1439.454,
+          "exit_s": 1468.007,
+          "lap_number": 10,
+          "lane_s": 28.553,
+          "stationary_s": 3.6,
+          "quality": "api_date_exit_minus_lane_duration"
+        },
+        {
+          "entry_s": 2937.228,
+          "exit_s": 2966.273,
+          "lap_number": 24,
+          "lane_s": 29.045,
+          "stationary_s": 3.8,
+          "quality": "api_date_exit_minus_lane_duration"
+        },
+        {
+          "entry_s": 4403.317,
+          "exit_s": 4431.334,
+          "lap_number": 38,
+          "lane_s": 28.017,
+          "stationary_s": 4.0,
+          "quality": "api_date_exit_minus_lane_duration"
+        }
+      ],
+      "rows": 7149,
+      "source_rows": 24417,
+      "sha256": "dc76ee9a6cfe2d69fa5e5461e46772ac1c21fb55dd5cb837381c825f0308de1d"
+    }
+  ],
+  "race_duration_s": 6440.147
+}
