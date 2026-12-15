@@ -48,7 +48,7 @@ The user will receive ready-to-import schema/data files, setup instructions and 
 
 ## Visual feedback incorporated
 
-The map now has a single dot without a trail or halo. A circular speed dial accompanies the numeric speed; a larger stylised Ferrari-red car illustration replaces the small schematic. Data is arranged in separate gear/RPM/pedal and tyre/battery areas. Unavailable wing and health panels are omitted. The original learning page remains separate.
+The map now has a dot for each available driver without a trail or halo. A circular speed dial accompanies the numeric speed; a larger stylised Ferrari-red car illustration replaces the small schematic. Data is arranged in separate gear/RPM/pedal and tyre/battery areas. Unavailable wing and health panels are omitted. The original learning page remains separate.
 
 ## Screen-fit refinement
 
@@ -86,4 +86,9 @@ Safety-car position changes were checked against pit cycles, stationary coordina
 
 ## Driver visibility and caution refinement
 
-Driver-name callouts are enabled by default and choose clear positions near the true dot. Along-track interpolation and pit-join anchors improve motion through corners; the map updates at browser animation-frame cadence. Confirmed final DNF results gate estimated terminal-stop removal times, with DNF retained in the tower and restored correctly on backwards seeking. This estimate is documented and does not mistake temporary grid/pit stops for retirement. SC/VSC has a large map banner and amber circuit outline; no physical safety-car position is invented. Added playback choices: 2× and 3×.
+Driver acronyms appear inside team-coloured circles at the calculated car positions by default. Along-track interpolation and pit-join anchors improve motion through corners; the map updates at browser animation-frame cadence. Confirmed final DNF results gate estimated terminal-stop removal times, with DNF retained in the tower and restored correctly on backwards seeking. This estimate is documented and does not mistake temporary grid/pit stops for retirement. SC/VSC has a large map banner and amber circuit outline; no physical safety-car position is invented. Added playback choices: 2× and 3×.
+
+
+## Latest field and weather refinement
+
+Added matching circular acronym markers, eight-second OUT PIT badges and recorded track/air temperature, wind, pressure and humidity in the header. Invalid coordinate spans are unavailable rather than creating fast circuit sweeps; valid movement uses bounded smoothing and circular start-line alignment. All 19 finishers now have explicitly simulated cooldown and pit-return paths with separate schematic parking positions. Retired cars remain excluded. The original learning page and database import are unchanged.

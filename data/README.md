@@ -38,7 +38,7 @@ For other drivers, pit windows are **derived estimates**: the captured `pit.date
 
 The read-only `public/api/field-map.php?driver=<number>` endpoint streams a whitelisted snapshot, separate from Hamilton's main replay JSON. It rejects invalid drivers/methods. Loading three snapshots at a time and preparing geometry in a module worker keeps Hamilton playback usable during field loading. A failed driver snapshot can be retried independently. Names are optional, and hovering a dot or focusing a tower row identifies the car while Hamilton telemetry stays selected.
 
-Only Hamilton has a simulated cooldown after the recorded finish; other dots are hidden during that explicitly simulated extension. They are not given invented post-race trajectories.
+All 19 classified finishers now have explicitly simulated cooldown/pit-return paths after the recorded finish. Their starting points come from their last usable mapped locations; animation durations and separate parking spots are invented. DNF drivers remain excluded. Recorded arrays are unchanged.
 
 Optional developer regeneration (Python standard library only):
 
@@ -60,3 +60,16 @@ The final result confirms DNF for Bottas (#77), Albon (#23) and Russell (#63), b
 | Russell #63 | 5753.147 | 5761.147 |
 
 This is a retrospective display estimate using the archived outcome, not a live retirement detector or official retirement time. The tower tooltip explains that distinction. Seeking before the estimate restores the dot and its recorded pre-retirement status. Source timing ranks, raw samples and results are unchanged.
+
+
+## Recorded weather
+
+`weather-11731.json` packages 254 observations retrieved on 15 December 2026 from https://api.openf1.org/v1/weather?session_key=11731. The captured response SHA256 is `a2f1c46e8d0b764804361739d1f8c82c262bd0c4c057fa43d474761887301168`. Metadata binds it to session 11731 and UTC origin `2026-10-04T08:33:00.114000Z`. PHP only attaches a matching snapshot.
+
+Track/air temperature uses °C, wind speed m/s, wind direction degrees, pressure mbar and humidity %. The interface holds the latest past observation for at most 180 seconds; it neither invents missing values nor interpolates future weather. Hover details expose observation time/age and supplied wind direction. During post-race simulation, weather stays at the recorded-finish lookup. Source definitions: https://openf1.org/docs/#weather.
+
+## Display quality and pit exits
+
+Raw retained samples remain exact source points, including invalid coordinates. Runtime display preparation rejects locations far outside both circuit and pit-route geometry, prevents interpolation through invalid spans, uses the shortest opening offset around the circuit wrap, and applies a bounded local fit to valid on-track spans. See [motion-review.md](../docs/motion-review.md). This changes calculated display positions, not raw feed data.
+
+OUT PIT lasts eight replay seconds after each pit exit and is a UI indication, not a new official feed state. Hamilton uses reviewed pit bounds; the other drivers retain the derived approximate windows described above.

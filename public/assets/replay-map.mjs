@@ -274,17 +274,28 @@ export function buildMapModel(data, reference) {
     data.map_moving_at ??
     data.telemetry?.find((s) => s.speed !== null && s.speed >= 5)?.t ??
     0;
-  const joinTime = Math.max(
-    movingAt + 1,
-    Math.min(movingAt + 25, (data.laps?.[0]?.end_s ?? Infinity) - 1),
-  );
+  const firstProjection = nearestOnPath(data.locations[0], track, true);
+  const openingEligible =
+    firstProjection.distance <= extent * 0.1 &&
+    data.locations[0].t <= GAP_LIMIT;
+  const joinTime = openingEligible
+    ? Math.max(
+        movingAt + 1,
+        Math.min(movingAt + 25, (data.laps?.[0]?.end_s ?? Infinity) - 1),
+      )
+    : 0;
   const firstAlong = nearestOnPath(data.locations[0], track, true).along;
   const backOffset =
     extent *
     (data.map_grid_position
       ? 0.0175 + 0.00875 * data.map_grid_position
       : 0.035);
+  const totalDistance = distances.at(-1);
+  const openingOffset =
+    ((-backOffset - firstAlong + totalDistance * 1.5) % totalDistance) -
+    totalDistance / 2;
   const opening = {
+    eligible: openingEligible,
     movingAt,
     joinTime,
     backOffset,
@@ -367,6 +378,12 @@ export function buildMapModel(data, reference) {
     }));
   }
   const locations = data.locations.map((p) => {
+    const onTrack = nearestOnPath(p, track, true);
+    if (
+      onTrack.distance > extent * 0.1 &&
+      (!pitRoute.length || nearestOnPath(p, pitRoute).distance > extent * 0.1)
+    )
+      return { ...p, unavailable: true };
     const window = windows.find((w) => p.t >= w.start && p.t <= w.end);
     if (window && pitRoute.length) {
       const blend = blendAt(window, p.t);
@@ -381,21 +398,20 @@ export function buildMapModel(data, reference) {
       return { ...p, x: q.x, y: q.y, pitAlong: q.along };
     }
     const openingActive = p.t < joinTime;
-    const q = nearestOnPath(p, track, true);
+    const q = onTrack;
     if (openingActive) {
       const blend = ease((p.t - movingAt) / (joinTime - movingAt));
       const adjusted = pointOnTrack(
         track,
         distances,
-        q.along + (-backOffset - firstAlong) * (1 - blend),
+        q.along + openingOffset * (1 - blend),
       );
       return {
         ...p,
         x: adjusted.x,
         y: adjusted.y,
         trackAlong:
-          (((q.along + (-backOffset - firstAlong) * (1 - blend)) %
-            distances.at(-1)) +
+          (((q.along + openingOffset * (1 - blend)) % distances.at(-1)) +
             distances.at(-1)) %
           distances.at(-1),
       };
@@ -443,8 +459,16 @@ export function buildMapModel(data, reference) {
         const i = indexAt(data.locations, t),
           a = data.locations[i],
           b = data.locations[i + 1];
-        if (!a || !b || b.t - a.t > GAP_LIMIT) continue;
+        if (
+          !a ||
+          !b ||
+          b.t - a.t > GAP_LIMIT ||
+          nearestOnPath(a, track).distance > extent * 0.1 ||
+          nearestOnPath(b, track).distance > extent * 0.1
+        )
+          continue;
         const anchor = {
+          joinAnchor: true,
           t,
           x: point.x,
           y: point.y,
@@ -457,6 +481,7 @@ export function buildMapModel(data, reference) {
       }
     locations.sort((a, b) => a.t - b.t);
   }
+  smoothTrackProgress(locations, track, distances, opening, extent);
   return {
     pitDistances,
     pitProgress,
@@ -474,10 +499,108 @@ export function buildMapModel(data, reference) {
   };
 }
 
+// A bounded, centred local fit reduces timestamp/coordinate jitter without
+// stretching the clock. It never crosses missing data or a pit-route segment.
+function smoothTrackProgress(rows, track, distances, opening, extent) {
+  const total = distances.at(-1),
+    spans = [];
+  let span = [];
+  for (const p of rows) {
+    if (
+      !Number.isFinite(p.trackAlong) ||
+      p.unavailable ||
+      (span.length && p.t - span.at(-1).t > GAP_LIMIT)
+    ) {
+      if (span.length) spans.push(span);
+      span = [];
+    }
+    if (Number.isFinite(p.trackAlong) && !p.unavailable) span.push(p);
+  }
+  if (span.length) spans.push(span);
+  for (const points of spans) {
+    const values = [];
+    let along = points[0].trackAlong;
+    for (let i = 0; i < points.length; i++) {
+      if (i)
+        along +=
+          ((points[i].trackAlong - points[i - 1].trackAlong + total * 1.5) %
+            total) -
+          total / 2;
+      values.push(along);
+    }
+    for (let i = 0; i < points.length; i++) {
+      const p = points[i];
+      if (
+        p.joinAnchor ||
+        p.t <= opening.movingAt ||
+        (values[i - 1] === values[i] && values[i] === values[i + 1])
+      )
+        continue;
+      let sw = 0,
+        sx = 0,
+        sy = 0,
+        sxx = 0,
+        sxy = 0,
+        min = Infinity,
+        max = -Infinity,
+        count = 0;
+      for (let j = i; j >= 0 && p.t - points[j].t <= 1.1; j--) {
+        const x = points[j].t - p.t,
+          w = 1 / (1 + Math.abs(x) / 0.5),
+          y = values[j];
+        sw += w;
+        sx += w * x;
+        sy += w * y;
+        sxx += w * x * x;
+        sxy += w * x * y;
+        min = Math.min(min, y);
+        max = Math.max(max, y);
+        count++;
+      }
+      for (let j = i + 1; j < points.length && points[j].t - p.t <= 1.1; j++) {
+        const x = points[j].t - p.t,
+          w = 1 / (1 + Math.abs(x) / 0.5),
+          y = values[j];
+        sw += w;
+        sx += w * x;
+        sy += w * y;
+        sxx += w * x * x;
+        sxy += w * x * y;
+        min = Math.min(min, y);
+        max = Math.max(max, y);
+        count++;
+      }
+      const determinant = sw * sxx - sx * sx;
+      if (count < 3 || determinant <= 0) continue;
+      const predicted = (sy * sxx - sx * sxy) / determinant;
+      const filtered = clamp(
+        predicted,
+        Math.max(min, values[i] - extent * 0.025),
+        Math.min(max, values[i] + extent * 0.025),
+      );
+      p.trackAlong = ((filtered % total) + total) % total;
+      const q = pointOnTrack(track, distances, p.trackAlong);
+      p.x = q.x;
+      p.y = q.y;
+    }
+  }
+}
+
 export function mapPositionAt(model, t) {
+  const sourceIndex = indexAt(model.locations, t),
+    current = model.locations[sourceIndex];
+  if (current?.unavailable) return null;
   let point = locationAt(model.locations, t);
   const first = model.locations[0];
-  if (!point && first && t >= 0 && t < first.t && first.t <= GAP_LIMIT)
+  if (
+    !point &&
+    first &&
+    !first.unavailable &&
+    model.opening.eligible !== false &&
+    t >= 0 &&
+    t < first.t &&
+    first.t <= GAP_LIMIT
+  )
     point = { ...model.opening.startPoint, interpolated: false };
   if (!point) return null;
   const window =
@@ -502,7 +625,12 @@ function trackPositionAt(model, t, point) {
     b = model.locations[i + 1];
   if (!Number.isFinite(a?.trackAlong)) return nearestOnPath(point, model.track);
   let along = a.trackAlong;
-  if (b && Number.isFinite(b.trackAlong) && b.t - a.t <= GAP_LIMIT) {
+  if (
+    b &&
+    !b.unavailable &&
+    Number.isFinite(b.trackAlong) &&
+    b.t - a.t <= GAP_LIMIT
+  ) {
     const total = model.distances.at(-1),
       delta = ((b.trackAlong - a.trackAlong + total * 1.5) % total) - total / 2;
     along += delta * clamp((t - a.t) / (b.t - a.t), 0, 1);
@@ -511,7 +639,7 @@ function trackPositionAt(model, t, point) {
 }
 
 /** Clearly simulated post-race movement; never appended to recorded samples. */
-export function buildCooldown(model, raceEnd) {
+export function buildCooldown(model, raceEnd, options = {}) {
   const start = mapPositionAt(model, raceEnd) ?? model.track[0];
   const startAlong = nearestOnPath(start, model.track, true).along;
   const entryAlong = nearestOnPath(
@@ -522,13 +650,15 @@ export function buildCooldown(model, raceEnd) {
   const total = model.distances.at(-1);
   let roadDistance = (((entryAlong - startAlong) % total) + total) % total;
   if (roadDistance < total * 0.6) roadDistance += total;
-  const roadSeconds = 180;
+  const roadSeconds = options.roadSeconds ?? 180;
   const parkAlong =
-    nearestOnPath(
-      model.pitGarage ?? model.pitRoute.at(-1),
-      model.pitRoute,
-      true,
-    )?.along ?? 0;
+    options.parkFraction != null
+      ? model.pitDistances.at(-1) * options.parkFraction
+      : (nearestOnPath(
+          model.pitGarage ?? model.pitRoute.at(-1),
+          model.pitRoute,
+          true,
+        )?.along ?? 0);
   const pitSeconds = Math.max(
     25,
     (3 * parkAlong) / (roadDistance / roadSeconds),

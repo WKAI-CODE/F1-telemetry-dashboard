@@ -1,5 +1,6 @@
-import { buildMapModel, mapPositionAt } from "./replay-map.mjs";
+import { buildMapModel, mapPositionAt, buildCooldown } from "./replay-map.mjs";
 import { indexAt, GAP_LIMIT } from "./replay-core.mjs";
+import { parkingFraction } from "./replay-context.mjs";
 
 /** All drivers share the same track and UTC origin; only their own points move them. */
 export function buildFieldCar(snapshot, metadata, reference) {
@@ -38,7 +39,20 @@ export function buildFieldCar(snapshot, metadata, reference) {
     number: snapshot.driver_number,
     model,
     pits: metadata.pits,
-    retirement: retirementFrom(snapshot, metadata.result, metadata.race_end_s),
+    retirement: model.locations.at(-1)?.unavailable
+      ? null
+      : retirementFrom(snapshot, metadata.result, metadata.race_end_s),
+    cooldown:
+      metadata.result &&
+      !metadata.result.dnf &&
+      !metadata.result.dns &&
+      !metadata.result.dsq &&
+      mapPositionAt(model, metadata.race_end_s)
+        ? buildCooldown(model, metadata.race_end_s, {
+            parkFraction: parkingFraction(metadata.result.position),
+            roadSeconds: 180 + ((metadata.result.position ?? 1) - 1) * 1.5,
+          })
+        : null,
   };
 }
 
@@ -137,71 +151,4 @@ export function retirementFrom(snapshot, result, raceEnd) {
 }
 export function retiredAt(car, t) {
   return Boolean(car?.retirement && t >= car.retirement.display_from_s);
-}
-
-/** Screen-space callouts; never move the recorded dot to make a label fit. */
-export function layoutDriverLabels(dots, width, height, focus = 44) {
-  const boxes = [],
-    ordered = [...dots].sort(
-      (a, b) =>
-        Number(b.number === focus) - Number(a.number === focus) ||
-        Number(b.number === 44) - Number(a.number === 44) ||
-        a.number - b.number,
-    );
-  const overlap = (a, b) =>
-    Math.max(0, Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x)) *
-    Math.max(0, Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y));
-  for (const dot of ordered) {
-    let best = null;
-    for (const radius of [10, 20, 32, 46, 62, 82, 106, 136])
-      for (const [dx, dy] of [
-        [1, -1],
-        [1, 1],
-        [-1, -1],
-        [-1, 1],
-        [0, -1],
-        [0, 1],
-        [1, 0],
-        [-1, 0],
-      ]) {
-        const w = 28,
-          h = 12;
-        const x = Math.max(
-          4,
-          Math.min(
-            width - w - 4,
-            dot.x + dx * radius - (dx < 0 ? w : dx === 0 ? w / 2 : 0),
-          ),
-        );
-        const y = Math.max(
-          43,
-          Math.min(height - h - 22, dot.y + dy * radius - (dy < 0 ? h : 0)),
-        );
-        const box = { x, y, w, h },
-          cost =
-            boxes.reduce((sum, b) => sum + overlap(box, b) * 100, 0) +
-            dots.reduce(
-              (sum, p) =>
-                sum +
-                (p.x > x - 3 &&
-                p.x < x + w + 3 &&
-                p.y > y - 3 &&
-                p.y < y + h + 3
-                  ? 500
-                  : 0),
-              0,
-            ) +
-            Math.hypot(x + w / 2 - dot.x, y + h / 2 - dot.y);
-        if (!best || cost < best.cost) best = { ...box, cost };
-      }
-    boxes.push({
-      ...best,
-      number: dot.number,
-      acronym: dot.acronym,
-      colour: dot.colour,
-      dotX: dot.x,
-      dotY: dot.y,
-    });
-  }
-  return boxes;
 }

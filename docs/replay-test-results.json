@@ -27,9 +27,12 @@
     "all_driver_map": "22 independent dots, team colours/names, source clock and isolated map retry passed",
     "safety_car_context": "pit badges, authorised unlapping and stopped-car context passed",
     "finish_summary": "P3/55 laps/2 stops and Replay again passed",
+    "weather_panel": "recorded values/units and screen fit passed",
+    "out_pit_badge": "Hamilton and field exit status passed",
+    "fleet_cooldown": "19 finishers return/park; 3 DNF excluded; resume and restart passed",
     "retirement_display": "DNF estimates hide 3 dots; temporary grid waits and backward seeking verified",
     "circuit_caution_banner": "SC/VSC banner and track highlight with clear reset passed",
-    "driver_labels": "default labels, callouts and toggle passed",
+    "driver_labels": "team-coloured acronym circles at car coordinates and toggle passed",
     "extra_playback_speeds": "2x and 3x advancement passed",
     "top_sensor_strip": "passed",
     "large_brake_state": "on and unavailable passed",
@@ -38,7 +41,7 @@
     "javascript_errors": [],
     "essential_readings_unclipped": "passed"
   },
-  "response_bytes": 2966449,
+  "response_bytes": 3015632,
   "windows_tested_by_agent": false,
   "source_field_drivers": 22,
   "source_field_position_events": 880,
@@ -60,7 +63,22 @@
     "operator_map_reference": "https://www.sepangcircuit.com/media/wysiwyg/pdf/Daily_Safety_Briefing.pdf (slides 03 and 06)",
     "along_track_corner_interpolation": true,
     "start_line_wrap_interpolation": true,
-    "pit_join_anchors_do_not_bridge_source_gaps": true
+    "pit_join_anchors_do_not_bridge_source_gaps": true,
+    "invalid_off_circuit_samples_unavailable": true,
+    "no_interpolation_through_invalid_points": true,
+    "shortest_circular_opening_correction": true,
+    "bounded_local_fit_seconds_either_side": 1.1,
+    "all_22_streams_audited": true,
+    "lawson_intervals_over_450_kmh_implied": 0,
+    "other_implied_speed_outliers": [
+      {
+        "driver": 27,
+        "start_s": 57.181,
+        "end_s": 58.081,
+        "implied_kmh": 458,
+        "quality": "coordinate/timestamp diagnostic, not measured speed"
+      }
+    ]
   },
   "post_race_animation_checks": {
     "explicitly_simulated": true,
@@ -69,7 +87,12 @@
     "decelerates_to_stable_park": true,
     "recorded_telemetry_hidden": true,
     "battery_finish_value_frozen": true,
-    "seek_pause_restart_and_automatic_stop": true
+    "seek_pause_restart_and_automatic_stop": true,
+    "finishers": 19,
+    "dnf_excluded": 3,
+    "independent_continuous_returns": true,
+    "separate_schematic_parking_positions": true,
+    "global_end_waits_for_last_finisher": true
   },
   "field_map_checks": {
     "additional_drivers": 21,
@@ -94,14 +117,16 @@
     "sc_return_control_line_context": true
   },
   "logic_tests": {
-    "passed": 27,
+    "passed": 31,
     "failed": 0
   },
   "driver_label_checks": {
     "default_visible": true,
-    "packed_field_nonoverlap": true,
-    "callouts_do_not_move_dots": true,
-    "toggle_and_hover_retained": true
+    "team_coloured_acronym_circles": true,
+    "marker_centred_at_calculated_car_position": true,
+    "contrast_aware_text": true,
+    "toggle_and_hover_retained": true,
+    "close_car_markers_may_overlap": true
   },
   "retirement_display_checks": {
     "confirmed_final_dnf_required": true,
@@ -131,5 +156,26 @@
     5,
     10,
     20
-  ]
+  ],
+  "weather_checks": {
+    "recorded_observations": 254,
+    "shared_origin_matches_database": true,
+    "latest_past_sample_only": true,
+    "max_age_seconds": 180,
+    "units": [
+      "°C",
+      "m/s",
+      "mbar",
+      "%"
+    ],
+    "source_response_sha256": "a2f1c46e8d0b764804361739d1f8c82c262bd0c4c057fa43d474761887301168",
+    "held_at_race_finish_during_simulation": true
+  },
+  "out_pit_checks": {
+    "all_drivers": true,
+    "duration_replay_seconds": 8,
+    "hamilton_reviewed_windows": true,
+    "other_windows_approximate": true,
+    "seeking_deterministic": true
+  }
 }

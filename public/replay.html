@@ -16,6 +16,17 @@
           >44</span
         ><span class="brand-caption">TELEMETRY REPLAY</span></a
       >
+      <div
+        class="weather-strip"
+        id="weather-strip"
+        aria-label="Recorded circuit weather"
+      >
+        <span><small>TRACK</small><b id="weather-track">—</b></span>
+        <span><small>AIR</small><b id="weather-air">—</b></span>
+        <span><small>WIND</small><b id="weather-wind">—</b></span>
+        <span><small>PRESSURE</small><b id="weather-pressure">—</b></span>
+        <span><small>HUMIDITY</small><b id="weather-humidity">—</b></span>
+      </div>
       <div class="top-right">
         <button id="notes-open" class="header-button" type="button">
           Data notes
@@ -214,7 +225,7 @@
                 <span>RACE LAPS<strong id="finish-laps">—</strong></span>
                 <span>RECORDED STOPS<strong id="finish-stops">—</strong></span>
               </div>
-              <small
+              <small id="finish-summary-note"
                 >Cooldown complete · Use Replay again to watch from the
                 start</small
               >

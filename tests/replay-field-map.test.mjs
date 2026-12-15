@@ -10,13 +10,16 @@ import {
   neutralisationIntervals,
   retiredAt,
   retirementFrom,
-  layoutDriverLabels,
 } from "../public/assets/replay-field-map.mjs";
 import {
   buildRaceControl,
   raceControlAt,
 } from "../public/assets/replay-race-control.mjs";
-import { mapPositionAt } from "../public/assets/replay-map.mjs";
+import {
+  mapPositionAt,
+  cooldownAt,
+  nearestOnPath,
+} from "../public/assets/replay-map.mjs";
 import { fieldAt } from "../public/assets/replay-core.mjs";
 const read = (p) => JSON.parse(readFileSync(new URL(p, import.meta.url)));
 const manifest = read("../data/field-map-11731.json"),
@@ -189,27 +192,64 @@ test("confirmed DNF cars disappear at a labelled estimate, and rewind restores t
     );
   }
 });
-test("packed driver labels stay inside the canvas without overlapping or moving any dot", () => {
-  const dots = field.drivers.map((d, i) => ({
-    ...d,
-    x: 240 + i * 0.7,
-    y: 170,
-  }));
-  const before = JSON.stringify(dots),
-    labels = layoutDriverLabels(dots, 520, 300);
-  assert.equal(labels.length, 22);
-  assert.equal(labels[0].number, 44);
-  for (const a of labels) {
-    assert.ok(a.x >= 0 && a.y >= 43 && a.x + a.w <= 520 && a.y + a.h <= 300);
-    for (const b of labels)
-      if (a.number !== b.number)
-        assert.ok(
-          a.x + a.w <= b.x ||
-            b.x + b.w <= a.x ||
-            a.y + a.h <= b.y ||
-            b.y + b.h <= a.y,
-          "Labels do not cover one another",
-        );
+test("every available finisher gets a continuous deterministic simulated return; DNF cars do not", () => {
+  let finishers = 0;
+  for (const base of manifest.drivers.filter((d) => d.number !== 44)) {
+    const metadata = {
+      ...base,
+      result: field.drivers.find((d) => d.number === base.number).result,
+      race_end_s: 6440.147,
+    };
+    const snapshot = read(`../data/locations-11731/${base.number}.json`),
+      car = buildFieldCar(snapshot, metadata, reference);
+    if (metadata.result.dnf) {
+      assert.equal(car.cooldown, null);
+      continue;
+    }
+    assert.ok(car.cooldown);
+    finishers++;
+    const actual = fieldCarAt(car, 6440.147),
+      first = cooldownAt(car.model, car.cooldown, 6440.148);
+    assert.ok(Math.hypot(actual.x - first.x, actual.y - first.y) < 1);
+    const parked = cooldownAt(car.model, car.cooldown, car.cooldown.end);
+    assert.equal(parked.phase, "PARKED");
+    assert.deepEqual(
+      cooldownAt(car.model, car.cooldown, car.cooldown.end + 100),
+      parked,
+    );
+    assert.ok(nearestOnPath(parked, car.model.pitRoute).distance < 1e-6);
   }
-  assert.equal(JSON.stringify(dots), before);
+  assert.equal(finishers, 18, "18 other finishers plus Hamilton");
+});
+test("Lawson invalid coordinates are unavailable, not interpolated into extreme circuit jumps", () => {
+  const metadata = manifest.drivers.find((d) => d.number === 30),
+    snapshot = read("../data/locations-11731/30.json");
+  const car = buildFieldCar(snapshot, metadata, reference);
+  for (const t of [10, 40, 350, 390]) assert.equal(fieldCarAt(car, t), null);
+  assert.ok(fieldCarAt(car, 46));
+  assert.ok(fieldCarAt(car, 394));
+  assert.equal(
+    car.model.opening.eligible,
+    false,
+    "A missing opening feed must not trigger a late grid sweep",
+  );
+  const total = car.model.distances.at(-1);
+  for (let i = 1; i < car.model.locations.length; i++) {
+    const a = car.model.locations[i - 1],
+      b = car.model.locations[i],
+      dt = b.t - a.t;
+    if (
+      !Number.isFinite(a.trackAlong) ||
+      !Number.isFinite(b.trackAlong) ||
+      dt <= 0 ||
+      dt > 1.5
+    )
+      continue;
+    const delta =
+      ((b.trackAlong - a.trackAlong + total * 1.5) % total) - total / 2;
+    assert.ok(
+      (((Math.abs(delta) / dt) * 5543) / total) * 3.6 < 500,
+      "No implausible Lawson sweep remains",
+    );
+  }
 });

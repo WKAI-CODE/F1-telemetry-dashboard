@@ -92,8 +92,15 @@ SQL)->fetchAll();
             if (($snapshot['session_key'] ?? null) === $race['session_key']
                 && ($snapshot['replay_start_utc'] ?? null) === $race['start_utc']) $field_map = $snapshot;
         }
+        $weather = null;
+        $weatherPath = dirname(__DIR__) . '/data/weather-11731.json';
+        if (is_file($weatherPath)) {
+            $snapshot = json_decode(file_get_contents($weatherPath), true, 512, JSON_THROW_ON_ERROR);
+            if (($snapshot['session_key'] ?? null) === $race['session_key']
+                && ($snapshot['replay_start_utc'] ?? null) === $race['start_utc']) $weather = $snapshot;
+        }
         $db->commit();
-        return compact('race','laps','stints','pits','positions','sectors','telemetry','locations','field','race_control','field_map');
+        return compact('race','laps','stints','pits','positions','sectors','telemetry','locations','field','race_control','field_map','weather');
     } catch (Throwable $error) {
         if ($db->inTransaction()) $db->rollBack();
         throw $error;
