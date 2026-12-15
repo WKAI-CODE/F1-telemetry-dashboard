@@ -120,6 +120,131 @@ export function routeProgressAt(points, t) {
   );
 }
 
+// Sepang's pit lane runs inside the final hairpin and the main straight.
+// Use the straight's own coordinate frame so noisy pit samples cannot draw a
+// second racing line, cross S1/S3, or send the dot outside the final corner.
+function sepangLane(track, extent) {
+  const origin = track[0],
+    next = track[1];
+  const length = Math.hypot(next.x - origin.x, next.y - origin.y);
+  const forward = {
+    x: (next.x - origin.x) / length,
+    y: (next.y - origin.y) / length,
+  };
+  const inward = { x: -forward.y, y: forward.x };
+  const unit = extent / 11551;
+  const local = (s, n) => ({
+    x: origin.x + unit * (forward.x * s + inward.x * n),
+    y: origin.y + unit * (forward.y * s + inward.y * n),
+  });
+  const entry = nearestOnPath(local(-2850, 900), track);
+  const exit = nearestOnPath(local(5150, 0), track);
+  const entryAlong = nearestOnPath(entry, track, true).along;
+  const distances = trackDistances(track);
+  const ahead = pointOnTrack(track, distances, entryAlong + 50);
+  const tangentLength = Math.hypot(ahead.x - entry.x, ahead.y - entry.y);
+  const controls = [
+    entry,
+    {
+      x: entry.x + ((ahead.x - entry.x) * 650 * unit) / tangentLength,
+      y: entry.y + ((ahead.y - entry.y) * 650 * unit) / tangentLength,
+    },
+    local(-4050, 500),
+    local(-3100, 500),
+  ];
+  const bezier = (p, count = 40) =>
+    Array.from({ length: count + 1 }, (_, i) => {
+      const t = i / count,
+        v = 1 - t;
+      return {
+        x:
+          v ** 3 * p[0].x +
+          3 * v * v * t * p[1].x +
+          3 * v * t * t * p[2].x +
+          t ** 3 * p[3].x,
+        y:
+          v ** 3 * p[0].y +
+          3 * v * v * t * p[1].y +
+          3 * v * t * t * p[2].y +
+          t ** 3 * p[3].y,
+      };
+    });
+  const route = [
+    ...bezier(controls),
+    ...bezier([
+      local(-3100, 500),
+      local(-800, 500),
+      local(1500, 500),
+      local(3800, 500),
+    ]).slice(1),
+    ...bezier([
+      local(3800, 500),
+      local(4450, 500),
+      {
+        x: exit.x - forward.x * 350 * unit + inward.x * 90 * unit,
+        y: exit.y - forward.y * 350 * unit + inward.y * 90 * unit,
+      },
+      exit,
+    ]).slice(1),
+  ];
+  return {
+    route,
+    garage: nearestOnPath(local(650, 500), route),
+    label: local(2600, 500),
+  };
+}
+
+// Find the instant the recorded racing line reaches a display route join.
+function findJoinTime(locations, track, distances, join, low, high) {
+  const target = nearestOnPath(join, track, true).along,
+    total = distances.at(-1);
+  const difference = (along) =>
+    ((along - target + total * 1.5) % total) - total / 2;
+  const candidates = locations.filter((p) => p.t >= low && p.t <= high);
+  let previous = null,
+    closest = null;
+  for (const p of candidates) {
+    const delta = difference(nearestOnPath(p, track, true).along);
+    if (!closest || Math.abs(delta) < Math.abs(closest.delta))
+      closest = { t: p.t, delta };
+    if (
+      previous &&
+      previous.delta <= 0 &&
+      delta >= 0 &&
+      p.t - previous.t <= GAP_LIMIT
+    )
+      return (
+        previous.t +
+        ((p.t - previous.t) * -previous.delta) / (delta - previous.delta || 1)
+      );
+    previous = { t: p.t, delta };
+  }
+  return closest?.t ?? low;
+}
+
+function calibratedProgress(raw, window, total) {
+  const first =
+    locationAt(raw, window.start) ??
+    raw[Math.max(0, indexAt(raw, window.start))];
+  const last =
+    locationAt(raw, window.end) ?? raw[Math.max(0, indexAt(raw, window.end))];
+  const samples = [
+    { ...first, t: window.start },
+    ...raw.filter((p) => p.t > window.start && p.t < window.end),
+    { ...last, t: window.end },
+  ];
+  let distance = 0;
+  const points = samples.map((p, i) => {
+    if (i)
+      distance += Math.hypot(p.x - samples[i - 1].x, p.y - samples[i - 1].y);
+    return { t: p.t, along: distance };
+  });
+  return points.map((p) => ({
+    ...p,
+    along: distance ? (p.along / distance) * total : 0,
+  }));
+}
+
 /** Display geometry only; recorded coordinates and telemetry are never changed. */
 export function buildMapModel(data, reference) {
   const track = reference.map((p) => ({ x: p.x, y: p.y }));
@@ -146,7 +271,7 @@ export function buildMapModel(data, reference) {
     startPoint: pointOnTrack(track, distances, -backOffset),
   };
   // The lane starts before the speed-limit timing line, at the final-corner approach.
-  const windows = data.pits.map((p) => ({
+  let windows = data.pits.map((p) => ({
     ...p,
     start: Math.max(0, p.entry_s - 12),
     end: p.exit_s + 10,
@@ -194,6 +319,33 @@ export function buildMapModel(data, reference) {
       ]);
     }
   }
+  const calibrated =
+    data.race?.circuit_name?.toLowerCase().includes("sepang") &&
+    reference.length > 100
+      ? sepangLane(track, extent)
+      : null;
+  if (calibrated) {
+    pitRoute = calibrated.route;
+    windows = windows.map((w) => ({
+      ...w,
+      start: findJoinTime(
+        data.locations,
+        track,
+        distances,
+        pitRoute[0],
+        w.entry_s - 22,
+        w.entry_s - 2,
+      ),
+      end: findJoinTime(
+        data.locations,
+        track,
+        distances,
+        pitRoute.at(-1),
+        w.exit_s,
+        w.exit_s + 22,
+      ),
+    }));
+  }
   const locations = data.locations.map((p) => {
     const window = windows.find((w) => p.t >= w.start && p.t <= w.end);
     if (window && pitRoute.length) {
@@ -223,6 +375,11 @@ export function buildMapModel(data, reference) {
   });
   const pitDistances = trackDistances(pitRoute);
   const pitProgress = windows.map((window) => {
+    if (calibrated)
+      return {
+        ...window,
+        points: calibratedProgress(data.locations, window, pitDistances.at(-1)),
+      };
     const boundaryProgress = (t) => {
       const raw =
         locationAt(data.locations, t) ??
@@ -249,6 +406,11 @@ export function buildMapModel(data, reference) {
   return {
     pitDistances,
     pitProgress,
+    distances,
+    pitGarage:
+      calibrated?.garage ?? pitRoute[Math.floor(pitRoute.length * 0.6)],
+    pitLabel: calibrated?.label ?? pitRoute[Math.floor(pitRoute.length * 0.55)],
+    calibratedPit: Boolean(calibrated),
     track,
     pitRoute,
     locations,
@@ -276,4 +438,69 @@ export function mapPositionAt(model, t) {
       )
     : nearestOnPath(point, model.track);
   return { ...point, x: q.x, y: q.y };
+}
+
+/** Clearly simulated post-race movement; never appended to recorded samples. */
+export function buildCooldown(model, raceEnd) {
+  const start = mapPositionAt(model, raceEnd) ?? model.track[0];
+  const startAlong = nearestOnPath(start, model.track, true).along;
+  const entryAlong = nearestOnPath(
+    model.pitRoute[0] ?? model.track[0],
+    model.track,
+    true,
+  ).along;
+  const total = model.distances.at(-1);
+  let roadDistance = (((entryAlong - startAlong) % total) + total) % total;
+  if (roadDistance < total * 0.6) roadDistance += total;
+  const roadSeconds = 180;
+  const parkAlong =
+    nearestOnPath(
+      model.pitGarage ?? model.pitRoute.at(-1),
+      model.pitRoute,
+      true,
+    )?.along ?? 0;
+  const pitSeconds = Math.max(
+    25,
+    (3 * parkAlong) / (roadDistance / roadSeconds),
+  );
+  return {
+    raceEnd,
+    startAlong,
+    roadDistance,
+    roadSeconds,
+    parkAlong,
+    pitSeconds,
+    duration: roadSeconds + pitSeconds,
+    end: raceEnd + roadSeconds + pitSeconds,
+  };
+}
+
+export function cooldownAt(model, cooldown, time) {
+  if (time <= cooldown.raceEnd) return null;
+  const elapsed = clamp(time - cooldown.raceEnd, 0, cooldown.duration);
+  if (elapsed < cooldown.roadSeconds)
+    return {
+      phase: "COOLDOWN",
+      inPit: false,
+      ...pointOnTrack(
+        model.track,
+        model.distances,
+        cooldown.startAlong +
+          (cooldown.roadDistance * elapsed) / cooldown.roadSeconds,
+      ),
+    };
+  const parked = time >= cooldown.end;
+  const u = parked
+    ? 1
+    : clamp((elapsed - cooldown.roadSeconds) / cooldown.pitSeconds, 0, 1);
+  return {
+    phase: parked ? "PARKED" : "PIT RETURN",
+    inPit: true,
+    ...pointOnTrack(
+      model.pitRoute,
+      model.pitDistances,
+      cooldown.parkAlong * (1 - (1 - u) ** 3),
+      false,
+    ),
+  };
 }

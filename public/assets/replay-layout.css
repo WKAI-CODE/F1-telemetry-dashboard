@@ -1245,3 +1245,23 @@
     padding: 8px 10px;
   }
 }
+
+/* The last timeline segment is an explicitly simulated post-race return. */
+.cooldown-band {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  height: 4px;
+  transform: translateY(-50%);
+  background: repeating-linear-gradient(90deg, #7babff 0 4px, #263449 4px 7px);
+  pointer-events: none;
+  border-radius: 2px;
+}
+.race-finish-marker {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  height: 10px;
+  width: 2px;
+  background: #edf2fa;
+}

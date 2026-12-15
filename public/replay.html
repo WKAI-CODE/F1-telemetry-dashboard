@@ -290,7 +290,7 @@
       <section class="panel playback-panel" aria-labelledby="playback-heading">
         <div class="playback-top">
           <h2 id="playback-heading">
-            <span class="panel-index">03</span> REPLAY CONTROL
+            <span class="panel-index">03</span> RACE + SIMULATED COOLDOWN
           </h2>
           <span
             ><b id="elapsed">0:00</b><span class="muted"> / </span
@@ -298,7 +298,8 @@
           >
         </div>
         <div class="timeline-wrap">
-          <label class="sr-only" for="timeline">Race timeline in seconds</label
+          <label class="sr-only" for="timeline"
+            >Race and simulated cooldown timeline in seconds</label
           ><input
             id="timeline"
             type="range"
@@ -308,12 +309,17 @@
             value="0"
             disabled
           />
+          <div
+            id="cooldown-band"
+            class="cooldown-band"
+            aria-hidden="true"
+          ></div>
           <div id="pit-markers" class="pit-markers"></div>
         </div>
         <div class="timeline-labels">
           <span>RACE START</span
           ><span>FULL RACE / <span id="timeline-laps">—</span> LAPS</span
-          ><span>CHEQUERED FLAG</span>
+          ><span>COOLDOWN → PIT (SIMULATED)</span>
         </div>
         <div class="playback-buttons">
           <div class="transport">
@@ -384,7 +390,7 @@
       <footer>
         <p>
           <span class="footer-dot"></span> EDUCATIONAL REPLAY · Recorded feed /
-          approximate timing and map motion / simulated battery
+          approximate timing and map motion / simulated battery and cooldown
         </p>
         <span class="keyboard-hint">SPACE · PLAY / PAUSE</span>
       </footer>
@@ -431,7 +437,11 @@
         sectors. Pit-exit lights and driver-specific flags do not clear a safety
         car. An SC return announcement remains active until a recorded release.
         Brake is a recorded on/off signal, not pressure. Pit-lane geometry and
-        motion remain schematic display alignment.
+        motion remain schematic display alignment. After the recorded finish, a
+        simulated cooldown follows the circuit once, enters the pit lane and
+        parks. It is not a recorded 56th race lap. Speed, RPM, gear and controls
+        show unavailable during this extra animation; race results and tyre age
+        stay fixed and the battery illustration holds at its finish value.
       </p>
     </dialog>
   </body>

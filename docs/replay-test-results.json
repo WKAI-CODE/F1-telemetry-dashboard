@@ -23,6 +23,7 @@
     "full_field_positions": "22 driver rows, source order and end classification passed",
     "circular_speed_gauge": "passed",
     "race_control_timeline": "SC, SC return, clear, VSC and backward seeking passed",
+    "post_race_cooldown": "continuous lap, pit return, park, telemetry hidden, battery frozen and seek/restart passed",
     "top_sensor_strip": "passed",
     "large_brake_state": "on and unavailable passed",
     "car_art_loaded": "passed",
@@ -33,7 +34,7 @@
   "response_bytes": 2952687,
   "windows_tested_by_agent": false,
   "logic_tests": {
-    "passed": 17,
+    "passed": 19,
     "failed": 0
   },
   "source_field_drivers": 22,
@@ -46,11 +47,20 @@
     "opening_behind_start_marker": true,
     "opening_holds_while_stopped": true,
     "opening_correction_fades_out": true,
-    "pit_route_retains_recorded_entry_bend": true,
+    "sepang_lane_infield_between_straights": true,
+    "no_pit_route_racing_line_crossings": true,
     "pit_route_joins_on_track": true,
+    "pit_joins_continuous_both_visits": true,
     "dot_follows_visible_pit_route": true,
-    "pit_progress_monotone": true,
-    "per_visit_route_boundary_anchors": true,
-    "pit_joins_continuous": true
+    "pit_progress_monotone": true
+  },
+  "post_race_animation_checks": {
+    "explicitly_simulated": true,
+    "race_laps_and_arrays_unchanged": true,
+    "road_to_pit_join_continuous": true,
+    "decelerates_to_stable_park": true,
+    "recorded_telemetry_hidden": true,
+    "battery_finish_value_frozen": true,
+    "seek_pause_restart_and_automatic_stop": true
   }
 }

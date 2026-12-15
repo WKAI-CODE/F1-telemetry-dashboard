@@ -8,7 +8,12 @@ import {
   GAP_LIMIT,
   fieldAt,
 } from "./replay-core.mjs";
-import { buildMapModel, mapPositionAt } from "./replay-map.mjs";
+import {
+  buildMapModel,
+  mapPositionAt,
+  buildCooldown,
+  cooldownAt,
+} from "./replay-map.mjs";
 import { buildRaceControl, raceControlAt } from "./replay-race-control.mjs";
 
 const $ = (id) => document.getElementById(id);
@@ -30,7 +35,10 @@ let lastPaint = -Infinity,
   reference = [],
   trackSegments = [];
 let loading = false;
-let mapModel = null;
+let mapModel = null,
+  cooldown = null,
+  postRace = null;
+const playbackEnd = () => cooldown?.end ?? data.race.duration_s;
 let raceHistory = [];
 let positionSignature = "";
 const text = (id, value) => {
@@ -67,8 +75,10 @@ function setPlaying(next) {
 
 function seek(next) {
   if (!data) return;
-  time = clamp(next, 0, data.race.duration_s);
-  if (time >= data.race.duration_s) setPlaying(false);
+  time = clamp(next, 0, playbackEnd());
+  if (Math.abs(time - data.race.duration_s) < 0.025)
+    time = data.race.duration_s;
+  if (time >= playbackEnd()) setPlaying(false);
   lastFrame = null;
   render();
 }
@@ -109,7 +119,7 @@ function setupSession() {
     $("pit-buttons").append(button);
     const marker = document.createElement("span");
     marker.className = "pit-marker";
-    marker.style.left = `${(100 * pit.entry_s) / data.race.duration_s}%`;
+    marker.dataset.time = pit.entry_s;
     $("pit-markers").append(marker);
   }
   for (const stint of data.stints) {
@@ -141,6 +151,19 @@ function setupSession() {
     data.laps.find((l) => l.lap_number === 10) ?? data.laps[0];
   reference = data.locations.filter((p) => p.lap === referenceLap.lap_number);
   mapModel = buildMapModel(data, reference);
+  cooldown = buildCooldown(mapModel, data.race.duration_s);
+  text("duration", clock(playbackEnd()));
+  $("timeline").max = Math.ceil(playbackEnd() * 20) / 20;
+  const finish = document.createElement("span");
+  finish.className = "race-finish-marker";
+  finish.dataset.time = data.race.duration_s;
+  finish.title = "Recorded race ends here; simulated cooldown follows";
+  $("pit-markers").append(finish);
+  for (const marker of $("pit-markers").children)
+    marker.style.left = `${(100 * Number(marker.dataset.time)) / playbackEnd()}%`;
+  $("cooldown-band").style.left =
+    `${(100 * data.race.duration_s) / playbackEnd()}%`;
+  $("cooldown-band").title = "Simulated cooldown and return to pit lane";
   const events = data.sectors.filter(
     (s) => s.lap_number === referenceLap.lap_number && s.t !== null,
   );
@@ -169,12 +192,16 @@ function setupSession() {
 
 function render() {
   if (!data) return;
-  state = stateAt(data, time);
+  const raceTime = Math.min(time, data.race.duration_s);
+  postRace = cooldownAt(mapModel, cooldown, time);
+  state = stateAt(data, raceTime);
+  if (postRace) state = { ...state, sample: null, pit: null };
+  const inPit = Boolean(state.pit || postRace?.inPit);
   const { lap, sector, stint, ageLap, sample, pit } = state;
   text("lap", lap.lap_number);
-  text("sector", `S${sector}`);
+  text("sector", postRace ? "—" : `S${sector}`);
   text("position", `P${state.position}`);
-  text("lap-elapsed", clock(time - lap.start_s, true));
+  text("lap-elapsed", clock(raceTime - lap.start_s, true));
   text("reported-lap-time", clock(lap.lap_time_s, true));
   if (document.activeElement !== $("lap-jump"))
     $("lap-jump").value = lap.lap_number;
@@ -182,21 +209,25 @@ function render() {
   if (document.activeElement !== $("timeline")) $("timeline").value = time;
   $("timeline").style.setProperty(
     "--played",
-    `${(time / data.race.duration_s) * 100}%`,
+    `${(time / playbackEnd()) * 100}%`,
   );
   $("timeline").setAttribute(
     "aria-valuetext",
-    `${clock(time)}, lap ${lap.lap_number}`,
+    postRace
+      ? `${postRace.phase}, simulated, ${clock(time - data.race.duration_s)} after race finish`
+      : `${clock(time)}, lap ${lap.lap_number}`,
   );
   text(
     "track-state",
-    time >= data.race.duration_s
-      ? "FINISHED"
-      : pit
-        ? "IN PIT LANE"
-        : "ON TRACK",
+    postRace
+      ? postRace.phase
+      : time >= data.race.duration_s
+        ? "FINISHED"
+        : pit
+          ? "IN PIT LANE"
+          : "ON TRACK",
   );
-  $("track-state").classList.toggle("in-pit", Boolean(pit));
+  $("track-state").classList.toggle("in-pit", inPit);
   text("speed", sample?.speed);
   text("gear", sample?.gear === 0 ? "N" : sample?.gear);
   text("rpm", sample?.rpm?.toLocaleString("en-US"));
@@ -212,7 +243,7 @@ function render() {
         ? "BRAKING"
         : "RELEASED",
   );
-  const control = raceControlAt(raceHistory, time);
+  const control = raceControlAt(raceHistory, raceTime);
   $("race-status").dataset.kind = control.kind;
   text("race-status-label", control.label);
   text("race-status-detail", control.detail);
@@ -221,7 +252,22 @@ function render() {
     : control.detail;
   fill("throttle-fill", sample?.throttle);
   fill("brake-fill", sample?.brake === true ? 100 : 0);
-  text("sample-status", sample ? "RECORDED FEED" : "NO CURRENT SAMPLE");
+  text(
+    "sample-status",
+    postRace
+      ? "SIMULATED MOTION"
+      : sample
+        ? "RECORDED FEED"
+        : "NO CURRENT SAMPLE",
+  );
+  text(
+    "load-status",
+    postRace
+      ? `${postRace.phase === "PARKED" ? "PARKED" : playing ? "COOLDOWN RUNNING" : "COOLDOWN PAUSED"} · SIMULATED post-race motion · Recorded race complete; no telemetry beyond finish`
+      : playing
+        ? "REPLAY RUNNING · Recorded samples on an approximate shared race clock"
+        : "REPLAY PAUSED · Press play or jump to a lap / pit stop",
+  );
   Array.from($("rpm-lights").children).forEach((el, i) =>
     el.classList.toggle(
       "active",
@@ -258,7 +304,11 @@ function render() {
       ? "Calculated remainder"
       : "Reported split",
   );
-  const battery = batteryAt(data.telemetry, batteryValues, time);
+  const battery = batteryAt(data.telemetry, batteryValues, raceTime);
+  if (postRace) {
+    battery.mode = "HOLD";
+    battery.rate = 0;
+  }
   text("battery", Math.round(battery.value));
   fill("battery-fill", battery.value);
   text(
@@ -274,7 +324,14 @@ function render() {
     "energy-active",
     playing && ["DEPLOYING", "CHARGING"].includes(battery.mode),
   );
-  if (pit)
+  if (postRace)
+    text(
+      "pit-message",
+      postRace.phase === "PARKED"
+        ? "Post-race illustration complete · Parked in pit lane"
+        : "Race result fixed · Simulated cooldown and pit return; no extra race lap",
+    );
+  else if (pit)
     text(
       "pit-message",
       `PIT ${pit.stop_number} · L${pit.lap_number} · Lane ${pit.lane_s.toFixed(3)}s · Stop ${pit.stationary_s === null ? "—" : pit.stationary_s.toFixed(1) + "s"}`,
@@ -350,10 +407,10 @@ function drawMap() {
     x: w / 2 + (p.x - (maxX + minX) / 2) * scale,
     y: h / 2 + 8 - (p.y - (maxY + minY) / 2) * scale,
   });
-  strokePath(ctx, reference, project, "#29333e", 10, true);
-  strokePath(ctx, reference, project, "#576471", 4, true);
+  strokePath(ctx, reference, project, "#29333e", 6, true);
+  strokePath(ctx, reference, project, "#576471", 3, true);
   ["#ef5762", "#aa9ef8", "#52b7c2"].forEach((colour, i) =>
-    strokePath(ctx, trackSegments[i], project, colour, 2),
+    strokePath(ctx, trackSegments[i], project, colour, 1.7),
   );
   trackSegments.forEach((points, i) => {
     if (!points.length) return;
@@ -376,40 +433,48 @@ function drawMap() {
   ctx.restore();
   ctx.font = "7px Consolas, monospace";
   ctx.fillStyle = "#e6edf5";
-  ctx.fillText("START", sf.x - 13, sf.y + 18);
+  ctx.fillText("START", sf.x - 13, sf.y - 11);
   if (mapModel.pitRoute.length) {
-    strokePath(ctx, mapModel.pitRoute, project, "#0c1323", 7);
-    strokePath(ctx, mapModel.pitRoute, project, "#4f83d1", 3.5);
+    strokePath(ctx, mapModel.pitRoute, project, "#0c1323", 4.5);
+    strokePath(ctx, mapModel.pitRoute, project, "#4f83d1", 2.4);
     ctx.setLineDash([5, 4]);
-    strokePath(ctx, mapModel.pitRoute, project, "#b1d0ff", 1.5);
+    strokePath(ctx, mapModel.pitRoute, project, "#b1d0ff", 1.1);
     ctx.setLineDash([]);
-    const label = project(
-      mapModel.pitRoute[Math.floor(mapModel.pitRoute.length * 0.55)],
-    );
+    const label = project(mapModel.pitLabel);
     ctx.fillStyle = "#a0c4ff";
     ctx.font = "8px Consolas, monospace";
-    ctx.fillText("PIT LANE", label.x + 5, label.y - 8);
+    ctx.fillStyle = "#10151c";
+    ctx.fillRect(label.x - 4, label.y + 5, 49, 12);
+    ctx.fillStyle = "#a0c4ff";
+    ctx.fillText("PIT LANE", label.x, label.y + 14);
+    if (mapModel.pitGarage) {
+      const garage = project(mapModel.pitGarage);
+      ctx.strokeStyle = "#a0c4ff";
+      ctx.lineWidth = 1;
+      ctx.strokeRect(garage.x - 4, garage.y - 4, 8, 8);
+    }
   }
-  const location = mapPositionAt(mapModel, time);
-  $("circuit")
-    .closest(".circuit-panel")
-    .classList.toggle("in-pit", Boolean(state.pit));
+  const location = postRace ?? mapPositionAt(mapModel, time);
+  const inPit = Boolean(state.pit || postRace?.inPit);
+  $("circuit").closest(".circuit-panel").classList.toggle("in-pit", inPit);
   if (location) {
     const p = project(location);
     ctx.beginPath();
     ctx.arc(p.x, p.y, 5, 0, Math.PI * 2);
-    ctx.fillStyle = state.pit ? "#7babff" : "#f34d58";
+    ctx.fillStyle = inPit ? "#7babff" : "#f34d58";
     ctx.fill();
     ctx.strokeStyle = "white";
     ctx.lineWidth = 1.5;
     ctx.stroke();
     text(
       "map-signal",
-      state.pit
-        ? "PIT ROUTE · APPROX."
-        : time < mapModel.opening.joinTime
-          ? "OPENING ALIGNMENT · APPROX."
-          : "TRACK-ALIGNED · APPROX.",
+      postRace
+        ? `${postRace.phase} · SIMULATED`
+        : state.pit
+          ? "PIT ROUTE · APPROX."
+          : time < mapModel.opening.joinTime
+            ? "OPENING ALIGNMENT · APPROX."
+            : "TRACK-ALIGNED · APPROX.",
     );
   } else text("map-signal", "LOCATION UNAVAILABLE");
 }
@@ -430,7 +495,7 @@ function renderPositions() {
       : "All drivers: position only. Hamilton: telemetry + map.",
   );
   const signature = JSON.stringify([
-    Boolean(state.pit),
+    [Boolean(state.pit), postRace?.phase],
     rows.map((r) => [r.number, r.position, r.status, r.conflict]),
   ]);
   if (signature === positionSignature) return;
@@ -440,7 +505,9 @@ function renderPositions() {
     li.className = "position-row";
     li.classList.toggle("selected", row.number === data.race.car_number);
     li.classList.toggle("pending", row.conflict);
-    const inPit = row.number === data.race.car_number && Boolean(state.pit);
+    const inPit =
+      row.number === data.race.car_number &&
+      Boolean(state.pit || postRace?.inPit);
     li.classList.toggle("in-pit", inPit);
     if (row.number === data.race.car_number)
       li.setAttribute("aria-current", "true");
@@ -460,10 +527,16 @@ function renderPositions() {
     driver.append(code, team);
     const status = document.createElement("span");
     status.className = "position-status";
-    status.textContent = inPit ? "IN PIT" : row.status || `#${row.number}`;
+    status.textContent = inPit
+      ? postRace?.phase === "PARKED"
+        ? "PARKED"
+        : "IN PIT"
+      : row.status || `#${row.number}`;
     status.classList.toggle("pit-badge", inPit);
     if (inPit)
-      li.title += ` · In pit lane (recorded stop ${state.pit.stop_number})`;
+      li.title += postRace
+        ? ` · ${postRace.phase} (simulated post-race motion)`
+        : ` · In pit lane (recorded stop ${state.pit.stop_number})`;
     li.append(pos, stripe, driver, status);
     return li;
   });
@@ -536,6 +609,7 @@ function drawTrace() {
     ctx.lineTo(w, y);
     ctx.stroke();
   }
+  if (postRace) return;
   const a = Math.max(0, indexAt(data.telemetry, time - 15)),
     b = indexAt(data.telemetry, time);
   const points = data.telemetry.slice(a, b + 1);
@@ -595,7 +669,7 @@ async function load() {
 $("retry").addEventListener("click", load);
 $("play").addEventListener("click", () => {
   if (!data) return;
-  if (time >= data.race.duration_s) seek(0);
+  if (time >= playbackEnd()) seek(0);
   setPlaying(!playing);
 });
 $("restart").addEventListener("click", () => seek(0));
@@ -638,17 +712,13 @@ new ResizeObserver(() => {
 function frame(now) {
   if (playing && data) {
     if (lastFrame !== null)
-      time = clamp(
-        time + ((now - lastFrame) / 1000) * speed,
-        0,
-        data.race.duration_s,
-      );
+      time = clamp(time + ((now - lastFrame) / 1000) * speed, 0, playbackEnd());
     lastFrame = now;
     if (now - lastPaint >= 33) {
       render();
       lastPaint = now;
     }
-    if (time >= data.race.duration_s) {
+    if (time >= playbackEnd()) {
       setPlaying(false);
       render();
     }

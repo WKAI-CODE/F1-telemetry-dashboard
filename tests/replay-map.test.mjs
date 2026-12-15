@@ -1,4 +1,5 @@
 import test from "node:test";
+import { readFileSync } from "node:fs";
 import { locationAt as locationAtForTest } from "../public/assets/replay-core.mjs";
 import assert from "node:assert/strict";
 import {
@@ -6,6 +7,8 @@ import {
   buildMapModel,
   mapPositionAt,
   routeProgressAt,
+  buildCooldown,
+  cooldownAt,
 } from "../public/assets/replay-map.mjs";
 
 const track = [
@@ -158,4 +161,94 @@ test("each pit visit keeps its own entry/exit progress instead of jumping to sha
       "Second visit must meet its current track position",
     );
   }
+});
+
+const fixture = JSON.parse(
+  readFileSync(new URL("./fixtures/sepang-map.json", import.meta.url)),
+);
+test("Sepang pit lane stays inside the straights and joins smoothly on both visits", () => {
+  const before = JSON.stringify(fixture),
+    model = buildMapModel(fixture, fixture.reference);
+  assert.equal(model.calibratedPit, true);
+  const origin = model.track[0],
+    next = model.track[1];
+  const len = Math.hypot(next.x - origin.x, next.y - origin.y),
+    normal = { x: -(next.y - origin.y) / len, y: (next.x - origin.x) / len };
+  for (const p of model.pitRoute.slice(41, 80)) {
+    const inward = (p.x - origin.x) * normal.x + (p.y - origin.y) * normal.y;
+    assert.ok(
+      inward > 400 && inward < 600,
+      "Lane runs on the infield side of the main straight",
+    );
+    assert.ok(
+      nearestOnPath(p, model.track).distance > 350,
+      "Visible separation from both racing straights",
+    );
+  }
+  const cross = (a, b, c) =>
+    (b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x);
+  for (let i = 1; i < model.pitRoute.length; i++)
+    for (let j = 1; j < model.track.length; j++) {
+      const a = model.pitRoute[i - 1],
+        b = model.pitRoute[i],
+        c = model.track[j - 1],
+        d = model.track[j];
+      assert.ok(
+        !(
+          cross(a, b, c) * cross(a, b, d) < -1e-6 &&
+          cross(c, d, a) * cross(c, d, b) < -1e-6
+        ),
+        "Pit route never cuts across a racing segment",
+      );
+    }
+  for (const w of model.windows) {
+    for (const t of [w.start, w.end]) {
+      const a = mapPositionAt(model, t - 0.001),
+        b = mapPositionAt(model, t + 0.001);
+      assert.ok(
+        Math.hypot(a.x - b.x, a.y - b.y) < 10,
+        "No jump at a route join",
+      );
+    }
+    assert.ok(w.start < w.entry_s && w.end > w.exit_s);
+  }
+  assert.equal(JSON.stringify(fixture), before);
+});
+test("post-race animation follows a cooldown lap, eases into the pit lane and stays parked", () => {
+  const model = buildMapModel(fixture, fixture.reference),
+    c = buildCooldown(model, fixture.race.duration_s);
+  assert.equal(
+    cooldownAt(model, c, c.raceEnd),
+    null,
+    "Recorded race owns its final instant",
+  );
+  assert.ok(
+    c.roadDistance > model.distances.at(-1) * 0.8,
+    "A full circuit return, not a shortcut to the garage",
+  );
+  const last = mapPositionAt(model, c.raceEnd),
+    first = cooldownAt(model, c, c.raceEnd + 0.001);
+  assert.ok(Math.hypot(first.x - last.x, first.y - last.y) < 1);
+  const entry = c.raceEnd + c.roadSeconds;
+  const a = cooldownAt(model, c, entry - 0.001),
+    b = cooldownAt(model, c, entry + 0.001);
+  assert.ok(
+    Math.hypot(a.x - b.x, a.y - b.y) < 1,
+    "Track and pit motion meet without teleporting",
+  );
+  assert.equal(a.inPit, false);
+  assert.equal(b.inPit, true);
+  for (const t of [entry + 10, c.end - 1])
+    assert.ok(
+      nearestOnPath(cooldownAt(model, c, t), model.pitRoute).distance < 1e-6,
+    );
+  const parked = cooldownAt(model, c, c.end);
+  assert.equal(parked.phase, "PARKED");
+  assert.deepEqual(cooldownAt(model, c, c.end + 100), parked);
+  const almost = cooldownAt(model, c, c.end - 0.1);
+  assert.ok(
+    Math.hypot(almost.x - parked.x, almost.y - parked.y) < 0.01,
+    "The return decelerates to a stop",
+  );
+  assert.equal(fixture.pits.length, 2, "Cooldown is not a third recorded stop");
 });

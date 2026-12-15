@@ -60,7 +60,7 @@ The position tower is wider, with larger driver/rank text and better-balanced ke
 
 ## Start marker and sensor readability
 
-The opening map dot is now anchored behind an explicit chequered start marker, holds while the recorded opening feed is stationary and eases into the aligned coordinate stream over 25 seconds after movement begins. This is an illustrative opening placement; the telemetry/race clock is not shifted. The pit route now retains the recorded entry bend rather than being made from a parallel offset of the racing line. The approach/merge window spans entry minus 12 seconds to exit plus 10 seconds, while IN PIT continues to use the actual recorded entry/exit bounds. RPM, throttle and brake labels/values and bars are slightly larger within the existing one-screen layout.
+The opening map dot is now anchored behind an explicit chequered start marker, holds while the recorded opening feed is stationary and eases into the aligned coordinate stream over 25 seconds after movement begins. This is an illustrative opening placement; the telemetry/race clock is not shifted. The Sepang pit route uses a dedicated infield schematic with entry/exit joins matched to each visit, while IN PIT continues to use the actual recorded entry/exit bounds. RPM, throttle and brake labels/values and bars are slightly larger within the existing one-screen layout.
 
 
 ## Pit lane, controls and race status
@@ -68,3 +68,10 @@ The opening map dot is now anchored behind an explicit chequered start marker, h
 The pit lane now uses distinct dashed blue styling and a matching legend; pit indicators use blue while race cautions retain yellow/red. Pit motion interpolates distance smoothly along the visible route, preserving stationary samples, gaps and each visit's own entry/exit anchors. RPM, throttle and the larger binary brake state sit across the top of the car panel. The position tower is wider with larger labels, while shorter screens retain internal scrolling and visible playback controls.
 
 A packaged, clock-matched snapshot of 328 real race-control messages adds track clear, local yellow, safety car, VSC, return/ending and race-end states. Clear conditions are derived from active recorded cautions, with unavailable shown if matching data is absent. No database re-import is required.
+
+
+## Separate pit geometry and post-race return
+
+The Sepang lane is now drawn as a dedicated infield route between the straights, with curved connectors instead of copying noisy pit samples. Its label and thinner line styling avoid the S1/S3 markings. Each visit maps its recorded distance progression onto this shared route; real pit-state and tyre-change times remain unchanged.
+
+After the recorded finish, a clearly labelled simulated cooldown follows the circuit, returns to the pit-lane garage marker and stops. This extends only the animation timeline. Race lap count stays 55, the final classification/results remain fixed, telemetry is unavailable during the extension, and battery/tyre age hold their finish values. The post-race phase supports seeking, pause, playback speed and restart.
