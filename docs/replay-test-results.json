@@ -47,12 +47,14 @@
     "opening_behind_start_marker": true,
     "opening_holds_while_stopped": true,
     "opening_correction_fades_out": true,
-    "sepang_lane_infield_between_straights": true,
     "no_pit_route_racing_line_crossings": true,
     "pit_route_joins_on_track": true,
     "pit_joins_continuous_both_visits": true,
     "dot_follows_visible_pit_route": true,
-    "pit_progress_monotone": true
+    "pit_progress_monotone": true,
+    "sepang_lane_on_paddock_side_of_main_straight": true,
+    "pit_entry_wraps_outside_t15": true,
+    "operator_map_reference": "https://www.sepangcircuit.com/media/wysiwyg/pdf/Daily_Safety_Briefing.pdf (slides 03 and 06)"
   },
   "post_race_animation_checks": {
     "explicitly_simulated": true,

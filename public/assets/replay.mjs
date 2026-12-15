@@ -433,7 +433,7 @@ function drawMap() {
   ctx.restore();
   ctx.font = "7px Consolas, monospace";
   ctx.fillStyle = "#e6edf5";
-  ctx.fillText("START", sf.x - 13, sf.y - 11);
+  ctx.fillText("START", sf.x - 13, sf.y + 18);
   if (mapModel.pitRoute.length) {
     strokePath(ctx, mapModel.pitRoute, project, "#0c1323", 4.5);
     strokePath(ctx, mapModel.pitRoute, project, "#4f83d1", 2.4);
@@ -444,9 +444,9 @@ function drawMap() {
     ctx.fillStyle = "#a0c4ff";
     ctx.font = "8px Consolas, monospace";
     ctx.fillStyle = "#10151c";
-    ctx.fillRect(label.x - 4, label.y + 5, 49, 12);
+    ctx.fillRect(label.x - 4, label.y - 18, 49, 12);
     ctx.fillStyle = "#a0c4ff";
-    ctx.fillText("PIT LANE", label.x, label.y + 14);
+    ctx.fillText("PIT LANE", label.x, label.y - 9);
     if (mapModel.pitGarage) {
       const garage = project(mapModel.pitGarage);
       ctx.strokeStyle = "#a0c4ff";

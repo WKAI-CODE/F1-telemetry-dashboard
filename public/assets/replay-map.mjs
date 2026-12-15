@@ -120,7 +120,9 @@ export function routeProgressAt(points, t) {
   );
 }
 
-// Sepang's pit lane runs inside the final hairpin and the main straight.
+// Sepang's pit lane wraps around the OUTSIDE of Turn 15, then runs on
+// the paddock side of the main straight. The gap between the racing
+// straights is the grandstand area, not the pit lane.
 // Use the straight's own coordinate frame so noisy pit samples cannot draw a
 // second racing line, cross S1/S3, or send the dot outside the final corner.
 function sepangLane(track, extent) {
@@ -137,7 +139,7 @@ function sepangLane(track, extent) {
     x: origin.x + unit * (forward.x * s + inward.x * n),
     y: origin.y + unit * (forward.y * s + inward.y * n),
   });
-  const entry = nearestOnPath(local(-2850, 900), track);
+  const entry = nearestOnPath(local(-4100, 550), track);
   const exit = nearestOnPath(local(5150, 0), track);
   const entryAlong = nearestOnPath(entry, track, true).along;
   const distances = trackDistances(track);
@@ -146,11 +148,17 @@ function sepangLane(track, extent) {
   const controls = [
     entry,
     {
-      x: entry.x + ((ahead.x - entry.x) * 650 * unit) / tangentLength,
-      y: entry.y + ((ahead.y - entry.y) * 650 * unit) / tangentLength,
+      x:
+        entry.x +
+        (((ahead.x - entry.x) * 750 + (ahead.y - entry.y) * 100) * unit) /
+          tangentLength,
+      y:
+        entry.y +
+        (((ahead.y - entry.y) * 750 - (ahead.x - entry.x) * 100) * unit) /
+          tangentLength,
     },
-    local(-4050, 500),
-    local(-3100, 500),
+    local(-4400, -440),
+    local(-3400, -440),
   ];
   const bezier = (p, count = 40) =>
     Array.from({ length: count + 1 }, (_, i) => {
@@ -172,25 +180,25 @@ function sepangLane(track, extent) {
   const route = [
     ...bezier(controls),
     ...bezier([
-      local(-3100, 500),
-      local(-800, 500),
-      local(1500, 500),
-      local(3800, 500),
+      local(-3400, -440),
+      local(-1000, -440),
+      local(1400, -440),
+      local(3800, -440),
     ]).slice(1),
     ...bezier([
-      local(3800, 500),
-      local(4450, 500),
+      local(3800, -440),
+      local(4450, -350),
       {
-        x: exit.x - forward.x * 350 * unit + inward.x * 90 * unit,
-        y: exit.y - forward.y * 350 * unit + inward.y * 90 * unit,
+        x: exit.x - forward.x * 350 * unit - inward.x * 90 * unit,
+        y: exit.y - forward.y * 350 * unit - inward.y * 90 * unit,
       },
       exit,
     ]).slice(1),
   ];
   return {
     route,
-    garage: nearestOnPath(local(650, 500), route),
-    label: local(2600, 500),
+    garage: nearestOnPath(local(650, -440), route),
+    label: local(2300, -440),
   };
 }
 

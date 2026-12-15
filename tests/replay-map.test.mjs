@@ -166,7 +166,7 @@ test("each pit visit keeps its own entry/exit progress instead of jumping to sha
 const fixture = JSON.parse(
   readFileSync(new URL("./fixtures/sepang-map.json", import.meta.url)),
 );
-test("Sepang pit lane stays inside the straights and joins smoothly on both visits", () => {
+test("Sepang pit lane wraps outside T15 on the paddock side and joins smoothly on both visits", () => {
   const before = JSON.stringify(fixture),
     model = buildMapModel(fixture, fixture.reference);
   assert.equal(model.calibratedPit, true);
@@ -177,8 +177,8 @@ test("Sepang pit lane stays inside the straights and joins smoothly on both visi
   for (const p of model.pitRoute.slice(41, 80)) {
     const inward = (p.x - origin.x) * normal.x + (p.y - origin.y) * normal.y;
     assert.ok(
-      inward > 400 && inward < 600,
-      "Lane runs on the infield side of the main straight",
+      inward < -350 && inward > -550,
+      "Lane runs on the paddock side, outside the main straight",
     );
     assert.ok(
       nearestOnPath(p, model.track).distance > 350,
