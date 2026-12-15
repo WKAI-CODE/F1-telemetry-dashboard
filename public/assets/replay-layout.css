@@ -882,3 +882,366 @@
 .pedals .meter-label b {
   font-size: 12px;
 }
+
+/* Recorded session state is independent of the selected car's ON TRACK badge. */
+.race-status {
+  flex: 0 0 220px;
+  min-width: 0;
+  padding-left: 12px;
+  border-left: 3px solid #637083;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  color: #a9b4c3;
+}
+.race-status-heading {
+  color: var(--muted);
+  font: 6px var(--mono);
+  letter-spacing: 1px;
+}
+.race-status strong {
+  font: 700 12px/1.2 var(--mono);
+  letter-spacing: 0.4px;
+}
+.race-status small {
+  font: 7px/1.3 var(--mono);
+  color: #a8b3c2;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.race-status[data-kind="clear"] {
+  color: var(--green);
+  border-color: var(--green);
+}
+.race-status[data-kind="sc"],
+.race-status[data-kind="vsc"],
+.race-status[data-kind="yellow"] {
+  color: var(--amber);
+  border-color: var(--amber);
+}
+.race-status[data-kind="red"] {
+  color: var(--red);
+  border-color: var(--red);
+}
+.race-status[data-kind="chequered"] {
+  color: white;
+  border-color: white;
+}
+.session-heading > div:first-child {
+  min-width: 0;
+  flex: 1;
+}
+.map-legend {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font: 7px var(--mono);
+  color: #b4bdcb;
+  pointer-events: none;
+}
+.map-legend span {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.map-legend i {
+  display: inline-block;
+  width: 13px;
+  border-top: 2px solid #75808f;
+}
+.map-legend .pit-key {
+  border-color: #7babff;
+  border-top-style: dashed;
+}
+
+/* Put the large engine and pedal readings directly under the telemetry heading. */
+.sensor-panel {
+  padding: 8px 12px;
+  display: grid;
+  grid-template-columns: 1fr;
+  grid-template-rows: 18px 8px auto;
+  gap: 6px;
+  background: #19212a;
+  border-bottom: 1px solid #384352;
+}
+.sensor-panel .rpm-heading {
+  grid-column: 1;
+  grid-row: 1;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0;
+  font: 12px var(--mono);
+}
+.sensor-panel .rpm-heading .label {
+  font-size: 10px;
+}
+.sensor-panel .rpm-heading b {
+  font-size: 18px;
+}
+.sensor-panel .rpm-lights {
+  grid-column: 1;
+  grid-row: 2;
+  margin: 0;
+  height: 8px;
+}
+.sensor-panel .pedals {
+  grid-column: 1;
+  grid-row: 3;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  padding: 0;
+  margin: 0;
+  border: 0;
+}
+.pedal-card {
+  min-width: 0;
+  border: 1px solid #384251;
+  border-radius: 3px;
+  padding: 5px 8px;
+  background: #12181f;
+}
+.sensor-panel .meter-label {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-bottom: 4px;
+  min-height: 23px;
+}
+.sensor-panel .meter-label .label {
+  font-size: 9px;
+}
+.sensor-panel .meter-label b {
+  font: 700 21px var(--mono);
+}
+.sensor-panel .pedals .meter {
+  height: 6px;
+}
+.pedal-title {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+#brake-description {
+  font: 7px var(--mono);
+  color: #8c98a9;
+}
+.brake-card[data-brake="on"] {
+  border-color: #ef5c67;
+  background: #ef4d5826;
+}
+.brake-card[data-brake="on"] #brake,
+.brake-card[data-brake="on"] #brake-description {
+  color: #ff7c84;
+}
+.brake-card[data-brake="off"] #brake {
+  color: #d8e0ea;
+}
+.brake-card[data-brake="unavailable"] #brake {
+  color: var(--muted);
+}
+.track-state.in-pit {
+  color: #a0c4ff;
+  background: #17273e;
+  border-color: #4169a3;
+}
+.position-row.in-pit {
+  background: #639cff18;
+  box-shadow: inset 2px 0 #7babff;
+}
+.position-row.in-pit .position-rank,
+.position-row.in-pit .position-driver strong {
+  color: #9dc0ff;
+}
+.position-status.pit-badge {
+  color: #b5d0ff;
+  background: #1b2b46;
+  border-color: #456b9f;
+}
+.circuit-panel.in-pit .map-corner > span:last-child {
+  color: #9dc0ff;
+}
+
+@media (min-width: 1000px) and (min-height: 640px) {
+  .workspace {
+    grid-template-columns: 195px minmax(0, 1fr) minmax(360px, 1.05fr);
+  }
+  .positions-panel {
+    grid-template-rows: 30px 28px minmax(0, 1fr) 30px;
+  }
+  .positions-panel h2 {
+    font-size: 10px;
+  }
+  .positions-subtitle {
+    font-size: 7px;
+  }
+  .positions-list {
+    grid-template-rows: repeat(22, minmax(21px, 1fr));
+  }
+  .position-row {
+    min-height: 21px;
+    grid-template-columns: 23px 3px minmax(0, 1fr) 39px;
+  }
+  .position-rank {
+    font-size: 14px;
+  }
+  .position-driver strong {
+    font-size: 12px;
+  }
+  .position-status {
+    font-size: 9px;
+  }
+  .position-status.pit-badge {
+    font-size: 8px;
+  }
+  .car-panel {
+    grid-template-rows: 30px 108px minmax(0, 1fr);
+  }
+  .sensor-panel {
+    grid-column: 1/-1;
+    grid-row: 2;
+    min-height: 0;
+  }
+  .instrument-row {
+    grid-column: 1;
+    grid-row: 3;
+  }
+  .car-portrait {
+    grid-column: 2;
+    grid-row: 3;
+    padding: 4px 2px;
+  }
+  .car-readouts {
+    grid-column: 3;
+    grid-row: 3;
+  }
+  .speed-gauge {
+    flex: 1 1 0;
+    min-height: 0;
+    max-height: 170px;
+  }
+  .instrument-stats {
+    flex: 0 0 auto;
+  }
+}
+@media (min-width: 1000px) and (min-height: 640px) and (max-height: 800px) {
+  .car-readouts {
+    gap: 6px;
+    padding: 6px;
+  }
+  .tyre-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 4px;
+    padding: 7px;
+  }
+  .tyre-card > .label {
+    display: none;
+  }
+  .tyre-title {
+    margin: 0;
+    gap: 5px;
+  }
+  .tyre-title .compound-icon {
+    width: 24px;
+    height: 24px;
+    font-size: 14px;
+  }
+  .tyre-title strong {
+    font-size: 9px;
+  }
+  .tyre-title .tyre-set {
+    font-size: 5px;
+  }
+  .tyre-card .tyre-age {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 1px;
+  }
+  .tyre-card .tyre-age b {
+    font-size: 20px;
+  }
+  .tyre-card .tyre-age span {
+    font-size: 5px;
+  }
+  .tyre-card small {
+    grid-column: 1/-1;
+    margin: 0;
+    font-size: 6px;
+  }
+  .car-readouts .battery-panel {
+    display: grid;
+    grid-template-columns: auto auto;
+    gap: 5px;
+    padding: 7px;
+  }
+  .battery-heading {
+    grid-column: 1/-1;
+  }
+  .car-readouts .battery-value {
+    margin: 0;
+    grid-column: 1;
+    grid-row: 2;
+  }
+  .car-readouts .battery-value strong {
+    font-size: 26px;
+  }
+  .battery-meter {
+    grid-column: 1/-1;
+    grid-row: 3;
+  }
+  .energy-status {
+    grid-column: 2;
+    grid-row: 2;
+    justify-content: center;
+    margin: 0;
+    gap: 3px;
+  }
+  .energy-status #battery-mode {
+    font-size: 7px;
+  }
+  #battery-rate {
+    font-size: 7px;
+  }
+  .gauge-reading strong {
+    font-size: 35px;
+  }
+}
+@media (max-width: 999px), (max-height: 639px) {
+  .race-status {
+    flex-basis: 170px;
+    padding-left: 9px;
+  }
+  .race-status strong {
+    font-size: 11px;
+  }
+  .race-status-heading {
+    font-size: 6px;
+  }
+  .race-status small {
+    font-size: 7px;
+  }
+  .session-heading {
+    gap: 12px;
+  }
+}
+@media (max-width: 500px) {
+  .race-status {
+    flex-basis: 145px;
+  }
+  .sensor-panel {
+    padding: 8px 10px;
+  }
+}

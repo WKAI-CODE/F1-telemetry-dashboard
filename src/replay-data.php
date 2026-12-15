@@ -76,8 +76,17 @@ SQL)->fetchAll();
                 $field = $snapshot;
             }
         }
+        $race_control = null;
+        $controlPath = dirname(__DIR__) . '/data/race-control-11731.json';
+        if (is_file($controlPath)) {
+            $snapshot = json_decode(file_get_contents($controlPath), true, 512, JSON_THROW_ON_ERROR);
+            if (($snapshot['session_key'] ?? null) === $race['session_key']
+                && ($snapshot['replay_start_utc'] ?? null) === $race['start_utc']) {
+                $race_control = $snapshot;
+            }
+        }
         $db->commit();
-        return compact('race','laps','stints','pits','positions','sectors','telemetry','locations','field');
+        return compact('race','laps','stints','pits','positions','sectors','telemetry','locations','field','race_control');
     } catch (Throwable $error) {
         if ($db->inTransaction()) $db->rollBack();
         throw $error;

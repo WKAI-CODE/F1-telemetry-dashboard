@@ -71,10 +71,10 @@ function trackDistances(track) {
     );
   return distances;
 }
-function pointOnTrack(track, distances, value) {
+function pointOnTrack(track, distances, value, closed = true) {
   const total = distances.at(-1);
   if (!total) return { ...track[0] };
-  const d = ((value % total) + total) % total;
+  const d = closed ? ((value % total) + total) % total : clamp(value, 0, total);
   let i = 1;
   while (i < distances.length - 1 && distances[i] < d) i++;
   const f = (d - distances[i - 1]) / (distances[i] - distances[i - 1] || 1);
@@ -82,6 +82,42 @@ function pointOnTrack(track, distances, value) {
     x: track[i - 1].x + (track[i].x - track[i - 1].x) * f,
     y: track[i - 1].y + (track[i].y - track[i - 1].y) * f,
   };
+}
+
+// Monotone cubic interpolation of lane distance reduces sample-to-sample speed
+// changes without overshooting corners or moving backwards through pit-lane jitter.
+export function routeProgressAt(points, t) {
+  const i = Math.max(0, indexAt(points, t)),
+    a = points[i],
+    b = points[i + 1];
+  if (!b || b.t - a.t > GAP_LIMIT) return a.along;
+  const dt = b.t - a.t,
+    d = (b.along - a.along) / dt;
+  if (d <= 0) return a.along;
+  const previous = points[i - 1],
+    next = points[i + 2];
+  const left =
+    previous && a.t - previous.t <= GAP_LIMIT
+      ? (a.along - previous.along) / (a.t - previous.t)
+      : d;
+  const right =
+    next && next.t - b.t <= GAP_LIMIT
+      ? (next.along - b.along) / (next.t - b.t)
+      : d;
+  const tangent = (v) => (v > 0 ? Math.min(3 * d, (2 * d * v) / (d + v)) : 0);
+  const m0 = tangent(left),
+    m1 = tangent(right),
+    u = clamp((t - a.t) / dt, 0, 1),
+    u2 = u * u,
+    u3 = u2 * u;
+  return clamp(
+    (2 * u3 - 3 * u2 + 1) * a.along +
+      (u3 - 2 * u2 + u) * dt * m0 +
+      (-2 * u3 + 3 * u2) * b.along +
+      (u3 - u2) * dt * m1,
+    a.along,
+    b.along,
+  );
 }
 
 /** Display geometry only; recorded coordinates and telemetry are never changed. */
@@ -168,8 +204,9 @@ export function buildMapModel(data, reference) {
           y: p.y + normal.y * extraOffset * blend,
         },
         pitRoute,
+        true,
       );
-      return { ...p, x: q.x, y: q.y };
+      return { ...p, x: q.x, y: q.y, pitAlong: q.along };
     }
     const openingActive = p.t < joinTime;
     const q = nearestOnPath(p, track, openingActive);
@@ -184,7 +221,34 @@ export function buildMapModel(data, reference) {
     }
     return { ...p, x: q.x, y: q.y };
   });
+  const pitDistances = trackDistances(pitRoute);
+  const pitProgress = windows.map((window) => {
+    const boundaryProgress = (t) => {
+      const raw =
+        locationAt(data.locations, t) ??
+        data.locations[Math.max(0, indexAt(data.locations, t))];
+      const onTrack = nearestOnPath(raw, track);
+      return nearestOnPath(onTrack, pitRoute, true)?.along ?? 0;
+    };
+    const startAlong = boundaryProgress(window.start),
+      endAlong = boundaryProgress(window.end);
+    let maximum = startAlong;
+    const points = [{ t: window.start, along: startAlong }];
+    for (const p of locations)
+      if (
+        p.t > window.start &&
+        p.t < window.end &&
+        Number.isFinite(p.pitAlong)
+      ) {
+        maximum = Math.min(endAlong, Math.max(maximum, p.pitAlong));
+        points.push({ t: p.t, along: maximum });
+      }
+    points.push({ t: window.end, along: endAlong });
+    return { ...window, points };
+  });
   return {
+    pitDistances,
+    pitProgress,
     track,
     pitRoute,
     locations,
@@ -200,9 +264,16 @@ export function mapPositionAt(model, t) {
   if (!point && first && t >= 0 && t < first.t && first.t <= GAP_LIMIT)
     point = { ...model.opening.startPoint, interpolated: false };
   if (!point) return null;
-  const inRoute =
+  const window =
     model.pitRoute.length &&
-    model.windows.some((w) => t >= w.start && t <= w.end);
-  const q = nearestOnPath(point, inRoute ? model.pitRoute : model.track);
+    model.pitProgress.find((w) => t >= w.start && t <= w.end);
+  const q = window
+    ? pointOnTrack(
+        model.pitRoute,
+        model.pitDistances,
+        routeProgressAt(window.points, t),
+        false,
+      )
+    : nearestOnPath(point, model.track);
   return { ...point, x: q.x, y: q.y };
 }

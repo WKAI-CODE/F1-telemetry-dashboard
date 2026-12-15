@@ -41,9 +41,18 @@
             Loading the imported race session…
           </p>
         </div>
-        <div class="session-badge">
-          <span class="label">SESSION</span><strong>RACE</strong
-          ><span class="muted">ARCHIVE / REPLAY</span>
+        <div
+          class="race-status"
+          id="race-status"
+          data-kind="unknown"
+          role="status"
+          aria-live="polite"
+        >
+          <span class="race-status-heading">RACE STATUS</span
+          ><strong id="race-status-label">STATUS UNAVAILABLE</strong
+          ><small id="race-status-detail"
+            >Waiting for race-control messages</small
+          >
         </div>
       </section>
       <div class="connection-row">
@@ -128,6 +137,10 @@
                 ></span
               >
             </div>
+            <div class="map-legend" aria-label="Map legend">
+              <span><i class="track-key"></i> TRACK</span
+              ><span><i class="pit-key"></i> PIT LANE</span>
+            </div>
             <canvas
               id="circuit"
               aria-label="Sepang circuit with Hamilton's replay position"
@@ -175,6 +188,36 @@
             </h2>
             <span id="sample-status" class="small-tag">WAITING</span>
           </div>
+          <div class="sensor-panel">
+            <div class="rpm-heading">
+              <span class="label">ENGINE SPEED</span
+              ><span><b id="rpm">—</b> <span class="muted">RPM</span></span>
+            </div>
+            <div class="rpm-lights" id="rpm-lights" aria-hidden="true"></div>
+            <div class="pedals">
+              <div class="pedal-card">
+                <div class="meter-label">
+                  <span class="label">THROTTLE</span><b id="throttle">—</b>
+                </div>
+                <div class="meter"><span id="throttle-fill"></span></div>
+              </div>
+              <div
+                class="pedal-card brake-card"
+                id="brake-card"
+                data-brake="unavailable"
+              >
+                <div class="meter-label">
+                  <span class="pedal-title"
+                    ><span class="label">BRAKE</span
+                    ><small id="brake-description">NO READING</small></span
+                  ><b id="brake">—</b>
+                </div>
+                <div class="meter brake-meter">
+                  <span id="brake-fill"></span>
+                </div>
+              </div>
+            </div>
+          </div>
           <div class="instrument-row">
             <div class="speed-gauge">
               <canvas id="speed-gauge" aria-hidden="true"></canvas>
@@ -192,25 +235,6 @@
                 ><strong id="reported-lap-time">—</strong
                 ><small>Selected lap result</small>
               </div>
-            </div>
-          </div>
-          <div class="rpm-heading">
-            <span class="label">ENGINE SPEED</span
-            ><span><b id="rpm">—</b> <span class="muted">RPM</span></span>
-          </div>
-          <div class="rpm-lights" id="rpm-lights" aria-hidden="true"></div>
-          <div class="pedals">
-            <div>
-              <div class="meter-label">
-                <span class="label">THROTTLE</span><b id="throttle">—</b>
-              </div>
-              <div class="meter"><span id="throttle-fill"></span></div>
-            </div>
-            <div>
-              <div class="meter-label">
-                <span class="label">BRAKE</span><b id="brake">—</b>
-              </div>
-              <div class="meter brake-meter"><span id="brake-fill"></span></div>
             </div>
           </div>
           <div class="car-overview">
@@ -399,6 +423,15 @@
         snapshot for this same session; other drivers have positions only. Final
         classification and DNF/DNS/DSQ labels appear only at replay end. Brief
         duplicate ranks are retained while source position events update.
+      </p>
+      <p>
+        Race status is resolved from recorded race-control messages on this same
+        replay clock. Track-clear means no active caution in those messages;
+        local yellows refer to marshal mini-sectors, not the three timing
+        sectors. Pit-exit lights and driver-specific flags do not clear a safety
+        car. An SC return announcement remains active until a recorded release.
+        Brake is a recorded on/off signal, not pressure. Pit-lane geometry and
+        motion remain schematic display alignment.
       </p>
     </dialog>
   </body>

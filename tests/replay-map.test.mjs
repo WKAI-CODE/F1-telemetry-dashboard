@@ -5,6 +5,7 @@ import {
   nearestOnPath,
   buildMapModel,
   mapPositionAt,
+  routeProgressAt,
 } from "../public/assets/replay-map.mjs";
 
 const track = [
@@ -22,6 +23,23 @@ test("projection uses continuous track segments rather than snapping to sample p
     { x: 25, y: 0, distance: 8 },
   );
   assert.equal(nearestOnPath({ x: 1, y: 2 }, []), null);
+});
+test("pit distance interpolation is monotone, holds stops and does not interpolate long gaps", () => {
+  const points = [
+    { t: 0, along: 0 },
+    { t: 1, along: 10 },
+    { t: 2, along: 10 },
+    { t: 3, along: 40 },
+    { t: 8, along: 60 },
+  ];
+  let previous = 0;
+  for (let t = 0; t <= 3; t += 0.02) {
+    const s = routeProgressAt(points, t);
+    assert.ok(s >= previous - 1e-9);
+    previous = s;
+  }
+  assert.equal(routeProgressAt(points, 1.5), 10);
+  assert.equal(routeProgressAt(points, 5), 40);
 });
 test("the opening map anchor is on the circuit and raw coordinates are unchanged", () => {
   const data = {
@@ -109,4 +127,35 @@ test("the pit route has track joins and the display dot follows its visible line
     nearestOnPath(mapPositionAt(model, 7), model.track).distance > 0,
     "The pit lane is distinct from the racing line",
   );
+});
+test("each pit visit keeps its own entry/exit progress instead of jumping to shared route endpoints", () => {
+  const locations = Array.from({ length: 301 }, (_, i) => {
+    const t = i * 0.2;
+    return {
+      t,
+      x:
+        t <= 20
+          ? 5 + 4 * t
+          : t < 28
+            ? 85 - (55 * (t - 20)) / 8
+            : 30 + (55 * (t - 28)) / 27,
+      y: 5,
+    };
+  });
+  const data = {
+    locations,
+    pits: [
+      { entry_s: 5, exit_s: 10 },
+      { entry_s: 40, exit_s: 45 },
+    ],
+  };
+  const model = buildMapModel(data, track);
+  for (const t of [28, 55]) {
+    const a = mapPositionAt(model, t - 0.001),
+      b = mapPositionAt(model, t + 0.001);
+    assert.ok(
+      Math.hypot(a.x - b.x, a.y - b.y) < 8,
+      "Second visit must meet its current track position",
+    );
+  }
 });

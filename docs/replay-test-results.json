@@ -22,20 +22,25 @@
     "failed_load_and_retry": "passed",
     "full_field_positions": "22 driver rows, source order and end classification passed",
     "circular_speed_gauge": "passed",
+    "race_control_timeline": "SC, SC return, clear, VSC and backward seeking passed",
+    "top_sensor_strip": "passed",
+    "large_brake_state": "on and unavailable passed",
     "car_art_loaded": "passed",
     "unavailable_system_panels_removed": "passed",
     "javascript_errors": [],
     "essential_readings_unclipped": "passed"
   },
-  "response_bytes": 2887568,
+  "response_bytes": 2952687,
   "windows_tested_by_agent": false,
   "logic_tests": {
-    "passed": 11,
+    "passed": 17,
     "failed": 0
   },
   "source_field_drivers": 22,
   "source_field_position_events": 880,
   "hamilton_field_events_match_database": true,
+  "source_race_control_messages": 328,
+  "race_control_origin_matches_database": true,
   "map_geometry_checks": {
     "raw_locations_unchanged": true,
     "opening_behind_start_marker": true,
@@ -43,6 +48,9 @@
     "opening_correction_fades_out": true,
     "pit_route_retains_recorded_entry_bend": true,
     "pit_route_joins_on_track": true,
-    "dot_follows_visible_pit_route": true
+    "dot_follows_visible_pit_route": true,
+    "pit_progress_monotone": true,
+    "per_visit_route_boundary_anchors": true,
+    "pit_joins_continuous": true
   }
 }

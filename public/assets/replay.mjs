@@ -9,6 +9,7 @@ import {
   fieldAt,
 } from "./replay-core.mjs";
 import { buildMapModel, mapPositionAt } from "./replay-map.mjs";
+import { buildRaceControl, raceControlAt } from "./replay-race-control.mjs";
 
 const $ = (id) => document.getElementById(id);
 const compoundColours = {
@@ -30,6 +31,7 @@ let lastPaint = -Infinity,
   trackSegments = [];
 let loading = false;
 let mapModel = null;
+let raceHistory = [];
 let positionSignature = "";
 const text = (id, value) => {
   const el = $(id);
@@ -127,6 +129,7 @@ function setupSession() {
     $("stints").append(item);
   }
   batteryValues = buildBattery(data.telemetry);
+  raceHistory = buildRaceControl(data.race_control?.events ?? []);
   $("positions-panel").hidden = !data.field?.drivers?.length;
   document
     .querySelector(".workspace")
@@ -199,6 +202,23 @@ function render() {
   text("rpm", sample?.rpm?.toLocaleString("en-US"));
   text("throttle", sample?.throttle == null ? "—" : `${sample.throttle}%`);
   text("brake", sample?.brake == null ? "—" : sample.brake ? "ON" : "OFF");
+  $("brake-card").dataset.brake =
+    sample?.brake == null ? "unavailable" : sample.brake ? "on" : "off";
+  text(
+    "brake-description",
+    sample?.brake == null
+      ? "NO READING"
+      : sample.brake
+        ? "BRAKING"
+        : "RELEASED",
+  );
+  const control = raceControlAt(raceHistory, time);
+  $("race-status").dataset.kind = control.kind;
+  text("race-status-label", control.label);
+  text("race-status-detail", control.detail);
+  $("race-status").title = control.message
+    ? `${control.message} (${control.date_utc})`
+    : control.detail;
   fill("throttle-fill", sample?.throttle);
   fill("brake-fill", sample?.brake === true ? 100 : 0);
   text("sample-status", sample ? "RECORDED FEED" : "NO CURRENT SAMPLE");
@@ -337,7 +357,9 @@ function drawMap() {
   );
   trackSegments.forEach((points, i) => {
     if (!points.length) return;
-    const p = project(points[Math.floor(points.length * (i === 2 ? 0.35 : 0.6))]);
+    const p = project(
+      points[Math.floor(points.length * (i === 2 ? 0.35 : 0.6))],
+    );
     ctx.font = "9px Consolas, monospace";
     ctx.fillStyle = ["#ef7681", "#bdb3ff", "#78c7ce"][i];
     ctx.fillText(`S${i + 1}`, p.x + 12, p.y - 10);
@@ -356,14 +378,17 @@ function drawMap() {
   ctx.fillStyle = "#e6edf5";
   ctx.fillText("START", sf.x - 13, sf.y + 18);
   if (mapModel.pitRoute.length) {
-    strokePath(ctx, mapModel.pitRoute, project, "#33303a", 6);
-    strokePath(ctx, mapModel.pitRoute, project, "#c8a35d", 2);
+    strokePath(ctx, mapModel.pitRoute, project, "#0c1323", 7);
+    strokePath(ctx, mapModel.pitRoute, project, "#4f83d1", 3.5);
+    ctx.setLineDash([5, 4]);
+    strokePath(ctx, mapModel.pitRoute, project, "#b1d0ff", 1.5);
+    ctx.setLineDash([]);
     const label = project(
       mapModel.pitRoute[Math.floor(mapModel.pitRoute.length * 0.55)],
     );
-    ctx.fillStyle = "#e2c17c";
+    ctx.fillStyle = "#a0c4ff";
     ctx.font = "8px Consolas, monospace";
-    ctx.fillText("PIT", label.x + 5, label.y - 8);
+    ctx.fillText("PIT LANE", label.x + 5, label.y - 8);
   }
   const location = mapPositionAt(mapModel, time);
   $("circuit")
@@ -373,7 +398,7 @@ function drawMap() {
     const p = project(location);
     ctx.beginPath();
     ctx.arc(p.x, p.y, 5, 0, Math.PI * 2);
-    ctx.fillStyle = state.pit ? "#f2c764" : "#f34d58";
+    ctx.fillStyle = state.pit ? "#7babff" : "#f34d58";
     ctx.fill();
     ctx.strokeStyle = "white";
     ctx.lineWidth = 1.5;
@@ -489,7 +514,7 @@ function drawSpeedGauge() {
     ctx.moveTo(a.x, a.y);
     ctx.lineTo(b.x, b.y);
     ctx.stroke();
-    if (major && w >= 155) {
+    if (major && Math.min(w, h) >= 155) {
       const label = point(angle, r - 30);
       ctx.font = "8px Consolas, monospace";
       ctx.textAlign = "center";
