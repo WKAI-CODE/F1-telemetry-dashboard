@@ -44,6 +44,6 @@ test("round driver markers stay centred on source positions and choose readable 
     assert.equal(badge.x, dot.x);
     assert.equal(badge.y, dot.y);
     assert.equal(badge.textColour, expected);
-    assert.ok(badge.r >= 7 && badge.r <= 11);
+    assert.ok(badge.r >= 8 && badge.r <= 12);
   }
 });

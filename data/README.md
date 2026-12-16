@@ -38,7 +38,7 @@ For other drivers, pit windows are **derived estimates**: the captured `pit.date
 
 The read-only `public/api/field-map.php?driver=<number>` endpoint streams a whitelisted snapshot, separate from Hamilton's main replay JSON. It rejects invalid drivers/methods. Loading three snapshots at a time and preparing geometry in a module worker keeps Hamilton playback usable during field loading. A failed driver snapshot can be retried independently. Names are optional, and hovering a dot or focusing a tower row identifies the car while Hamilton telemetry stays selected.
 
-All 19 classified finishers now have explicitly simulated cooldown/pit-return paths after their own final-lap boundary. Their starting points come from their last usable mapped locations; animation durations and separate parking spots are invented. DNF drivers remain excluded. Recorded arrays are unchanged.
+All 19 classified finishers now have explicitly simulated cooldown/pit-return paths after their own final-lap boundary. Their starting points come from their last usable mapped locations; animation durations and exact parking spacing are invented, while team order follows the FIA allocation below. DNF drivers remain excluded. Recorded arrays are unchanged.
 
 Optional developer regeneration (Python standard library only):
 
@@ -49,17 +49,19 @@ python .\tools\build-field-map.py --cache C:\Temp\f1-map-api-cache
 This uses the existing reviewed manifest and Hamilton pit bounds. Review new captures and rerun the tests before replacing published snapshots. Python is not required to run the dashboard. Endpoint field definitions: https://openf1.org/docs/#location and https://openf1.org/docs/#pit.
 
 
-## Estimated retirement display times
+## Estimated retirement and recovery display
 
-The final result confirms DNF for Bottas (#77), Albon (#23) and Russell (#63), but these snapshots do not give a certified retirement UTC timestamp. For display, the browser scans backwards from the last location for the final stationary sequence (within 10 source units), requires the feed to cover the race finish and a stationary tail of at least 30 seconds, then uses the first eight-second continuous stationary confirmation window as its removal time. Gaps larger than 1.5 seconds restart that confirmation window. A driver without a confirmed final DNF never gets this inferred retirement marker. Temporary grid waits and pit stops cannot trigger DNF merely because speed or location is zero.
+The final result confirms DNF for Bottas (#77), Albon (#23) and Russell (#63), but these snapshots do not certify retirement or crane-removal UTC times. Terminal stationary detection still requires a feed covering the finish, a stationary tail of at least 30 seconds and an eight-second continuous confirmation. Map gaps over 2.5 seconds restart that confirmation. Temporary stops never imply DNF without the final result.
 
-| Driver | Stationary-tail start (replay seconds) | Estimated removal / DNF display |
-|---|---:|---:|
-| Bottas #77 | 1136.023 | 1144.023 |
-| Albon #23 | 4793.786 | 4801.786 |
-| Russell #63 | 5753.147 | 5761.147 |
+After confirmation, the display waits for an active recorded SC/VSC period, then fades/shrinks the stationary marker for six replay seconds. If the car stops during an existing caution, no new deployment is required. If no recorded caution matches, the stopped marker remains; the replay does not invent a recovery.
 
-This is a retrospective display estimate using the archived outcome, not a live retirement detector or official retirement time. The tower tooltip explains that distinction. Seeking before the estimate restores the dot and its recorded pre-retirement status. Source timing ranks, raw samples and results are unchanged.
+| Driver | Terminal stop | Confirmation | Fade begins | Dot removed / DNF display |
+|---|---:|---:|---:|---:|
+| Bottas #77 | 1136.023 | 1144.023 | 1155.886 | 1161.886 |
+| Albon #23 | 4793.786 | 4801.786 | 4801.786 | 4807.786 |
+| Russell #63 | 5753.147 | 5761.147 | 5761.147 | 5767.147 |
+
+All times are replay seconds. The caution comes from recorded messages, while the fade/removal is an illustrative recovery animation, not a reported marshal action. Source ranks and raw locations remain unchanged. Backward seeking recomputes the same stop/wait/fade state.
 
 
 ## Recorded weather
@@ -85,4 +87,11 @@ Finisher times are approximate `date_start + lap_duration` for lap 55, with Hami
 
 `opening-motion-30.json` stores Lawson’s recorded opening speed profile from the clock-matched `car_data` endpoint, source URL and response hash. Its grid-approach/departure display is calculated, not another physical location feed. This corrects his corrupt opening coordinate spans without inventing measured telemetry. See [motion-review.md](../docs/motion-review.md).
 
-DNF display now stages a stationary full-size dot for four seconds, a four-second shrink, then removal/DNF at the same documented eight-second estimate. This is retrospective animation, not a live official retirement announcement.
+DNF recovery display uses the stationary confirmation followed by recorded SC/VSC and a six-second fade, as documented above. This is retrospective animation, not a live official retirement or marshal-removal announcement.
+
+
+## FIA pit-team allocation
+
+`pit-order-11731.json` records the eleven team garage groups from FIA Document 7 (01 October 2026), page 3, reviewed on 16 December. It includes the original FIA URL, API-host retrieval URL, PDF response SHA256, source version, team/drivers, garage numbers and a schematic normalized route fraction. The allocation strip follows its printed FAST LANE chevrons from Cadillac toward McLaren. The table and interpretation are documented in [pit-order-2026.md](../docs/pit-order-2026.md).
+
+An observed stationary plateau within a recorded pit visit is mapped to the assigned team fraction, with monotone approach/departure and original times. No service stop is inserted if no plateau is observed. Post-race returns park within the team’s area with small teammate offsets. Garage assignment is researched; precise box coordinates, normalized spacing and post-race parking are schematic. The PHP layer only attaches a snapshot matching the imported session and exact UTC origin. No database re-import or live runtime API request is required.

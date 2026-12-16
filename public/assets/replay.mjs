@@ -13,6 +13,7 @@ import {
   mapPositionAt,
   buildCooldown,
   cooldownAt,
+  pitPointAt,
 } from "./replay-map.mjs";
 import { buildRaceControl, raceControlAt } from "./replay-race-control.mjs";
 
@@ -31,6 +32,8 @@ import {
   driverBadge,
   parkingFraction,
   pitMarkerScale,
+  pitBoxFor,
+  pitParkingFraction,
 } from "./replay-context.mjs";
 
 import { timingDriver, driverFinish, timingRow, gapText, deltaText, sectorCardsAt } from "./replay-timing.mjs";
@@ -181,6 +184,12 @@ function setupSession() {
     item.append(name, laps);
     $("stints").append(item);
   }
+  const pitOrder = $('pit-order-list');
+  pitOrder.replaceChildren(...(data.pit_order?.teams ?? []).map(team => {
+    const li = document.createElement('li');
+    li.textContent = `${team.team} · garages ${team.garages.join(', ')}`;
+    return li;
+  }));
   batteryValues = buildBattery(data.telemetry);
   raceHistory = buildRaceControl(data.race_control?.events ?? []);
   $("positions-panel").hidden = !data.field?.drivers?.length;
@@ -193,12 +202,12 @@ function setupSession() {
   const referenceLap =
     data.laps.find((l) => l.lap_number === 10) ?? data.laps[0];
   reference = data.locations.filter((p) => p.lap === referenceLap.lap_number);
-  mapModel = buildMapModel(data, reference);
+  mapModel = buildMapModel({ ...data, map_pit_fraction: pitBoxFor(data.pit_order, data.race.car_number)?.fraction }, reference);
   const result = data.field?.drivers.find(
     (d) => d.number === data.race.car_number,
   )?.result;
   cooldown = buildCooldown(mapModel, data.race.duration_s, {
-    parkFraction: parkingFraction(result?.position),
+    parkFraction: pitParkingFraction(data.pit_order, data.race.car_number, result?.position),
     roadSeconds: 110,
   });
   text("duration", clock(playbackEnd()));
@@ -598,8 +607,13 @@ function drawMap() {
     ctx.fillRect(label.x - 4, label.y - 18, 49, 12);
     ctx.fillStyle = "#a0c4ff";
     ctx.fillText("PIT LANE", label.x, label.y - 9);
+    for (const team of data.pit_order?.teams ?? []) {
+      const p = project(pitPointAt(mapModel, team.fraction));
+      ctx.fillStyle = team.colour;
+      ctx.fillRect(p.x - 2, p.y - 6, 4, 3);
+    }
     if (mapModel.pitGarage) {
-      const garage = project(cooldownAt(mapModel, cooldown, cooldown.end));
+      const garage = project(mapModel.pitGarage);
       ctx.strokeStyle = "#a0c4ff";
       ctx.lineWidth = 1;
       ctx.strokeRect(garage.x - 4, garage.y - 4, 8, 8);
@@ -628,6 +642,7 @@ function drawMap() {
       feedHeld: location.feedHeld,
       motionEstimated: location.motionEstimated,
       retirementScale: location.retirementScale,
+      retirementOpacity: location.retirementOpacity,
       markerScale: pitMarkerScale(data.field_map?.drivers.find(d => d.number === row.number)?.pits, time, returning ? location : null),
     });
   }
@@ -676,7 +691,7 @@ function drawMap() {
     dot.r = badge.r;
     ctx.beginPath();
     ctx.arc(dot.x, dot.y, badge.r, 0, Math.PI * 2);
-    ctx.globalAlpha = dot.feedHeld ? 0.5 : 1;
+    ctx.globalAlpha = (dot.feedHeld ? 0.5 : 1) * (dot.retirementOpacity ?? 1);
     ctx.fillStyle = badge.colour;
     ctx.fill();
     ctx.setLineDash(dot.feedHeld ? [2, 2] : []);
@@ -690,7 +705,6 @@ function drawMap() {
     ctx.lineWidth = dot.number === 44 || dot.inPit || dot.outPit ? 2 : 1;
     ctx.stroke();
     ctx.setLineDash([]);
-    ctx.globalAlpha = 1;
     if (names && badge.r >= 5.5) {
       ctx.font = `bold ${badge.fontSize}px Arial,sans-serif`;
       ctx.textAlign = "center";
@@ -705,6 +719,7 @@ function drawMap() {
         h: badge.r * 2,
       });
     }
+    ctx.globalAlpha = 1;
   }
   ctx.textAlign = "left";
   ctx.textBaseline = "alphabetic";
@@ -783,6 +798,8 @@ async function loadFieldMap() {
         race_end_s: data.race.duration_s,
         finish_s: finishFor(base.number),
         opening_motion: base.number === 30 ? data.opening_motion : null,
+        pit_order: data.pit_order,
+        neutralisation: neutralisationIntervals(raceHistory, data.race.duration_s),
       };
       try {
         const response = await fetch(
@@ -961,7 +978,7 @@ function renderPositions() {
     status.classList.toggle("out-pit", outPit);
     if (retired)
       li.title +=
-        " · DNF confirmed by final classification; disappearance time estimated from terminal stationary trace";
+        " · DNF confirmed by final classification; map fades during recorded SC/VSC (illustrative recovery)";
     if (stopped)
       li.title +=
         " · Approximate map coordinates stationary for at least 8 seconds; not a retirement timestamp";
@@ -1225,6 +1242,8 @@ new ResizeObserver(([entry]) => {
 
 function renderTimingDetails(rows, timing) {
   const body = $('timing-body');
+  text('timing-live-clock', clock(time));
+  text('timing-play', playing ? 'Pause' : 'Play');
   const signature = JSON.stringify(rows.map(r => [r.number, r.position, timing.get(r.number), retiredAt(fieldCars.get(r.number), time), fieldPoint(r.number)?.phase]));
   if (body.dataset.signature === signature) return;
   body.dataset.signature = signature;
@@ -1242,8 +1261,11 @@ function renderTimingDetails(rows, timing) {
 }
 $('gap-mode').addEventListener('change', () => { if (data) renderPositions(); });
 $('timing-open').addEventListener('click', () => {
-  if (playing) setPlaying(false);
   $('timing-details').showModal();
   if (data) renderPositions();
 });
 $('timing-close').addEventListener('click', () => $('timing-details').close());
+
+$('timing-play').addEventListener('click', () => {
+  if (data) { setPlaying(!playing); render(); }
+});

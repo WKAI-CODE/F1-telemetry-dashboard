@@ -441,7 +441,7 @@
       </footer>
     </main>
     <dialog id="timing-details" aria-labelledby="timing-heading">
-      <div class="notes-header"><h2 id="timing-heading">Full-field timing</h2><button id="timing-close" class="button" type="button">Close</button></div>
+      <div class="notes-header"><h2 id="timing-heading">Full-field timing <small id="timing-live-clock">0:00</small></h2><div><button id="timing-play" class="button" type="button">Play</button><button id="timing-close" class="button" type="button">Close</button></div></div>
       <p>Interval is the gap to the car immediately ahead. Lap Δ compares the same completed lap with that car; positive means slower. Missing or outdated timing shows —.</p>
       <div class="timing-table-scroll"><table class="timing-table"><thead><tr><th>POS</th><th>DRIVER</th><th>LAP</th><th>LAST LAP</th><th>INTERVAL</th><th>TO LEADER</th><th>LAP Δ / AHEAD</th><th>STATE</th></tr></thead><tbody id="timing-body"></tbody></table></div>
       <p id="timing-quality">Recorded intervals; lap crossing times use approximate UTC alignment. Live sector counters and map corrections are calculated.</p>
@@ -493,8 +493,7 @@
         order is retained, rather than frozen or treated as a log of overtakes.
         Full-field dots use thinned approximate location samples on a shared
         clock. Their visual order is not an overtaking judgement. Grid anchors are illustrative. Short map gaps up to 2.5 seconds interpolate; longer gaps briefly hold a marked last position. Confirmed final DNF results
-        gate retirement markers; the removal time is estimated from the final
-        stationary trace plus eight seconds (four stopped, then four shrinking), not an official retirement time.
+        gate retirement markers; the removal time is estimated from the final stationary trace and eight-second confirmation. The dot waits for an active recorded SC/VSC period, then fades for six seconds; this recovery animation is not an official removal time.
         Temporary stops are not treated as DNF. Driver labels never change dot
         coordinates. The amber circuit overlay shows SC/VSC status, not a
         measured physical safety-car position. All 19 finishers begin simulated cooldowns only after their own recorded final-lap boundary. Brake is an on/off signal,
@@ -505,6 +504,10 @@
         extra animation; Hamilton’s results and tyre age stay fixed and the battery
         illustration holds at its finish value.
       </p>
+      <h3>Sepang 2026 team pit boxes</h3>
+      <p>Official garage allocation, arranged with the FIA fast-lane chevrons. Team markers use schematic spacing on this map; this is not surveyed pit-box GPS.</p>
+      <ol id="pit-order-list"></ol>
+      <p><a href="https://www.fia.com/system/files/decision-document/2026_bahrain_grand_prix_in_malaysia_-_competition_notes_-_circuit_map_pit_lane_drawing_emergency_exits_map_and_red_zone.pdf" target="_blank" rel="noopener">FIA Document 7, pit-lane drawing, page 3</a></p>
     </dialog>
   </body>
 </html>

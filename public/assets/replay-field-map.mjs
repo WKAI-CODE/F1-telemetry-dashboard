@@ -1,6 +1,6 @@
 import { buildMapModel, mapPositionAt, buildCooldown, cooldownAt, applyOpeningMotion } from "./replay-map.mjs";
 import { indexAt, MAP_GAP_LIMIT as GAP_LIMIT } from "./replay-core.mjs";
-import { parkingFraction } from "./replay-context.mjs";
+import { parkingFraction, pitBoxFor, pitParkingFraction } from "./replay-context.mjs";
 
 /** All drivers share the same track and UTC origin; only their own points move them. */
 export function buildFieldCar(snapshot, metadata, reference) {
@@ -32,6 +32,7 @@ export function buildFieldCar(snapshot, metadata, reference) {
       race: { circuit_name: "Sepang International Circuit" },
       map_grid_position: metadata.grid_position,
       map_moving_at: moving?.t ?? 0,
+      map_pit_fraction: pitBoxFor(metadata.pit_order, snapshot.driver_number)?.fraction,
     },
     reference,
   );
@@ -44,7 +45,7 @@ export function buildFieldCar(snapshot, metadata, reference) {
     pits: metadata.pits,
     retirement: model.locations.at(-1)?.unavailable
       ? null
-      : retirementFrom(snapshot, metadata.result, metadata.race_end_s),
+      : retirementFrom(snapshot, metadata.result, metadata.race_end_s, metadata.neutralisation),
     cooldown:
       metadata.result &&
       !metadata.result.dnf &&
@@ -52,7 +53,7 @@ export function buildFieldCar(snapshot, metadata, reference) {
       !metadata.result.dsq &&
       mapPositionAt(model, finish)
         ? buildCooldown(model, finish, {
-            parkFraction: parkingFraction(metadata.result.position),
+            parkFraction: pitParkingFraction(metadata.pit_order, snapshot.driver_number, metadata.result.position),
             roadSeconds: 110,
           })
         : null,
@@ -71,8 +72,7 @@ export function fieldCarAt(car, t) {
     ...point,
     number: car.number,
     inPit: car.pits.some((p) => t >= p.entry_s && t < p.exit_s),
-    retirementScale: car.retirement && t >= car.retirement.stationary_from_s
-      ? 1 - 0.65 * Math.max(0, Math.min(1, (t - car.retirement.stationary_from_s - 4) / 4)) : 1,
+    ...retirementAppearance(car, t),
     stopped:
       car.retirement && t >= car.retirement.stationary_from_s || t > 60 &&
       t -
@@ -127,7 +127,7 @@ export function neutralisationIntervals(history, end) {
 }
 
 /** Retrospective display estimate, gated by a confirmed final DNF result. */
-export function retirementFrom(snapshot, result, raceEnd) {
+export function retirementFrom(snapshot, result, raceEnd, neutralisation = []) {
   if (!result?.dnf || !Number.isFinite(raceEnd)) return null;
   const rows = snapshot.samples,
     last = rows.at(-1);
@@ -151,13 +151,25 @@ export function retirementFrom(snapshot, result, raceEnd) {
     }
   }
   if (display === null) return null;
+  const caution = neutralisation?.find(period => period.end > display && ['sc', 'vsc'].includes(period.kind));
+  const fadeStart = caution ? Math.max(display, caution.start) : Infinity;
   return {
     stationary_from_s: start,
-    display_from_s: display,
+    confirmed_from_s: display,
+    fade_from_s: fadeStart,
+    display_from_s: fadeStart + 6,
+    fade_duration_s: 6,
     quality: "estimated_from_terminal_stationary_trace",
     confirmed_final_dnf: true,
   };
 }
 export function retiredAt(car, t) {
   return Boolean(car?.retirement && t >= car.retirement.display_from_s);
+}
+
+export function retirementAppearance(car, t) {
+  const start = car?.retirement?.fade_from_s ?? Infinity;
+  const u = Math.max(0, Math.min(1, (t - start) / 6));
+  const eased = u * u * (3 - 2 * u);
+  return { retirementScale: 1 - 0.65 * eased, retirementOpacity: 1 - eased };
 }

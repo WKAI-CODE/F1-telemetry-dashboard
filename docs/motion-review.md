@@ -16,14 +16,16 @@ The existing bounded ±1.1-second local fit reduces coordinate/timestamp jitter 
 
 ## Retirement stages
 
-Final DNF confirmation remains required. At the retrospective terminal-stop estimate the map freezes the stopped position; after four seconds it shrinks over four seconds, then disappears while the row reads DNF. Temporary stops do not trigger retirement. The previously documented estimated DNF display timestamps remain unchanged. Rewind restores the earlier state.
+Final DNF confirmation remains required. The map freezes the terminal-stop position, waits for an eight-second confirmation and an active recorded SC/VSC, then shrinks/fades for six replay seconds before removal/DNF. It can use an already-active caution. No matching caution means no invented removal. Temporary stops do not trigger retirement. The updated confirmation/fade/removal timestamps are listed in data/README.md; the fade is illustrative recovery, not an observed crane action. Rewind restores the earlier state.
 
 ## Each driver finishes separately
 
 The earlier global Hamilton cutoff made every car slow down at 6440.147 seconds, even though some were still racing. The new timing snapshot derives each finisher’s boundary from that driver’s final-lap date_start plus lap_duration. For example: Verstappen 6435.360, Hamilton 6440.147, Perez 6464.588 seconds. These are approximate UTC boundaries, not certified transponder times. Hamilton keeps his reviewed database time.
 
-An additional captured `location` tail retains 239 exact source points for later finishers; the other 21 drivers now total 150,368 points. No original retained point was removed. Each of the 19 finishers keeps its recorded path until its own finish, then eases into its separate simulated return. Road motion lasts 110 seconds, pit travel 10–22 seconds and parking is schematic. DNF cars have no return. Telemetry is not invented after finish.
+An additional captured `location` tail retains 239 exact source points for later finishers; the other 21 drivers now total 150,368 points. No original retained point was removed. Each of the 19 finishers keeps its recorded path until its own finish, then eases into its separate simulated return. Road motion lasts 110 seconds, pit travel 10–22 seconds and exact parking spacing is schematic, with team order taken from the FIA garage allocation. DNF cars have no return. Telemetry is not invented after finish.
 
 ## Tests
 
-Tests exercise all 22 timing streams, every shared short-gap interior, Lawson’s stationary/restart and join continuity, pit marker scaling, retirement stages/rewind, no future sectors/laps, interval-neighbour checks, and independent finishing. Browser tests check timing modal/mode, weather relocation, rolling sector reset, Perez racing after Hamilton’s finish, all-19 parking, viewport fit, pits and retry. All 37 portable logic checks and the integration run pass; original Hamilton CSV rows remain unchanged.
+Tests exercise all 22 timing streams, every shared short-gap interior, Lawson’s stationary/restart and join continuity, pit marker scaling, retirement stages/rewind, no future sectors/laps, interval-neighbour checks, and independent finishing. Browser tests check timing modal/mode, weather relocation, rolling sector reset, Perez racing after Hamilton’s finish, all-19 parking, viewport fit, pits and retry. All 40 portable logic checks and the integration run pass; original Hamilton CSV rows remain unchanged.
+
+Pit visit geometry now aligns observed stationary plateaux to each team’s assigned box; times, lane joins and source coordinates stay unchanged. All 71 additional visits retain continuous joins under this mapping.

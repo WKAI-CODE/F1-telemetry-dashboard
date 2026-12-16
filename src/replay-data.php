@@ -101,7 +101,8 @@ SQL)->fetchAll();
         }
         $timing = null;
         $opening_motion = null;
-        foreach (['timing' => 'timing-11731.json', 'opening_motion' => 'opening-motion-30.json'] as $name => $file) {
+        $pit_order = null;
+        foreach (['timing' => 'timing-11731.json', 'opening_motion' => 'opening-motion-30.json', 'pit_order' => 'pit-order-11731.json'] as $name => $file) {
             $path = dirname(__DIR__) . '/data/' . $file;
             if (!is_file($path)) continue;
             $snapshot = json_decode(file_get_contents($path), true, 512, JSON_THROW_ON_ERROR);
@@ -109,7 +110,7 @@ SQL)->fetchAll();
                 && ($snapshot['replay_start_utc'] ?? null) === $race['start_utc']) $$name = $snapshot;
         }
         $db->commit();
-        return compact('race','laps','stints','pits','positions','sectors','telemetry','locations','field','race_control','field_map','weather','timing','opening_motion');
+        return compact('race','laps','stints','pits','positions','sectors','telemetry','locations','field','race_control','field_map','weather','timing','opening_motion','pit_order');
     } catch (Throwable $error) {
         if ($db->inTransaction()) $db->rollBack();
         throw $error;

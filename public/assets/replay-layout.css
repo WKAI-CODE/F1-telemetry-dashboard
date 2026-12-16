@@ -1596,3 +1596,52 @@ main > .weather-strip b { font-size: 14px; font-weight: 700; }
   .sensor-panel { padding: 6px 10px; gap: 4px; }
   main > .weather-strip { padding-top: 5px; padding-bottom: 5px; }
 }
+
+/* Fit the existing timing window to the complete field; playback remains live. */
+#timing-details {
+  height: min(880px, 88dvh);
+  padding: 16px;
+}
+#timing-details[open] {
+  display: grid;
+  grid-template-rows: 30px auto minmax(0, 1fr) auto;
+  gap: 8px;
+  overflow: hidden;
+}
+#timing-details p { margin: 0; font-size: 10px; line-height: 1.45; }
+#timing-details .notes-header > div { display: flex; gap: 6px; }
+#timing-details .notes-header .button { min-height: 28px; padding: 5px 9px; font-size: 9px; }
+#timing-live-clock { margin-left: 12px; font: 11px var(--mono); color: #8dd1b7; }
+.timing-table-scroll { height: 100%; min-height: 0; max-height: none; overflow: hidden; }
+.timing-table { height: 100%; table-layout: fixed; font-size: clamp(8px, 1.4dvh, 12px); }
+.timing-table td, .timing-table th { padding: 0 5px; line-height: 1.15; }
+.timing-table th { height: 21px; font-size: 8px; }
+.timing-table th:nth-child(1) { width: 5%; }
+.timing-table th:nth-child(2) { width: 8%; }
+.timing-table th:nth-child(3) { width: 5%; }
+.timing-table th:nth-child(4) { width: 20%; }
+.timing-table th:nth-child(5), .timing-table th:nth-child(6) { width: 13%; }
+.timing-table th:nth-child(7) { width: 20%; }
+.timing-table th:nth-child(8) { width: 16%; }
+#timing-quality { font-size: 9px !important; }
+#pit-order-list { columns: 2; padding-left: 24px; color: #bdcbd8; font: 11px/1.8 var(--mono); }
+#data-notes h3 { font-size: 14px; }
+@media (min-width: 1000px) and (min-height: 640px) {
+  /* The panel dimensions stay fixed; row spacing scales to its actual height. */
+  .positions-scroll { container-type: size; overflow: hidden; }
+  .positions-list { grid-template-rows: repeat(22, minmax(0, 1fr)); }
+  .positions-panel .position-row { min-height: 0; padding-top: 0; padding-bottom: 0; line-height: 1; }
+  .positions-panel .position-rank { font-size: clamp(7.5px, 3.25cqh, 17px); }
+  .positions-panel .position-driver strong { font-size: clamp(7px, 3.1cqh, 15px); margin: 0; }
+  .positions-panel .position-gap { font-size: clamp(6.5px, 2.9cqh, 13px); }
+  .positions-panel .position-row .position-status { font-size: clamp(5.5px, 2.4cqh, 9px); line-height: 1; }
+  .positions-panel .position-row .position-status.pit-badge { padding: 0 2px; font-size: clamp(5px, 2.25cqh, 8px); line-height: 1.05; }
+  .positions-panel .team-stripe { height: min(12px, 3.4cqh); }
+}
+@media (max-width: 759px) {
+  .timing-table-scroll { overflow: auto; }
+  .timing-table { min-width: 700px; }
+  #timing-details p { font-size: 8px; }
+  #timing-live-clock { font-size: 9px; margin-left: 4px; }
+  #pit-order-list { columns: 1; }
+}

@@ -236,7 +236,7 @@ function findJoinTime(locations, track, distances, join, low, high) {
   return closest?.t ?? low;
 }
 
-function calibratedProgress(raw, window, total) {
+function calibratedProgress(raw, window, total, boxFraction = null) {
   const first =
     locationAt(raw, window.start) ??
     raw[Math.max(0, indexAt(raw, window.start))];
@@ -253,10 +253,23 @@ function calibratedProgress(raw, window, total) {
       distance += Math.hypot(p.x - samples[i - 1].x, p.y - samples[i - 1].y);
     return { t: p.t, along: distance };
   });
-  return points.map((p) => ({
-    ...p,
-    along: distance ? (p.along / distance) * total : 0,
-  }));
+  let run = null, best = null;
+  if (boxFraction != null) for (let i = 1; i < samples.length; i++) {
+    const a = samples[i - 1], b = samples[i];
+    const stationary = a.t >= window.entry_s + 1 && b.t <= window.exit_s - 1
+      && b.t - a.t <= GAP_LIMIT && Math.hypot(b.x - a.x, b.y - a.y) <= 10;
+    if (!stationary) { run = null; continue; }
+    if (run === null) run = i - 1;
+    if (b.t - samples[run].t >= 0.6 && (!best || b.t - samples[run].t > samples[best.end].t - samples[best.start].t)) best = { start: run, end: i };
+  }
+  const box = total * boxFraction;
+  return points.map((p, i) => {
+    if (!best) return { ...p, along: distance ? (p.along / distance) * total : 0 };
+    const before = points[best.start].along, after = points[best.end].along;
+    if (i < best.start) return { ...p, along: before ? box * p.along / before : 0 };
+    if (i <= best.end) return { ...p, along: box, boxStop: true };
+    return { ...p, along: box + (total - box) * (p.along - after) / (distance - after || 1) };
+  });
 }
 
 /** Display geometry only; recorded coordinates and telemetry are never changed. */
@@ -423,7 +436,7 @@ export function buildMapModel(data, reference) {
     if (calibrated)
       return {
         ...window,
-        points: calibratedProgress(data.locations, window, pitDistances.at(-1)),
+        points: calibratedProgress(data.locations, window, pitDistances.at(-1), data.map_pit_fraction),
       };
     const boundaryProgress = (t) => {
       const raw =
@@ -487,7 +500,9 @@ export function buildMapModel(data, reference) {
     pitProgress,
     distances,
     pitGarage:
-      calibrated?.garage ?? pitRoute[Math.floor(pitRoute.length * 0.6)],
+      data.map_pit_fraction != null && pitRoute.length
+        ? pointOnTrack(pitRoute, pitDistances, pitDistances.at(-1) * data.map_pit_fraction, false)
+        : calibrated?.garage ?? pitRoute[Math.floor(pitRoute.length * 0.6)],
     pitLabel: calibrated?.label ?? pitRoute[Math.floor(pitRoute.length * 0.55)],
     calibratedPit: Boolean(calibrated),
     track,
@@ -782,4 +797,8 @@ function cooldownRoadDistance(c, elapsed) {
   const u = clamp(elapsed / c.rampSeconds, 0, 1);
   if (elapsed < c.rampSeconds) return c.initialSpeed * elapsed + (c.roadSpeed - c.initialSpeed) * c.rampSeconds * (u ** 3 - 0.5 * u ** 4);
   return (c.initialSpeed + c.roadSpeed) * c.rampSeconds / 2 + c.roadSpeed * (elapsed - c.rampSeconds);
+}
+
+export function pitPointAt(model, fraction) {
+  return pointOnTrack(model.pitRoute, model.pitDistances, model.pitDistances.at(-1) * fraction, false);
 }

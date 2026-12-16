@@ -4,11 +4,11 @@ A learning project using Python, PHP, PostgreSQL, HTML, CSS and JavaScript.
 
 ## Current milestone
 
-The full-race panel shows all 22 drivers as moving, team-coloured map dots, with smaller driver-acronym circles enabled by default, reduced further in pit lane and hover/focus identification. Hamilton remains the only driver with detailed speed, RPM, gear, pedal, tyre and battery panels. Recorded pit visits, race positions and SC/VSC messages follow a shared clock; the map is explicitly approximate. Confirmed DNF drivers stop, shrink and leave the map at an estimated terminal-stop time and remain marked DNF in the tower. Safety-car context explains pit cycles and authorised unlapping without freezing or rewriting the timing order.
+The full-race panel shows all 22 drivers as moving, team-coloured map dots, with driver-acronym circles enabled by default, slightly enlarged for readability and reduced in pit lane and hover/focus identification. Hamilton remains the only driver with detailed speed, RPM, gear, pedal, tyre and battery panels. Recorded pit visits, race positions and SC/VSC messages follow a shared clock; the map is explicitly approximate. Confirmed DNF drivers stop, wait for recorded SC/VSC, then fade out over six replay seconds and remain marked DNF in the tower. Safety-car context explains pit cycles and authorised unlapping without freezing or rewriting the timing order.
 
 The dashboard includes a separated paddock-side pit route, circular speed dial, stylised car illustration, timeline/lap/pit controls and clickable SC/VSC bands, a clear on-circuit caution banner and amber track outline. Playback supports 1×, 2×, 3×, 5×, 10× and 20×. Each of the 19 finishers starts its labelled simulated cooldown at its own final-lap boundary, then returns to the pit lane and parks, then shows a result summary and **Replay again**. Desktop controls fit one screen, with docked playback on smaller windows. Recorded weather appears in a larger strip beneath the driver header, and OUT PIT marks the first eight seconds after pit exit. Short map-feed gaps interpolate without blinking; Lawson’s reviewed opening-grid movement uses recorded speed with clearly calculated alignment. The existing PHP/PostgreSQL setup remains sufficient; the packaged field-map files require no new database import.
 
-The wider tower shows recorded intervals to the car ahead, with a leader-gap option. **Expand** opens all-driver lap times, interval, leader gap and same-lap pace difference. Hamilton’s sector cards run and lock at each sector boundary.
+All 22 rows fit the existing desktop tower and expanded timing window without scrolling. Expanded timing keeps playback running and includes its own Play/Pause control. The wider tower shows recorded intervals to the car ahead, with a leader-gap option. **Expand** opens all-driver lap times, interval, leader gap and same-lap pace difference. Hamilton’s sector cards run and lock at each sector boundary.
 
 - [Run the race replay panel](docs/replay-panel.md)
 - Open `http://127.0.0.1:8000/replay.html` after starting the existing development server.
@@ -24,3 +24,5 @@ The wider tower shows recorded intervals to the car ahead, with a leader-gap opt
 
 If the database is already imported, start with the replay panel guide. Otherwise follow the database guide first. Passwords are entered locally at launch and are not stored in project files.
 
+
+Pit stops and post-race parking now use the FIA’s Sepang 2026 team garage allocation. Spacing on the map is schematic; the researched source and exact garage groups are listed in Data notes and [pit-order-2026.md](docs/pit-order-2026.md).

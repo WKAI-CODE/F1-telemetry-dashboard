@@ -71,8 +71,8 @@ test('short retained-map gaps never blink, while missing telemetry rules stay se
  }
 });
 test('pit markers reduce gradually; confirmed retirees stop, shrink and only then disappear', () => {
- const pits=[{entry_s:10,exit_s:30}];assert.equal(pitMarkerScale(pits,8),1);assert.equal(pitMarkerScale(pits,15),.62);assert.equal(pitMarkerScale(pits,32),1);assert.ok(pitMarkerScale(pits,9)>.62);
- const n=77,meta={...manifest.drivers.find(m=>m.number===n),result:{dnf:true},race_end_s:6440.147},car=buildFieldCar(read(`../data/locations-11731/${n}.json`),meta,reference),start=car.retirement.stationary_from_s;
- const a=fieldCarAt(car,start+1),b=fieldCarAt(car,start+6);assert.equal(a.stopped,true);assert.ok(b.retirementScale<a.retirementScale);assert.ok(Math.hypot(a.x-b.x,a.y-b.y)<1);assert.equal(fieldCarAt(car,start+8),null);assert.ok(fieldCarAt(car,start+2));
+ const pits=[{entry_s:10,exit_s:30}];assert.equal(pitMarkerScale(pits,8),1);assert.equal(pitMarkerScale(pits,15),.72);assert.equal(pitMarkerScale(pits,32),1);assert.ok(pitMarkerScale(pits,9)>.72);
+ const n=77,meta={...manifest.drivers.find(m=>m.number===n),result:{dnf:true},race_end_s:6440.147,neutralisation:[{kind:"sc",start:1155.886,end:1635.886}]},car=buildFieldCar(read(`../data/locations-11731/${n}.json`),meta,reference),start=car.retirement.stationary_from_s;
+ const a=fieldCarAt(car,start+1),b=fieldCarAt(car,1158.886);assert.equal(a.stopped,true);assert.ok(b.retirementScale<a.retirementScale);assert.ok(Math.hypot(a.x-b.x,a.y-b.y)<1);assert.equal(fieldCarAt(car,1161.886),null);assert.ok(fieldCarAt(car,start+2));
  assert.ok(driverBadge({...a,markerScale:.62},500).r<driverBadge(a,500).r);
 });

@@ -145,7 +145,7 @@ test("all 71 additional pit visits meet the shared route without a visible jump"
   let joins = 0;
   for (const metadata of manifest.drivers.filter((d) => d.number !== 44)) {
     const snapshot = read(`../data/locations-11731/${metadata.number}.json`);
-    const car = buildFieldCar(snapshot, metadata, reference);
+    const car = buildFieldCar(snapshot, { ...metadata, pit_order: read("../data/pit-order-11731.json") }, reference);
     for (const window of car.model.windows)
       for (const t of [window.start, window.end]) {
         const a = mapPositionAt(car.model, t - 0.001),
@@ -163,14 +163,15 @@ test("all 71 additional pit visits meet the shared route without a visible jump"
 
 test("confirmed DNF cars disappear at a labelled estimate, and rewind restores them without mistaking grid waits", () => {
   for (const [number, expected] of [
-    [77, 1144.023],
-    [23, 4801.786],
-    [63, 5761.147],
+    [77, 1161.886],
+    [23, 4807.786],
+    [63, 5767.147],
   ]) {
     const metadata = {
       ...manifest.drivers.find((d) => d.number === number),
       result: field.drivers.find((d) => d.number === number).result,
       race_end_s: 6440.147,
+      neutralisation: neutralisationIntervals(history, 6440.147),
     };
     const snapshot = read(`../data/locations-11731/${number}.json`),
       car = buildFieldCar(snapshot, metadata, reference);
@@ -199,6 +200,7 @@ test("every available finisher gets a continuous deterministic simulated return;
       ...base,
       result: field.drivers.find((d) => d.number === base.number).result,
       race_end_s: 6440.147,
+      neutralisation: neutralisationIntervals(history, 6440.147),
     };
     const snapshot = read(`../data/locations-11731/${base.number}.json`),
       car = buildFieldCar(snapshot, metadata, reference);

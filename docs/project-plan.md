@@ -65,7 +65,7 @@ The opening map dot is now anchored behind an explicit chequered start marker, h
 
 ## Pit lane, controls and race status
 
-The pit lane now uses distinct dashed blue styling and a matching legend; pit indicators use blue while race cautions retain yellow/red. Pit motion interpolates distance smoothly along the visible route, preserving stationary samples, gaps and each visit's own entry/exit anchors. RPM, throttle and the larger binary brake state sit across the top of the car panel. The position tower is wider with larger labels, while shorter screens retain internal scrolling and visible playback controls.
+The pit lane now uses distinct dashed blue styling and a matching legend; pit indicators use blue while race cautions retain yellow/red. Pit motion interpolates distance smoothly along the visible route, preserving stationary samples, gaps and each visit's own entry/exit anchors. RPM, throttle and the larger binary brake state sit across the top of the car panel. The position tower is wider with larger labels, while shorter desktop screens compact row spacing to retain all 22 rows and visible playback controls.
 
 A packaged, clock-matched snapshot of 328 real race-control messages adds track clear, local yellow, safety car, VSC, return/ending and race-end states. Clear conditions are derived from active recorded cautions, with unavailable shown if matching data is absent. No database re-import is required.
 
@@ -96,4 +96,9 @@ Added matching circular acronym markers, eight-second OUT PIT badges and recorde
 
 ## Timing and motion refinement
 
-The wider tower now defaults to car-ahead interval, offers leader gap, and expands to a full timing table with last completed lap and same-lap pace difference. Rolling sector counters reset each sector when it starts, lock recorded splits at completion and retain previous later-sector values. The weather strip is larger and easier to notice. Smaller map markers scale down in pit lane; confirmed retirees stop and shrink before DNF removal. Short retained-feed gaps interpolate without blinking. Lawson’s reviewed opening approach/departure uses recorded speed with calculated grid alignment. Each finisher keeps racing until its own boundary, then has a faster, eased simulated return. No database re-import is required.
+The wider tower now defaults to car-ahead interval, offers leader gap, and expands to a full timing table with last completed lap and same-lap pace difference. Rolling sector counters reset each sector when it starts, lock recorded splits at completion and retain previous later-sector values. The weather strip is larger and easier to notice. Smaller map markers scale down in pit lane; confirmed retirees stop, wait for recorded SC/VSC and fade before DNF removal. Short retained-feed gaps interpolate without blinking. Lawson’s reviewed opening approach/departure uses recorded speed with calculated grid alignment. Each finisher keeps racing until its own boundary, then has a faster, eased simulated return. No database re-import is required.
+
+
+## Live timing and pit-team allocation
+
+The expanded timing view now keeps playback running, has its own Play/Pause button and fits all 22 rows without scrolling at the tested desktop sizes. The main tower also fits all 22 rows in its existing dimensions using responsive row spacing/fonts. Dot size is slightly larger on road and in pit lane. Pit stops and final parking use FIA Document 7’s team garage allocation, with schematic map spacing. Retired cars wait for a recorded active SC/VSC before a six-second fade; exact recovery is illustrative. These refinements require no new installation or database import.

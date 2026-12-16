@@ -29,11 +29,11 @@
     "finish_summary": "P3/55 laps/2 stops and Replay again passed",
     "weather_panel": "larger main-panel strip, recorded values/units and screen fit passed",
     "rolling_sectors": "running timers, boundary reset and calculated previous split passed",
-    "expanded_timing": "interval and leader gap mode, 22 detail rows and last completed lap passed",
+    "expanded_timing": "live playback and modal play/pause, interval modes, all 22 rows visible without scroll at seven desktop sizes passed",
     "independent_finish": "Perez keeps racing after Hamilton finishes; own lap boundaries passed",
     "out_pit_badge": "Hamilton and field exit status passed",
     "fleet_cooldown": "19 finishers return/park; 3 DNF excluded; resume and restart passed",
-    "retirement_display": "DNF estimates hide 3 dots; temporary grid waits and backward seeking verified",
+    "retirement_display": "stopped cars wait for recorded SC/VSC, fade 6s then disappear; rewind verified",
     "circuit_caution_banner": "SC/VSC banner and track highlight with clear reset passed",
     "driver_labels": "smaller team-coloured circles, pit scaling, retirement shrink and toggle passed",
     "extra_playback_speeds": "2x and 3x advancement passed",
@@ -44,7 +44,7 @@
     "javascript_errors": [],
     "essential_readings_unclipped": "passed"
   },
-  "response_bytes": 3733967,
+  "response_bytes": 3736012,
   "windows_tested_by_agent": false,
   "source_field_drivers": 22,
   "source_field_position_events": 880,
@@ -125,7 +125,7 @@
     "sc_return_control_line_context": true
   },
   "logic_tests": {
-    "passed": 37,
+    "passed": 40,
     "failed": 0
   },
   "driver_label_checks": {
@@ -137,11 +137,12 @@
     "close_car_markers_may_overlap": true,
     "radius_scales_with_map_height": true,
     "normal_marker_radius_px": [
-      7,
-      11.8
+      8,
+      12.8
     ],
-    "pit_marker_scale": 0.62,
-    "retirement_shrink_then_remove": true
+    "pit_marker_scale": 0.72,
+    "retirement_shrink_then_remove": true,
+    "slightly_enlarged_from_previous": true
   },
   "retirement_display_checks": {
     "confirmed_final_dnf_required": true,
@@ -149,17 +150,26 @@
     "temporary_stops_not_dnf": true,
     "stationary_tail_minimum_seconds": 30,
     "continuous_confirmation_seconds": 8,
-    "display_time_quality": "estimated, not official retirement time",
+    "display_time_quality": "illustrative recovery during recorded caution, not official removal timestamp",
     "estimated_display_seconds": {
-      "77": 1144.023,
-      "23": 4801.786,
-      "63": 5761.147
+      "77": 1161.886,
+      "23": 4807.786,
+      "63": 5767.147
     },
     "hidden_dot_and_dnf_row_after_estimate": true,
     "rewind_restores_pre_retirement_state": true,
-    "full_size_stopped_seconds": 4,
-    "shrink_seconds": 4,
-    "stationary_display_anchored": true
+    "full_size_stopped_seconds": null,
+    "shrink_seconds": 6,
+    "stationary_display_anchored": true,
+    "wait_for_recorded_sc_vsc": true,
+    "already_active_caution_accepted": true,
+    "no_caution_no_invented_recovery": true,
+    "fade_seconds": 6,
+    "fade_start_seconds": {
+      "77": 1155.886,
+      "23": 4801.786,
+      "63": 5761.147
+    }
   },
   "circuit_caution_checks": {
     "sc_vsc_banner": true,
@@ -212,5 +222,25 @@
     "retain_previous_later_sectors": true,
     "completed_split_quality_label": true,
     "seek_deterministic": true
+  },
+  "pit_box_checks": {
+    "primary_source_document": 7,
+    "primary_source_page": 3,
+    "teams": 11,
+    "drivers": 22,
+    "official_garage_allocations": true,
+    "normalised_spacing_schematic": true,
+    "observed_plateau_anchored": true,
+    "no_unobserved_service_stop_added": true,
+    "pit_joins_all_71_visits_checked": true,
+    "teammate_parking_uses_team_allocation": true
+  },
+  "all_22_row_fit_checks": {
+    "main_tower_same_dimensions": true,
+    "expanded_same_width_and_viewport_limit": true,
+    "seven_desktop_sizes_without_scroll": true,
+    "expanded_playback_continues": true,
+    "expanded_play_pause_button": true,
+    "mobile_table_horizontal_scroll_retained_for_readability": true
   }
 }

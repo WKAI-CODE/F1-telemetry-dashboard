@@ -21,9 +21,9 @@ The original learning page (`public/index.html`, `public/assets/app.js`, `public
 - **Expand** opens a timing table with position, current lap, last completed lap, interval, leader gap, same-lap time difference against the car ahead and state. Positive lap Δ means the lap was slower. Missing/stale timing stays unavailable.
 - Weather has a dedicated, larger **CIRCUIT CONDITIONS** strip below the driver header.
 - **NAMES** toggles team-coloured acronym circles/smaller plain dots. Hover a marker or focus a tower row to identify a car. Hamilton remains selected for detailed telemetry.
-- **Data notes** and **Expand** pause playback. Close or Escape dismisses their dialogs. **Full screen** expands the page where supported.
+- **Expand** keeps the current playback state and updates live; its own Play/Pause button controls the replay. **Data notes** pauses playback. Close or Escape dismisses either dialog. **Full screen** expands the page where supported.
 
-Desktop windows at least 1000 CSS pixels wide and 640 high fit the critical readings and controls in one viewport. The wider tower scrolls internally on shorter screens. On smaller windows the content scrolls while the playback dock stays visible. Expand **Lap / pit jumps** for secondary controls.
+Desktop windows at least 1000 CSS pixels wide and 640 high fit the critical readings and controls in one viewport. The existing tower dimensions are preserved while row spacing/fonts scale to show all 22 drivers without internal scrolling. The expanded timing window also fits all 22 rows across the tested desktop sizes. On smaller windows the content scrolls while the playback dock stays visible. Expand **Lap / pit jumps** for secondary controls.
 
 ## Recorded values and calculated display
 
@@ -51,15 +51,15 @@ Retained map samples have 34 shared gaps of 1.5–1.98 seconds. The map now inte
 
 Lawson’s corrupt opening trace is reviewed separately. His captured speed profile reconstructs the initial departure and later approach to an illustrative grid position, holding still during recorded zero speed and blending into usable locations. This is labelled calculated in the notes and review, not precise GPS. See [motion-review.md](motion-review.md).
 
-Marker size follows available map height as well as width. Pit markers shrink gradually and return to normal after exit. Driver acronyms stay centred on calculated locations; genuine clusters can overlap. Hamilton/hovered markers draw on top. NAMES reduces clutter without moving cars.
+Marker size follows available map height as well as width. Road markers are slightly larger (normal radius 8–12px plus selected/hover emphasis); pit markers retain 72% of road size, shrink gradually and return to normal after exit. Driver acronyms stay centred on calculated locations; genuine clusters can overlap. Hamilton/hovered markers draw on top. NAMES reduces clutter without moving cars.
 
-Confirmed final DNF results gate retrospective retirement display estimates. At the terminal stationary trace the dot stops; it remains full size for four seconds, then shrinks for four seconds and disappears as the tower shows DNF. Temporary grid/pit waits never become DNF. Rewinding restores earlier states. These are display stages, not official retirement timestamps.
+Confirmed final DNF results gate retrospective retirement display estimates. At the terminal stationary trace the dot stops. After an eight-second stationary confirmation, it waits until recorded SC/VSC is active, then shrinks and fades over six replay seconds before disappearing as the tower shows DNF. If no matching caution exists, the dot remains stopped rather than inventing a recovery. Temporary grid/pit waits never become DNF. Rewinding restores earlier states. These are display stages, not official retirement timestamps.
 
 ## Pit route and status
 
 The dashed blue Sepang lane follows a paddock-side schematic outside Turn 15 and above the main straight, with curved connectors. It avoids S1/S3 and the grandstand area between the racing straights. It is not a surveyed lane. The operator reference is the [Daily Safety Briefing](https://www.sepangcircuit.com/media/wysiwyg/pdf/Daily_Safety_Briefing.pdf), slides 03 and 06.
 
-Each visit’s recorded distance progression is fitted onto the same route, preserving stops and continuous joins. Hamilton’s reviewed entry/exit timestamps control IN PIT and tyre changes. Other drivers use documented approximate API pit windows. OUT PIT lasts eight replay seconds after exit. Tyre age is reported lap-end usage, not measured wear; used sets retain previous usage. The tyre card reports compound, not individual-wheel measurements.
+Each visit’s recorded distance progression is fitted onto the same route, preserving stops and continuous joins. When a stationary plateau is observed, its path distance is aligned to that team’s researched pit box without changing timestamps. Visits without an observed stop are not given an invented service pause. The FIA allocation and mapping method are documented in [pit-order-2026.md](pit-order-2026.md). Hamilton’s reviewed entry/exit timestamps control IN PIT and tyre changes. Other drivers use documented approximate API pit windows. OUT PIT lasts eight replay seconds after exit. Tyre age is reported lap-end usage, not measured wear; used sets retain previous usage. The tyre card reports compound, not individual-wheel measurements.
 
 ## Race status and weather
 
@@ -71,7 +71,7 @@ Weather uses 254 recorded observations: track/air temperature °C, wind speed m/
 
 Every classified finisher continues racing until its own final-lap boundary. Verstappen finishes around 6435.360 seconds, Hamilton at 6440.147, and Perez at 6464.588. Hamilton finishing does not trigger another driver’s slowdown. The additional retained location tail covers the later finishers.
 
-Each of the 19 finishers starts a separate, explicitly SIMULATED return from its own final mapped position. It eases from its preceding pace into a 110-second circuit return, then takes a faster 10–22-second pit return and decelerates to a separate schematic parking spot. Durations, paths after finish and parking assignments are illustration choices. No lap 56 or extra recorded stop is added. DNF cars stay excluded.
+Each of the 19 finishers starts a separate, explicitly SIMULATED return from its own final mapped position. It eases from its preceding pace into a 110-second circuit return, then takes a faster 10–22-second pit return and decelerates to a team-assigned schematic parking spot. Durations and paths after finish are illustration choices. Team order follows the official pit allocation; exact spatial spacing and teammate parking offsets are schematic. No lap 56 or extra recorded stop is added. DNF cars stay excluded.
 
 Hamilton’s detailed telemetry becomes unavailable after his own finish; tyre/result values and simulated battery freeze. Other cars can still be racing. The tower then follows each car through COOLDOWN, IN PIT and PARKED. Playback waits for the last returning finisher, supports pause/seek/speed changes and shows Replay again at the final endpoint.
 
@@ -93,6 +93,7 @@ The visible SIMULATED battery starts at 65%. It recovers 1.4 percentage points/s
 | public/assets/replay-timing.mjs | Intervals, lap comparisons and rolling sectors |
 | src/replay-data.php | Read-only PostgreSQL and clock-matched packaged snapshots |
 | data/timing-11731.json | Recorded field intervals/laps and derived finish times |
+| data/pit-order-11731.json | FIA team garage allocations and schematic map fractions |
 | data/opening-motion-30.json | Recorded speed profile for reviewed Lawson correction |
 
-Run `node --test tests/replay-*.test.mjs` for the optional developer logic tests. Node.js is not required at runtime. All 37 tests pass. Integration used Linux PHP 8.4.27, PostgreSQL 17.12 and Chromium 156; all 24,017 Hamilton telemetry and 24,404 location samples match the source CSV unchanged. Browser checks cover timing details, rolling sectors, own-driver finish behaviour, playback/seek/retry, pits, missing controls, SC/VSC, seven desktop viewport sizes and mobile docks. Essential readings remain inside their panels and viewport. Windows remains a local user check. See [replay-test-results.json](replay-test-results.json).
+Run `node --test tests/replay-*.test.mjs` for the optional developer logic tests. Node.js is not required at runtime. All 40 tests pass. Integration used Linux PHP 8.4.27, PostgreSQL 17.12 and Chromium 156; all 24,017 Hamilton telemetry and 24,404 location samples match the source CSV unchanged. Browser checks cover timing details, rolling sectors, own-driver finish behaviour, playback/seek/retry, pits, missing controls, SC/VSC, seven desktop viewport sizes and mobile docks. Essential readings remain inside their panels and viewport. Windows remains a local user check. See [replay-test-results.json](replay-test-results.json).

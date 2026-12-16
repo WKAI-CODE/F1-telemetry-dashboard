@@ -1,0 +1,182 @@
+{
+  "version": 1,
+  "session_key": 11731,
+  "replay_start_utc": "2026-10-04T08:33:00.114000Z",
+  "reviewed_on": "2026-12-16",
+  "source": {
+    "url": "https://www.fia.com/system/files/decision-document/2026_bahrain_grand_prix_in_malaysia_-_competition_notes_-_circuit_map_pit_lane_drawing_emergency_exits_map_and_red_zone.pdf",
+    "retrieved_url": "https://api.fia.com/system/files/decision-document/2026_bahrain_grand_prix_in_malaysia_-_competition_notes_-_circuit_map_pit_lane_drawing_emergency_exits_map_and_red_zone.pdf",
+    "document": 7,
+    "page": 3,
+    "version": "V1 - 01/10/2026",
+    "response_sha256": "0490017fd5eda55480198e7ebaaf85329a5e28b384e17c3386b42be7c4af05d4"
+  },
+  "direction": "Team strip follows the FAST LANE chevrons: Cadillac to McLaren. Garage numbers are the official allocations; normalized route spacing is schematic, not surveyed.",
+  "teams": [
+    {
+      "team": "Cadillac",
+      "code": "CAD",
+      "garages": [
+        31,
+        32,
+        33
+      ],
+      "drivers": [
+        11,
+        77
+      ],
+      "colour": "#909090",
+      "fraction": 0.2
+    },
+    {
+      "team": "Alpine",
+      "code": "ALP",
+      "garages": [
+        29,
+        30,
+        31
+      ],
+      "drivers": [
+        10,
+        43
+      ],
+      "colour": "#00A1E8",
+      "fraction": 0.264
+    },
+    {
+      "team": "Audi",
+      "code": "AUD",
+      "garages": [
+        26,
+        27,
+        28
+      ],
+      "drivers": [
+        5,
+        27
+      ],
+      "colour": "#F50537",
+      "fraction": 0.328
+    },
+    {
+      "team": "Haas F1 Team",
+      "code": "HAA",
+      "garages": [
+        24,
+        25,
+        26
+      ],
+      "drivers": [
+        31,
+        87
+      ],
+      "colour": "#9C9FA2",
+      "fraction": 0.392
+    },
+    {
+      "team": "Aston Martin",
+      "code": "AST",
+      "garages": [
+        21,
+        22,
+        23
+      ],
+      "drivers": [
+        14,
+        18
+      ],
+      "colour": "#229971",
+      "fraction": 0.456
+    },
+    {
+      "team": "Racing Bulls",
+      "code": "RBU",
+      "garages": [
+        19,
+        20,
+        21
+      ],
+      "drivers": [
+        30,
+        41
+      ],
+      "colour": "#6C98FF",
+      "fraction": 0.52
+    },
+    {
+      "team": "Williams",
+      "code": "WIL",
+      "garages": [
+        16,
+        17,
+        18
+      ],
+      "drivers": [
+        23,
+        55
+      ],
+      "colour": "#1868DB",
+      "fraction": 0.584
+    },
+    {
+      "team": "Ferrari",
+      "code": "FER",
+      "garages": [
+        14,
+        15,
+        16
+      ],
+      "drivers": [
+        16,
+        44
+      ],
+      "colour": "#ED1131",
+      "fraction": 0.648
+    },
+    {
+      "team": "Red Bull Racing",
+      "code": "RBR",
+      "garages": [
+        11,
+        12,
+        13
+      ],
+      "drivers": [
+        3,
+        6
+      ],
+      "colour": "#4781D7",
+      "fraction": 0.712
+    },
+    {
+      "team": "Mercedes",
+      "code": "MER",
+      "garages": [
+        9,
+        10,
+        11
+      ],
+      "drivers": [
+        12,
+        63
+      ],
+      "colour": "#00D7B6",
+      "fraction": 0.776
+    },
+    {
+      "team": "McLaren",
+      "code": "MCL",
+      "garages": [
+        6,
+        7,
+        8
+      ],
+      "drivers": [
+        1,
+        81
+      ],
+      "colour": "#F47600",
+      "fraction": 0.84
+    }
+  ]
+}
