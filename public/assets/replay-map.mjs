@@ -253,22 +253,41 @@ function calibratedProgress(raw, window, total, boxFraction = null) {
       distance += Math.hypot(p.x - samples[i - 1].x, p.y - samples[i - 1].y);
     return { t: p.t, along: distance };
   });
-  let run = null, best = null;
-  if (boxFraction != null) for (let i = 1; i < samples.length; i++) {
+  let run = null;
+  const runs = [];
+  const closeRun = end => {
+    if (run != null && samples[end].t - samples[run].t >= 0.6)
+      runs.push({ start: run, end, duration: samples[end].t - samples[run].t });
+    run = null;
+  };
+  for (let i = 1; i < samples.length; i++) {
     const a = samples[i - 1], b = samples[i];
     const stationary = a.t >= window.entry_s + 1 && b.t <= window.exit_s - 1
       && b.t - a.t <= GAP_LIMIT && Math.hypot(b.x - a.x, b.y - a.y) <= 10;
-    if (!stationary) { run = null; continue; }
+    if (!stationary) { closeRun(i - 1); continue; }
     if (run === null) run = i - 1;
-    if (b.t - samples[run].t >= 0.6 && (!best || b.t - samples[run].t > samples[best.end].t - samples[best.start].t)) best = { start: run, end: i };
   }
-  const box = total * boxFraction;
-  return points.map((p, i) => {
-    if (!best) return { ...p, along: distance ? (p.along / distance) * total : 0 };
-    const before = points[best.start].along, after = points[best.end].along;
-    if (i < best.start) return { ...p, along: before ? box * p.along / before : 0 };
-    if (i <= best.end) return { ...p, along: box, boxStop: true };
-    return { ...p, along: box + (total - box) * (p.along - after) / (distance - after || 1) };
+  closeRun(samples.length - 1);
+  const longest = list => [...list].sort((a, b) => b.duration - a.duration)[0];
+  const queue = window.exit_queue_fraction != null ? longest(runs.filter(r => r.duration >= 6)) : null;
+  const service = boxFraction != null
+    ? longest(queue ? runs.filter(r => r.end < queue.start && r.duration < 6) : runs) : null;
+  const anchors = [
+    ...(service ? [{ ...service, along: total * boxFraction, boxStop: true }] : []),
+    ...(queue ? [{ ...queue, along: total * window.exit_queue_fraction, exitQueue: true }] : []),
+  ].sort((a, b) => a.start - b.start);
+  if (!anchors.length) return points.map(p => ({ ...p, along: distance ? p.along / distance * total : 0 }));
+  const knots = [{ index: 0, along: 0 }, ...anchors.flatMap(a => [
+    { index: a.start, along: a.along }, { index: a.end, along: a.along },
+  ]), { index: points.length - 1, along: total }];
+  return points.map((point, i) => {
+    const anchor = anchors.find(a => i >= a.start && i <= a.end);
+    if (anchor) return { ...point, along: anchor.along, ...(anchor.boxStop ? { boxStop: true } : { exitQueue: true }) };
+    const nextIndex = knots.findIndex(k => k.index > i), a = knots[Math.max(0, nextIndex - 1)], b = knots[nextIndex];
+    if (!b) return { ...point, along: total };
+    const rawStart = points[a.index].along, rawEnd = points[b.index].along;
+    const fraction = rawEnd > rawStart ? clamp((point.along - rawStart) / (rawEnd - rawStart), 0, 1) : 0;
+    return { ...point, along: a.along + (b.along - a.along) * fraction };
   });
 }
 
@@ -461,6 +480,11 @@ export function buildMapModel(data, reference) {
     points.push({ t: window.end, along: endAlong });
     return { ...window, points };
   });
+  for (const window of pitProgress) {
+    const queuePoints = window.points.filter(p => p.exitQueue);
+    window.queue_start_s = queuePoints[0]?.t ?? null;
+    window.queue_end_s = queuePoints.at(-1)?.t ?? null;
+  }
   // Explicit display join anchors let along-track interpolation meet the pit
   // route between source samples. Never create anchors across a source gap.
   if (calibrated) {
@@ -640,28 +664,27 @@ export function mapPositionAt(model, t) {
         false,
       )
     : trackPositionAt(model, t, point);
-  return { ...point, x: q.x, y: q.y };
+  return { ...point, x: q.x, y: q.y,
+    queueing: Boolean(window && window.queue_start_s != null && t >= window.queue_start_s && t <= window.queue_end_s),
+  };
 }
 
 // Interpolate distance along the circuit, avoiding chord cuts and branch snaps
 // through corners. Shortest signed distance also handles the start/finish wrap.
-function trackPositionAt(model, t, point) {
-  const i = indexAt(model.locations, t),
-    a = model.locations[i],
-    b = model.locations[i + 1];
-  if (!Number.isFinite(a?.trackAlong)) return nearestOnPath(point, model.track);
+function trackAlongAt(model, t) {
+  const i = indexAt(model.locations, t), a = model.locations[i], b = model.locations[i + 1];
+  if (!Number.isFinite(a?.trackAlong)) return null;
   let along = a.trackAlong;
-  if (
-    b &&
-    !b.unavailable &&
-    Number.isFinite(b.trackAlong) &&
-    b.t - a.t <= GAP_LIMIT
-  ) {
-    const total = model.distances.at(-1),
-      delta = ((b.trackAlong - a.trackAlong + total * 1.5) % total) - total / 2;
+  if (b && !b.unavailable && Number.isFinite(b.trackAlong) && b.t - a.t <= GAP_LIMIT) {
+    const total = model.distances.at(-1);
+    const delta = ((b.trackAlong - a.trackAlong + total * 1.5) % total) - total / 2;
     along += delta * clamp((t - a.t) / (b.t - a.t), 0, 1);
   }
-  return pointOnTrack(model.track, model.distances, along);
+  return along;
+}
+function trackPositionAt(model, t, point) {
+  const along = trackAlongAt(model, t);
+  return along == null ? nearestOnPath(point, model.track) : pointOnTrack(model.track, model.distances, along);
 }
 
 /** Clearly simulated post-race movement; never appended to recorded samples. */
@@ -793,6 +816,7 @@ export function applyOpeningMotion(model, profile) {
   rows.sort((a, b) => a.t - b.t);
   model.locations = rows;
   model.openingCorrection = { start: profile.start_s, end: profile.end_s, quality: profile.quality };
+  model.opening.visual_departure_s = profile.samples.find(([, speed]) => speed >= 5)?.[0] ?? model.opening.movingAt;
   return model;
 }
 
@@ -814,4 +838,31 @@ function cooldownRoadDistance(c, elapsed) {
 
 export function pitPointAt(model, fraction) {
   return pointOnTrack(model.pitRoute, model.pitDistances, model.pitDistances.at(-1) * fraction, false);
+}
+
+/** User-selected synchronized opening illustration; source arrays stay untouched. */
+export function buildSynchronizedOpening(model, config) {
+  if (!config) return null;
+  const start = Math.max(0, config.start_s ?? 0);
+  const departure = model.opening.visual_departure_s ?? model.opening.movingAt;
+  // Ensure the eased time mapping is monotone even for the last pit departure.
+  const end = Math.max(config.end_s ?? 120, start + Math.abs(departure - start) * 1.6 + 1);
+  const total = model.distances.at(-1), anchor = trackAlongAt(model, departure);
+  const gridAlong = nearestOnPath(model.opening.startPoint, model.track, true).along;
+  const offset = anchor == null ? 0 : ((gridAlong - anchor + total * 1.5) % total) - total / 2;
+  return { start_s: start, end_s: end, departure_s: departure, offset, quality: 'simulated_synchronized_opening_map' };
+}
+export function openingPositionAt(model, t) {
+  const opening = model.synchronizedOpening;
+  if (!opening || t < 0 || t >= opening.end_s) return mapPositionAt(model, t);
+  if (t <= opening.start_s) return { ...model.opening.startPoint, motionIllustrated: true, interpolated: false };
+  const f = ease((t - opening.start_s) / (opening.end_s - opening.start_s));
+  const elapsed = t - opening.start_s;
+  const ramp = 0.8 * (1 - Math.exp(-elapsed / 0.8)) * (1 - f);
+  const sourceTime = t + (opening.departure_s - opening.start_s) * (1 - f) - ramp;
+  const point = mapPositionAt(model, sourceTime);
+  if (!point) return null;
+  const along = trackAlongAt(model, sourceTime);
+  const q = along == null ? point : pointOnTrack(model.track, model.distances, along + opening.offset * (1 - f));
+  return { ...point, x: q.x, y: q.y, motionIllustrated: true, sourceTime };
 }

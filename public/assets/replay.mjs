@@ -14,6 +14,8 @@ import {
   buildCooldown,
   cooldownAt,
   pitPointAt,
+  buildSynchronizedOpening,
+  openingPositionAt,
 } from "./replay-map.mjs";
 import { buildRaceControl, raceControlAt } from "./replay-race-control.mjs";
 
@@ -38,7 +40,7 @@ import {
 
 import { timingDriver, driverFinish, timingRow, gapText, deltaText, sectorCardsAt } from "./replay-timing.mjs";
 
-import { gridLaunchAt, positionChange, cooldownOptions } from "./replay-experience.mjs";
+import { gridLaunchAt, positionChange, cooldownOptions, pitExitQueueAssignments } from "./replay-experience.mjs";
 
 const $ = (id) => document.getElementById(id);
 const compoundColours = {
@@ -69,6 +71,7 @@ const playbackEnd = () =>
   );
 let raceHistory = [];
 let launchTime = 0;
+let openingConfig = null, queuePlans = [];
 const fieldCars = new Map(),
   fieldFrame = new Map();
 const fieldPoint = (number) => {
@@ -132,12 +135,14 @@ function seek(next) {
 
 function setupSession() {
   launchTime = gridLaunchAt(data);
+  openingConfig = { start_s: data.telemetry.find(sample => sample.speed >= 5)?.t ?? 0, end_s: 120 };
+  queuePlans = pitExitQueueAssignments(data.field_map, launchTime);
   for (const d of data.field?.drivers ?? []) {
     d.finish_s = finishFor(d.number);
     d.start_position = data.field_map?.drivers.find(m => m.number === d.number)?.grid_position
       ?? d.events.find(e => e.t <= 0)?.position ?? null;
   }
-  $('opening-replay').title = `Earlier opening: pit-lane release at 0:00. Grid launch at ${clock(launchTime)}.`;
+  $('opening-replay').title = `Jump to the later recorded grid launch at ${clock(launchTime)}. Restart returns to the synchronized opening at 0:00.`;
 
   text("driver-name", data.race.driver.toUpperCase());
   text("driver-team", data.race.team_name.toUpperCase());
@@ -212,6 +217,7 @@ function setupSession() {
     data.laps.find((l) => l.lap_number === 10) ?? data.laps[0];
   reference = data.locations.filter((p) => p.lap === referenceLap.lap_number);
   mapModel = buildMapModel({ ...data, map_pit_fraction: pitBoxFor(data.pit_order, data.race.car_number)?.fraction }, reference);
+  mapModel.synchronizedOpening = buildSynchronizedOpening(mapModel, openingConfig);
   const result = data.field?.drivers.find(
     (d) => d.number === data.race.car_number,
   )?.result;
@@ -262,7 +268,7 @@ function setupSession() {
       (p) => start !== undefined && p.t >= start && p.t <= end,
     );
   });
-  time = launchTime;
+  time = 0;
   const targetLap = Number(new URLSearchParams(location.search).get("lap"));
   if (
     Number.isInteger(targetLap) &&
@@ -405,7 +411,9 @@ function render() {
         : "REPLAY PAUSED · Press play or jump to a lap / pit stop",
   );
   if (postRace && time < fieldRaceEnd()) text('load-status', 'HAM COOLDOWN · Other drivers still finishing · Hamilton motion simulated');
-  if (!postRace && time < launchTime) text('load-status', `${playing ? 'OPENING RUNNING' : 'OPENING PAUSED'} · Recorded pit release / grid formation · Grid launch at ${clock(launchTime)}`);
+  if (!postRace && time < launchTime) text('load-status', time < openingConfig.end_s
+    ? `${playing ? 'OPENING RUNNING' : 'OPENING PAUSED'} · SYNCHRONIZED MAP ILLUSTRATION · Recorded readings unchanged`
+    : `${playing ? 'OPENING RUNNING' : 'OPENING PAUSED'} · Recorded grid formation · Later grid launch at ${clock(launchTime)}`);
   Array.from($("rpm-lights").children).forEach((el, i) =>
     el.classList.toggle(
       "active",
@@ -555,13 +563,20 @@ function drawMap() {
   );
   const caution = ["sc", "vsc", "red"].includes(mapControl.kind) && time < fieldRaceEnd();
   const cooling = Boolean(postRace);
-  $("circuit-alert").hidden = !caution && !cooling;
+  const openingIllustration = time < openingConfig.end_s && !caution && !cooling;
+  $("circuit-alert").hidden = !caution && !cooling && !openingIllustration;
   $("circuit")
     .closest(".circuit-stage")
-    .classList.toggle("caution-active", caution || cooling);
+    .classList.toggle("caution-active", caution || cooling || openingIllustration);
   $("circuit").closest(".circuit-panel").dataset.control = caution
     ? mapControl.kind
-    : cooling ? 'cooldown' : "clear";
+    : cooling ? 'cooldown' : openingIllustration ? 'opening' : "clear";
+  if (openingIllustration) {
+    $('circuit-alert').dataset.kind = 'opening';
+    text('circuit-alert-symbol', 'MAP');
+    text('circuit-alert-label', 'SYNCHRONIZED OPENING · SIMULATED');
+    text('circuit-alert-detail', 'Shared launch motion · recorded clocks and readings unchanged');
+  }
   if (cooling) {
     $('circuit-alert').dataset.kind = 'cooldown';
     text('circuit-alert-symbol', 'CD');
@@ -663,12 +678,14 @@ function drawMap() {
       phase: location.phase,
       feedHeld: location.feedHeld,
       motionEstimated: location.motionEstimated,
+      motionIllustrated: location.motionIllustrated,
+      queueing: location.queueing,
       retirementScale: location.retirementScale,
       retirementOpacity: location.retirementOpacity,
       markerScale: pitMarkerScale(data.field_map?.drivers.find(d => d.number === row.number)?.pits, time, returning ? location : null),
     });
   }
-  const location = postRace ?? mapPositionAt(mapModel, time);
+  const location = postRace ?? openingPositionAt(mapModel, time);
   const phase = pitPhaseAt(data.pits, Math.min(time, data.race.duration_s));
   const inPit = Boolean(state.pit || postRace?.inPit);
   $("circuit").closest(".circuit-panel").classList.toggle("in-pit", inPit);
@@ -685,12 +702,15 @@ function drawMap() {
       phase: postRace?.phase,
       feedHeld: location.feedHeld,
       motionEstimated: location.motionEstimated,
+      motionIllustrated: location.motionIllustrated,
+      queueing: location.queueing,
       markerScale: pitMarkerScale(data.pits, time, postRace),
     });
     text(
       "map-signal",
       postRace
         ? `${postRace.phase === 'COOLDOWN' ? 'COOLDOWN LAP' : postRace.phase} · SIMULATED`
+        : location.motionIllustrated ? 'SYNCHRONIZED OPENING · SIMULATED MAP'
         : state.pit
           ? "PIT ROUTE · APPROX."
           : phase.phase === "OUT PIT"
@@ -763,7 +783,7 @@ function drawMap() {
   $("circuit").dataset.dotCount = mapDots.length;
   $("circuit").setAttribute(
     "aria-label",
-    `${postRace ? "Simulated finisher cooldown" : "Recorded field map"}: ${mapDots.map((d) => `${d.acronym ?? "HAM"}${d.inPit ? " in pit lane" : ""}`).join(", ")}`,
+    `${time < openingConfig.end_s ? "Synchronized opening map illustration" : postRace ? "Simulated finisher cooldown" : "Recorded field map"}: ${mapDots.map((d) => `${d.acronym ?? "HAM"}${d.inPit ? " in pit lane" : ""}`).join(", ")}`,
   );
 }
 
@@ -824,6 +844,8 @@ async function loadFieldMap() {
         opening_motion: base.number === 30 ? data.opening_motion : null,
         pit_order: data.pit_order,
         neutralisation: neutralisationIntervals(raceHistory, data.race.duration_s),
+        synchronized_opening: openingConfig,
+        queue_windows: queuePlans.filter(queue => queue.number === base.number),
       };
       try {
         const response = await fetch(
@@ -889,7 +911,7 @@ $("circuit").addEventListener("pointermove", (event) => {
   if (hit)
     text(
       "map-tooltip",
-      `${hit.acronym} #${hit.number} · ${hit.position ? "P" + hit.position : "rank unavailable"}${hit.inPit ? " · IN PIT" : ""}${hit.feedHeld ? " · LOCATION FEED HOLD" : ""}${hit.motionEstimated ? " · SPEED-BASED GRID ALIGNMENT (ESTIMATED)" : ""}${hit.phase ? " · SIMULATED RETURN" : ""}${hit.number === 44 ? " · telemetry" : " · map only"}`,
+      `${hit.acronym} #${hit.number} · ${hit.position ? "P" + hit.position : "rank unavailable"}${hit.queueing ? " · PIT EXIT QUEUE" : hit.inPit ? " · IN PIT" : ""}${hit.motionIllustrated ? " · SYNCHRONIZED MAP (SIMULATED)" : ""}${hit.feedHeld ? " · LOCATION FEED HOLD" : ""}${hit.motionEstimated ? " · SPEED-BASED GRID ALIGNMENT (ESTIMATED)" : ""}${hit.phase ? " · SIMULATED RETURN" : ""}${hit.number === 44 ? " · telemetry" : " · map only"}`,
     );
   if (data) drawMap();
 });
@@ -937,6 +959,7 @@ function renderPositions() {
       r.conflict,
       Boolean(fieldPit(r.number)),
       Boolean(fieldPoint(r.number)?.stopped),
+      Boolean(fieldPoint(r.number)?.queueing),
       retiredAt(fieldCars.get(r.number), time),
       postRace
         ? fieldPoint(r.number)?.phase
@@ -967,6 +990,7 @@ function renderPositions() {
     const inPit = returning ? Boolean(returning.inPit) : Boolean(fieldPit(row.number));
     const outPit = !returning && phase.phase === "OUT PIT";
     const retired = retiredAt(fieldCars.get(row.number), time);
+    const queueing = Boolean(fieldPoint(row.number)?.queueing);
     const stopped =
       !returning && !inPit && !retired && fieldPoint(row.number)?.stopped;
     li.classList.toggle("retired", retired);
@@ -1002,7 +1026,7 @@ function renderPositions() {
       : inPit
         ? returning?.phase === "PARKED"
           ? "PARKED"
-          : "IN PIT"
+          : queueing ? 'PIT EXIT' : "IN PIT"
         : outPit
           ? "OUT PIT"
           : row.status || (stopped ? "STOPPED" : `#${row.number}`);
@@ -1011,6 +1035,7 @@ function renderPositions() {
     if (retired)
       li.title +=
         " · DNF confirmed by final classification; map fades during recorded SC/VSC (illustrative recovery)";
+    if (queueing) li.title += ' · Waiting in pit-exit queue; schematic alignment of recorded stationary period';
     if (stopped)
       li.title +=
         " · Approximate map coordinates stationary for at least 8 seconds; not a retirement timestamp";
@@ -1176,10 +1201,10 @@ async function load() {
 $("retry").addEventListener("click", load);
 $("play").addEventListener("click", () => {
   if (!data) return;
-  if (time >= playbackEnd()) seek(launchTime);
+  if (time >= playbackEnd()) seek(0);
   setPlaying(!playing);
 });
-$("restart").addEventListener("click", () => seek(launchTime));
+$("restart").addEventListener("click", () => seek(0));
 $("playback-speed").addEventListener("change", (e) => {
   speed = Number(e.target.value);
   lastFrame = null;
@@ -1283,7 +1308,7 @@ function renderTimingDetails(rows, timing) {
     const a = timing.get(r.number), tr = document.createElement('tr');
     tr.classList.toggle('selected', r.number === 44);
     const phase = r.number === 44 ? postRace?.phase : fieldPoint(r.number)?.phase;
-    const status = retiredAt(fieldCars.get(r.number), time) || r.status === 'DNF' ? 'DNF' : phase ?? pitPhaseAt(data.field_map?.drivers.find(d => d.number === r.number)?.pits, time).phase;
+    const status = retiredAt(fieldCars.get(r.number), time) || r.status === 'DNF' ? 'DNF' : phase ?? (fieldPoint(r.number)?.queueing ? 'PIT EXIT QUEUE' : pitPhaseAt(data.field_map?.drivers.find(d => d.number === r.number)?.pits, time).phase);
     const change = positionChange(r.start_position, r.position, status === 'DNF' ? 'DNF' : r.status);
     const values = [r.position ?? '—', r.start_position ?? '—', change.text, r.acronym, a.lap ?? '—', a.completed ? `${clock(a.completed.lap_time_s, true)} · L${a.completed.lap}` : '—', status === 'DNF' ? '—' : gapText(a.interval), status === 'DNF' ? '—' : gapText(a.gap), a.delta == null ? '—' : `${deltaText(a.delta)} / ${a.ahead}`, status];
     for (const v of values) { const td = document.createElement('td'); td.textContent = v; tr.append(td); }
@@ -1303,4 +1328,4 @@ $('timing-play').addEventListener('click', () => {
   if (data) { setPlaying(!playing); render(); }
 });
 
-$('opening-replay').addEventListener('click', () => { if (data) seek(0); });
+$('opening-replay').addEventListener('click', () => { if (data) seek(launchTime); });

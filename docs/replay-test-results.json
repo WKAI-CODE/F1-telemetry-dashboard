@@ -37,7 +37,8 @@
     "circuit_caution_banner": "SC/VSC banner and track highlight with clear reset passed",
     "driver_labels": "smaller team-coloured circles, pit scaling, retirement shrink and toggle passed",
     "extra_playback_speeds": "1x default; 2x and 3x advancement passed",
-    "grid_launch_opening": "default and restart at 390.083s; earlier pit release accessible; full field ready before Play",
+    "grid_launch_opening": "default/restart at 0 with labelled synchronized map; later grid launch button retained; source clock unchanged",
+    "pit_exit_queue": "five lap-2 waiting cars identified at pit exit; short observed service stops remain in boxes",
     "position_change": "grid/current/final comparison in tower, expanded view and selected header passed",
     "cooldown_phase": "blue map banner, phase replaces race-lap counter, final classification remains fixed",
     "top_sensor_strip": "passed",
@@ -139,7 +140,7 @@
     "sc_return_control_line_context": true
   },
   "logic_tests": {
-    "passed": 44,
+    "passed": 48,
     "failed": 0
   },
   "driver_label_checks": {
@@ -259,12 +260,23 @@
   },
   "opening_checks": {
     "default_speed": 1,
-    "default_grid_launch_s": 390.083,
-    "heuristic_quality": "first positive-speed Hamilton sample after sustained lap-2 grid stop; not certified lights-out timestamp",
-    "earlier_pit_release_accessible": true,
+    "default_grid_launch_s": null,
+    "earlier_pit_release_accessible": false,
     "recorded_pit_stops_preserved": true,
     "play_waits_for_initial_field_preparation": true,
-    "restart_uses_grid_launch": true
+    "restart_uses_grid_launch": false,
+    "default_start_s": 0,
+    "later_grid_launch_button_s": 390.083,
+    "synchronized_map_launch_s": 5.522,
+    "synchronized_map_until_s": 120,
+    "all_22_dots_begin_on_shared_signal": true,
+    "opening_is_labelled_simulation": true,
+    "source_time_mapping_monotone": true,
+    "signal_and_end_joins_continuous": true,
+    "restart_uses_zero": true,
+    "raw_source_arrays_unchanged": true,
+    "recorded_opening_timing_retained": true,
+    "grid_launch_button_quality": "first positive-speed Hamilton sample after sustained lap-2 grid stop; not certified lights-out timestamp"
   },
   "position_change_checks": {
     "original_grid_source": "reviewed field-map manifest",
@@ -276,5 +288,21 @@
   "visual_feedback_checks": {
     "ferrari_outline_garage_square_removed": true,
     "team_allocation_ticks_retained": true
+  },
+  "pit_exit_queue_checks": {
+    "lap": 2,
+    "drivers_in_exit_order": [
+      81,
+      5,
+      18,
+      27,
+      11
+    ],
+    "queue_positions_beyond_garages": true,
+    "short_service_plateaux_retained_at_team_boxes": true,
+    "no_separate_perez_service_stop_invented": true,
+    "arrival_hold_release_continuous": true,
+    "source_windows_and_durations_unchanged": true,
+    "tower_pit_exit_and_out_pit_status": true
   }
 }

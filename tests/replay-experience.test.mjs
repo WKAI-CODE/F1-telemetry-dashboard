@@ -7,7 +7,7 @@ import {fieldAt} from '../public/assets/replay-core.mjs';
 const read=p=>JSON.parse(readFileSync(new URL(p,import.meta.url)));
 const fixture=read('./fixtures/sepang-map.json');
 
-test('default grid launch follows a sustained recorded stop, without relabelling the staggered prelude',()=>{
+test('recorded grid-launch navigation follows a sustained stop, without rewriting the earlier timing',()=>{
  const telemetry=[];
  for(let t=0;t<=80;t+=.25)telemetry.push({t,speed:t<2||t>=30&&t<60?0:100});
  const data={laps:[{lap_number:1,start_s:0,end_s:20},{lap_number:2,start_s:20,end_s:65}],telemetry};

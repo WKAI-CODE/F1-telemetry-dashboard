@@ -106,4 +106,9 @@ The expanded timing view now keeps playback running, has its own Play/Pause butt
 
 ## Group launch and clearer post-race experience
 
-Default speed is 1×. Playback opens at the recorded later grid launch (390.083 s); the earlier staggered pit release remains on the timeline and Earlier opening button. Field loading finishes before initial Play is enabled. Original-grid position changes are visible in the tower, expanded timing and Hamilton header. Blue cooldown styling, a phase slot and separate clock distinguish post-race movement from counted race laps. Each finisher has a deterministic 98–126-second road return with smooth pace variation and passing, while final classification remains fixed. The small Ferrari garage outline is removed; assigned pit-box routing stays intact.
+Default speed is 1×. Playback opens at 0:00 with a labelled synchronized first-opening map illustration; the later recorded restart at 390.083 s is available through Grid launch. Field loading finishes before initial Play is enabled. Original-grid position changes are visible in the tower, expanded timing and Hamilton header. Blue cooldown styling, a phase slot and separate clock distinguish post-race movement from counted race laps. Each finisher has a deterministic 98–126-second road return with smooth pace variation and passing, while final classification remains fixed. The small Ferrari garage outline is removed; assigned pit-box routing stays intact.
+
+
+## Shared first launch and pit-exit queue correction
+
+All 22 first-opening map dots now share one signal (5.522 s) and blend back to recorded location timing by 120 s. This is visibly labelled simulated; sensor/timing data remain recorded. The second start remains on its recorded clock. Lap-2 long waits are moved to the pit-exit queue, in source exit order, while short observed service stops remain at team boxes. Queue arrivals/releases and the opening illustration have continuity, immutability and seeking tests. Default/Restart returns to 0:00.

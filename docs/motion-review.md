@@ -26,13 +26,30 @@ An additional captured `location` tail retains 239 exact source points for later
 
 ## Tests
 
-Tests exercise all 22 timing streams, every shared short-gap interior, Lawson’s stationary/restart and join continuity, pit marker scaling, retirement stages/rewind, no future sectors/laps, interval-neighbour checks, and independent finishing. Browser tests check timing modal/mode, weather relocation, rolling sector reset, Perez racing after Hamilton’s finish, all-19 parking, viewport fit, pits and retry. All 44 portable logic checks and the integration run pass; original Hamilton CSV rows remain unchanged.
+Tests exercise all 22 timing streams, every shared short-gap interior, Lawson’s stationary/restart and join continuity, pit marker scaling, retirement stages/rewind, no future sectors/laps, interval-neighbour checks, and independent finishing. Browser tests check timing modal/mode, weather relocation, rolling sector reset, Perez racing after Hamilton’s finish, all-19 parking, viewport fit, pits and retry. All 48 portable logic checks and the integration run pass; original Hamilton CSV rows remain unchanged.
 
-Pit visit geometry now aligns observed stationary plateaux to each team’s assigned box; times, lane joins and source coordinates stay unchanged. All 71 additional visits retain continuous joins under this mapping.
+Pit visit geometry aligns observed service plateaux to each team’s assigned box, with the specific lap-2 exit-queue waits handled separately below; times, lane joins and source coordinates stay unchanged. All 71 additional visits retain continuous joins under this mapping.
 
 
 ## Opening playback, cooldown identity and result comparison
 
-The reviewed stream starts with individual pit departures (roughly 3–59 seconds), not all cars accelerating together. The default viewing point and Restart now use the later grid launch at 390.083 seconds, derived from Hamilton’s final sustained stationary period in lap 2 and first following positive-speed sample. Earlier opening data remains available on the full timeline and an Earlier opening button. Real pit-service stops are preserved. Initial field preparation completes before Play is enabled, so loading does not introduce cars during the launch.
+The source starts with individual departures around 3–59 s. The initial synchronized map illustration now lets all 22 dots launch on a shared 5.522 s signal, rather than just changing the default viewing point. It holds each illustrative grid anchor until that signal, applies a smooth acceleration ramp and monotonically eases each driver’s display-only location clock back to recorded time by 120 s. The source clock and every reading/rank/timing array remain unchanged. The later restart at 390.083 s stays available using Grid launch. Default/Restart is 0:00, with initial field preparation completed before Play.
+
+The opening banner and tooltips explicitly say simulated/synchronized map. This presentation intentionally differs from the archived staggered departures. It supplies no new measured telemetry or official race-start timestamp.
 
 Car-specific cooldown profiles vary both overall duration and cruise pace with bounded smooth modulation. Distance always increases and entry/parking joins remain continuous. The profile is seeded from driver number, making rewind deterministic. A later, faster car can pass another in the simulated map without changing recorded final ranks. Blue phase styling replaces the race-lap counter during cooldown; final race splits stay labelled as such. Grid/current/final position differences come only from recorded starting positions and timing/classification. The outlined Ferrari garage square is removed, with the ordered team ticks retained.
+
+
+## Lap-2 pit-exit waits
+
+The previous pit mapping chose the longest stationary period as a team-box stop. In the lap-2 visits held across the restart, that incorrectly placed the long exit-light wait at the garage. The source locations show a short service plateau followed by a much longer pause for four cars; Pérez has only one observed long pause in the retained points.
+
+| Driver | Short service plateau (replay seconds) | Exit-queue wait |
+|---|---|---|
+| Piastri #81 | 335.122–337.722 | 357.702–403.762 |
+| Bortoleto #5 | 352.383–355.042 | 367.442–403.762 |
+| Stroll #18 | 364.882–366.563 | 376.982–404.522 |
+| Hülkenberg #27 | 367.442–369.382 | 377.842–404.522 |
+| Pérez #11 | No separate service plateau observed | 391.783–405.483 |
+
+The queue is ordered by source pit-exit times: Piastri, Bortoleto, Stroll, Hülkenberg, Pérez. Display fractions 0.965, 0.951, 0.937, 0.923 and 0.909 put them near lane exit, beyond the garage markers. These are schematic positions, not surveyed queue coordinates. Recorded stop/wait durations and lane entry/exit times stay intact. The tower shows PIT EXIT during the pause and OUT PIT after lane exit. Continuous, monotone piecewise distance mapping preserves approach, hold and release; service and queue plateaux are separate anchors. Regular pit visits retain their team-box mapping.

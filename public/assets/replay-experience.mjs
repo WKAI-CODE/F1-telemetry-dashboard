@@ -1,6 +1,6 @@
 import { GAP_LIMIT } from './replay-core.mjs';
 
-/** The archive begins with staggered pit release; open at its later grid launch. */
+/** Locate the later recorded grid launch for navigation and exit-queue identification. */
 export function gridLaunchAt(data) {
   const lap2 = data.laps?.find(l => l.lap_number === 2);
   if (!lap2) return 0;
@@ -34,4 +34,13 @@ export function cooldownOptions(number) {
     pacePhase: (seed % 16) * Math.PI / 8,
     paceCycles: 1 + seed % 2,
   };
+}
+
+/** Display assignments for the cars held in pit lane across the grid restart. */
+export function pitExitQueueAssignments(manifest, gridLaunch) {
+  return (manifest?.drivers ?? []).flatMap(driver => driver.pits
+    .filter(pit => pit.lap_number === 2 && pit.entry_s < gridLaunch && pit.exit_s > gridLaunch)
+    .map(pit => ({ number: driver.number, entry_s: pit.entry_s, exit_s: pit.exit_s })))
+    .sort((a, b) => a.exit_s - b.exit_s || a.number - b.number)
+    .map((pit, index) => ({ ...pit, fraction: 0.965 - index * 0.014 }));
 }

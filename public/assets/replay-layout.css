@@ -1680,3 +1680,6 @@ main > .weather-strip b { font-size: 14px; font-weight: 700; }
  .driver-name h2 { font-size: 12px; line-height: 13px; margin-top: 2px; }
  .selected-position-change { font-size: 7px; line-height: 8px; margin-top: 2px; }
 }
+.circuit-alert[data-kind="opening"] { background: #173b39ed; border-color: #4d9d92; color: #9ae2d5; }
+.circuit-alert[data-kind="opening"] small { color: #b0cfc8; }
+.circuit-panel[data-control="opening"] { border-color: #4d817c; }

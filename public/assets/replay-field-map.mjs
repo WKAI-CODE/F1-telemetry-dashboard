@@ -1,5 +1,5 @@
 import { cooldownOptions } from "./replay-experience.mjs";
-import { buildMapModel, mapPositionAt, buildCooldown, cooldownAt, applyOpeningMotion } from "./replay-map.mjs";
+import { buildMapModel, mapPositionAt, buildCooldown, cooldownAt, applyOpeningMotion, buildSynchronizedOpening, openingPositionAt } from "./replay-map.mjs";
 import { indexAt, MAP_GAP_LIMIT as GAP_LIMIT } from "./replay-core.mjs";
 import { parkingFraction, pitBoxFor, pitParkingFraction } from "./replay-context.mjs";
 
@@ -29,7 +29,7 @@ export function buildFieldCar(snapshot, metadata, reference) {
   const model = buildMapModel(
     {
       locations,
-      pits: metadata.pits,
+      pits: metadata.pits.map(pit => ({ ...pit, exit_queue_fraction: metadata.queue_windows?.find(q => q.entry_s === pit.entry_s)?.fraction })),
       race: { circuit_name: "Sepang International Circuit" },
       map_grid_position: metadata.grid_position,
       map_moving_at: moving?.t ?? 0,
@@ -38,6 +38,7 @@ export function buildFieldCar(snapshot, metadata, reference) {
     reference,
   );
   if (metadata.opening_motion?.driver_number === snapshot.driver_number) applyOpeningMotion(model, metadata.opening_motion);
+  model.synchronizedOpening = buildSynchronizedOpening(model, metadata.synchronized_opening);
   const finish = metadata.finish_s ?? metadata.race_end_s;
   return {
     number: snapshot.driver_number,
@@ -67,7 +68,7 @@ export function fieldCarAt(car, t) {
   if (returning) return { ...returning, number: car.number };
   const point = car.retirement && t >= car.retirement.stationary_from_s
     ? mapPositionAt(car.model, car.retirement.stationary_from_s)
-    : mapPositionAt(car.model, t);
+    : openingPositionAt(car.model, t);
   if (!point) return null;
   return {
     ...point,
