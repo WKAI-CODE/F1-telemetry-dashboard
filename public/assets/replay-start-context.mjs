@@ -32,9 +32,18 @@ export function buildStartContext(data, launch = gridLaunchAt(data)) {
     previous = sample;
   }
   if (since == null || !previous || launch - previous.t > GAP_LIMIT || launch - since < 10) return null;
+  // This is a short acknowledgement, not a status for the whole racing lap.
+  // Pit starters may cross the timing line while still waiting in the lane.
+  const fieldStarts = (data.timing?.drivers ?? []).map(driver => driver.laps?.find(lap => lap.lap === 3)?.start_s)
+    .filter(t => Number.isFinite(t) && t >= launch && t < lap3.end_s);
+  const pitReleases = (data.field_map?.drivers ?? []).flatMap(driver => (driver.pits ?? [])
+    .filter(pit => pit.lap_number === 2 && pit.entry_s < launch && pit.exit_s > launch && pit.exit_s < lap3.end_s)
+    .map(pit => pit.exit_s));
+  const resumed = Math.max(lap3.start_s, ...fieldStarts, ...pitReleases);
+  const expires = Math.min(lap3.end_s, Math.max(lap3.start_s + 8, resumed + 3));
   return { announced_s: announcement.t, wait_s: Math.max(announcement.t, since), launch_s: launch,
-    lap3_s: lap3.start_s, end_s: lap3.end_s,
-    quality: 'reported start procedure; observed Hamilton grid wait/launch and approximate lap crossings',
+    lap3_s: lap3.start_s, field_resumed_s: resumed, end_s: expires,
+    quality: 'reported start procedure; observed Hamilton grid wait/launch and approximate lap crossings; brief display expiry after available field restart boundaries',
     source: 'https://www.formula1.com/en/latest/article/verstappen-wins-rain-hit-bahrain-gp-in-malaysia-over-antonelli-as-russell-retires-late-on.6qfpIHPch8mIVj2YgfHdCp' };
 }
 export function startContextAt(model, t) {

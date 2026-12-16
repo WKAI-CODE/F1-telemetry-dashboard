@@ -189,7 +189,7 @@
     "sc_return_control_line_context": true
   },
   "logic_tests": {
-    "passed": 64,
+    "passed": 65,
     "failed": 0
   },
   "driver_label_checks": {
@@ -404,6 +404,18 @@
     "raw_arrays_unchanged": true,
     "official_f1_and_fia_reports_reviewed": true,
     "earlier_aborted_attempt_not_used_as_wait_reason": true,
-    "certified_lights_out_timestamp": false
+    "certified_lights_out_timestamp": false,
+    "brief_racing_acknowledgement": {
+      "lap2_wait": "preserved",
+      "lap3_brief_acknowledgement": "visible at 6:40/6:50, cleared by 6:52.25",
+      "rewind": "restores banner",
+      "running_playback": "3x clock crosses expiry and restores TRACK CLEAR",
+      "sc_vsc": "warnings preserved",
+      "page_errors": []
+    },
+    "field_resumed_s": 409.233,
+    "banner_clears_s": 412.233,
+    "ui_grace_after_field_resumes_s": 3,
+    "minimum_lap3_banner_s": 8
   }
 }
