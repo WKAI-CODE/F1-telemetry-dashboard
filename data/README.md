@@ -105,3 +105,7 @@ Position-change arrows subtract the current/final rank from the original grid po
 
 
 The lap-2 queue assignments are derived from the reviewed pit manifest: visits beginning before and ending after the 390.083 s grid launch. Their longest low-motion plateau of at least six seconds is treated as the exit wait, with any shorter observed preceding service plateau anchored separately. Queue spacing near the route endpoint is schematic. See [motion-review.md](../docs/motion-review.md) for all five observed windows and the explicit distinction between service stops and pit-exit waiting.
+
+## Cooldown instruments
+
+`public/assets/replay-cooldown-telemetry.mjs` generates Hamilton’s post-finish instruments and partial battery recovery locally from the simulated return pace. No additional measured telemetry was obtained or inserted. The panel and notes label these readings simulated; source CSV/JSON/database rows remain unchanged. Rules, limits and sampling are documented in [replay-panel.md](../docs/replay-panel.md).

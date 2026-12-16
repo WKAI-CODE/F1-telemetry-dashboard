@@ -201,7 +201,7 @@
           </div>
           <div class="trace-header">
             <span class="label"
-              >SPEED TRACE <span class="muted">/ LAST 15 SECONDS</span></span
+              >SPEED TRACE <span class="muted">/ <span id="trace-mode">LAST 15 SECONDS</span></span></span
             ><span class="trace-key">km/h</span>
           </div>
           <canvas
@@ -497,9 +497,7 @@
         not pressure. Pit-lane geometry and motion remain schematic display
         alignment. After the recorded finish, a simulated cooldown follows the
         circuit once, enters the pit lane and parks. It is not a recorded 56th
-        race lap. Speed, RPM, gear and controls show unavailable during this
-        extra animation; Hamilton’s results and tyre age stay fixed and the battery
-        illustration holds at its finish value.
+        race lap. Speed, RPM, gear, controls and the speed trace use explicitly simulated cooldown readings during this extra animation. The battery recovers gradually during coasting and braking, up to 22 additional percentage points with a soft ceiling below full charge; it stops recovering when parked. Hamilton’s race results and tyre age stay fixed. These are illustrative values, not measured post-race Ferrari telemetry.
       </p>
       <p>The opening map uses a labelled synchronized launch illustration, blending back to the recorded positions by 2:00; recorded readings, lap timing and ranks stay unchanged. Grid launch jumps to the later recorded restart around 6:30. Lap-2 pit-lane waits are aligned to the exit queue, with shorter observed service stops kept at team boxes. Grid-change arrows compare the original grid with recorded current/final positions. Cooldown pace and passing are simulated; final race classification stays locked.</p>
       <h3>Sepang 2026 team pit boxes</h3>

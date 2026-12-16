@@ -74,7 +74,7 @@ A packaged, clock-matched snapshot of 328 real race-control messages adds track 
 
 The Sepang lane is now drawn as a dedicated route around the outside of Turn 15 and along the paddock side of the main straight, with curved connectors instead of copying noisy pit samples. Its label and thinner line styling avoid the S1/S3 markings. Each visit maps its recorded distance progression onto this shared route; real pit-state and tyre-change times remain unchanged.
 
-After the recorded finish, a clearly labelled simulated cooldown follows the circuit, returns to the pit-lane garage marker and stops. This extends only the animation timeline. Race lap count stays 55, the final classification/results remain fixed, telemetry is unavailable during the extension, and battery/tyre age hold their finish values. The post-race phase supports seeking, pause, playback speed and restart.
+After the recorded finish, a clearly labelled simulated cooldown follows the circuit, returns to the pit-lane garage marker and stops. This extends the illustration timeline. Race lap count stays 55 and final classification/results and tyre age remain fixed. Clearly labelled simulated cooldown instruments keep working; the simulated battery recovers gradually during coasting/braking, without being forced to full, and holds when parked. Recorded telemetry is unchanged. The post-race phase supports seeking, pause, playback speed and restart.
 
 
 ## Full-field map and safety-car review

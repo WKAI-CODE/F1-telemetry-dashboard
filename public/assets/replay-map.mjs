@@ -820,7 +820,7 @@ export function applyOpeningMotion(model, profile) {
   return model;
 }
 
-function cooldownRoadDistance(c, elapsed) {
+export function cooldownRoadDistance(c, elapsed) {
   if (!c.rampSeconds) return c.roadDistance * elapsed / c.roadSeconds;
   const u = clamp(elapsed / c.rampSeconds, 0, 1);
   if (elapsed < c.rampSeconds) return c.initialSpeed * elapsed + (c.roadSpeed - c.initialSpeed) * c.rampSeconds * (u ** 3 - 0.5 * u ** 4);

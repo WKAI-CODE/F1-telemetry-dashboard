@@ -42,6 +42,8 @@ import { timingDriver, driverFinish, timingRow, gapText, deltaText, sectorCardsA
 
 import { gridLaunchAt, positionChange, cooldownOptions, pitExitQueueAssignments } from "./replay-experience.mjs";
 
+import { buildCooldownReadings, cooldownReadingsAt } from "./replay-cooldown-telemetry.mjs";
+
 const $ = (id) => document.getElementById(id);
 const compoundColours = {
   SOFT: "#f34d58",
@@ -64,6 +66,7 @@ let loading = false;
 let mapModel = null,
   cooldown = null,
   postRace = null;
+let cooldownReadings = null;
 const playbackEnd = () =>
   Math.max(
     cooldown?.end ?? data.race.duration_s,
@@ -225,6 +228,7 @@ function setupSession() {
     parkFraction: pitParkingFraction(data.pit_order, data.race.car_number, result?.position),
     ...cooldownOptions(data.race.car_number),
   });
+  cooldownReadings = buildCooldownReadings(mapModel, cooldown, batteryAt(data.telemetry, batteryValues, data.race.duration_s).value);
   text("duration", clock(playbackEnd()));
   $("timeline").max = Math.ceil(playbackEnd() * 20) / 20;
   const finish = document.createElement("span");
@@ -288,7 +292,10 @@ function render() {
   const raceTime = Math.min(time, data.race.duration_s);
   postRace = cooldownAt(mapModel, cooldown, time);
   state = stateAt(data, raceTime);
-  if (postRace) state = { ...state, sample: null, pit: null };
+  const simulated = postRace ? cooldownReadingsAt(cooldownReadings, time) : null;
+  if (postRace) state = { ...state, sample: simulated?.sample ?? null, pit: null };
+  document.querySelector('.car-panel').dataset.telemetry = postRace ? 'simulated' : 'recorded';
+  $('sample-status').title = postRace ? 'Illustrative post-race readings, not recorded sensors' : 'Recorded race samples';
   const inPit = Boolean(state.pit || postRace?.inPit);
   const pitPhase = pitPhaseAt(data.pits, raceTime);
   const { lap, sector, stint, ageLap, sample, pit } = state;
@@ -395,9 +402,9 @@ function render() {
   text(
     "sample-status",
     parked
-      ? "RACE COMPLETE"
+      ? "SIMULATED · PARKED"
       : postRace
-        ? "SIMULATED MOTION"
+        ? "SIMULATED TELEMETRY"
         : sample
           ? "RECORDED FEED"
           : "NO CURRENT SAMPLE",
@@ -405,12 +412,12 @@ function render() {
   text(
     "load-status",
     postRace
-      ? `${allParked ? "ALL PARKED" : playing ? "FIELD COOLDOWN RUNNING" : "FIELD COOLDOWN PAUSED"} · SIMULATED finisher return · Recorded race complete; no telemetry beyond finish`
+      ? `${allParked ? "ALL PARKED" : playing ? "FIELD COOLDOWN RUNNING" : "FIELD COOLDOWN PAUSED"} · SIMULATED finisher return · Recorded race complete; instruments simulated`
       : playing
         ? "REPLAY RUNNING · Recorded samples on an approximate shared race clock"
         : "REPLAY PAUSED · Press play or jump to a lap / pit stop",
   );
-  if (postRace && time < fieldRaceEnd()) text('load-status', 'HAM COOLDOWN · Other drivers still finishing · Hamilton motion simulated');
+  if (postRace && time < fieldRaceEnd()) text('load-status', 'HAM COOLDOWN · Other drivers still finishing · Hamilton motion and instruments simulated');
   if (!postRace && time < launchTime) text('load-status', time < openingConfig.end_s
     ? `${playing ? 'OPENING RUNNING' : 'OPENING PAUSED'} · SYNCHRONIZED MAP ILLUSTRATION · Recorded readings unchanged`
     : `${playing ? 'OPENING RUNNING' : 'OPENING PAUSED'} · Recorded grid formation · Later grid launch at ${clock(launchTime)}`);
@@ -438,11 +445,7 @@ function render() {
     text(`s${card.sector}-note`, card.note);
     $(`s${card.sector}`).closest('.sector-grid > div').dataset.phase = card.phase;
   }
-  const battery = batteryAt(data.telemetry, batteryValues, raceTime);
-  if (postRace) {
-    battery.mode = "HOLD";
-    battery.rate = 0;
-  }
+  const battery = simulated?.battery ?? batteryAt(data.telemetry, batteryValues, raceTime);
   text("battery", Math.round(battery.value));
   fill("battery-fill", battery.value);
   text(
@@ -451,7 +454,7 @@ function render() {
   );
   text(
     "battery-rate",
-    `${battery.rate > 0 ? "+" : ""}${battery.rate.toFixed(1)}%/s`,
+    `${battery.rate > 0 ? "+" : ""}${battery.rate.toFixed(postRace ? 2 : 1)}%/s`,
   );
   $("battery-panel").dataset.mode = battery.mode;
   $("battery-panel").classList.toggle(
@@ -498,6 +501,7 @@ function render() {
   $("weather-strip").title = weather
     ? `Recorded ${weather.date_utc} · ${Math.round(weather.age_s)}s old · wind direction ${weather.wind_direction ?? "—"}°${postRace ? " · held at race finish" : ""}`
     : "No fresh recorded weather sample";
+  text('trace-mode', postRace ? 'SIMULATED COOLDOWN' : 'LAST 15 SECONDS');
   drawMap();
   drawTrace();
   drawSpeedGauge();
@@ -1141,11 +1145,13 @@ function drawTrace() {
     ctx.lineTo(w, y);
     ctx.stroke();
   }
-  if (postRace) return;
-  const a = Math.max(0, indexAt(data.telemetry, time - 15)),
-    b = indexAt(data.telemetry, time);
-  const points = data.telemetry.slice(a, b + 1);
-  ctx.strokeStyle = "#f34d58";
+  const samples = postRace ? cooldownReadings.samples : data.telemetry;
+  const a = Math.max(0, indexAt(samples, time - 15)), b = indexAt(samples, time);
+  const points = samples.slice(a, b + 1);
+  if (postRace && time > cooldownReadings.end) {
+    points.push({ t: Math.max(time - 15, cooldownReadings.end), speed: 0 }, { t: time, speed: 0 });
+  }
+  ctx.strokeStyle = postRace ? '#91b9ed' : "#f34d58";
   ctx.lineWidth = 1.6;
   ctx.beginPath();
   let previous = null;

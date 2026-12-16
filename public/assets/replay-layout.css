@@ -1683,3 +1683,5 @@ main > .weather-strip b { font-size: 14px; font-weight: 700; }
 .circuit-alert[data-kind="opening"] { background: #173b39ed; border-color: #4d9d92; color: #9ae2d5; }
 .circuit-alert[data-kind="opening"] small { color: #b0cfc8; }
 .circuit-panel[data-control="opening"] { border-color: #4d817c; }
+.car-panel[data-telemetry="simulated"] > .panel-header { background: #172a3a; }
+.car-panel[data-telemetry="simulated"] #sample-status { color: #a6caf0; }

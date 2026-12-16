@@ -28,7 +28,7 @@ Desktop windows at least 1000 CSS pixels wide and 640 high fit the critical read
 
 ## Recorded values and calculated display
 
-Hamilton’s speed, RPM, gear, throttle and binary brake are recorded samples, fresh for at most 1.5 seconds. Missing controls remain unavailable. Neutral gear is N. No future telemetry value is displayed early. Grid-change arrows use original starting positions and recorded timing positions; positive/green means places gained. Non-finishes stay explicit. Hamilton’s header also shows grid → current/finish. Wing state, health and other unavailable systems are omitted. The speed dial covers 0–400 km/h; RPM lights are a generic display, not manufacturer shift guidance. The stylised car is an illustration; see [car-art.md](car-art.md).
+During the race, Hamilton’s speed, RPM, gear, throttle and binary brake are recorded samples, fresh for at most 1.5 seconds. Missing controls remain unavailable. Neutral gear is N. No future telemetry value is displayed early. Grid-change arrows use original starting positions and recorded timing positions; positive/green means places gained. Non-finishes stay explicit. Hamilton’s header also shows grid → current/finish. Wing state, health and other unavailable systems are omitted. The speed dial covers 0–400 km/h; RPM lights are a generic display, not manufacturer shift guidance. The stylised car is an illustration; see [car-art.md](car-art.md).
 
 All 22 drivers have recorded positions and approximate map locations. Only Hamilton has detailed telemetry. Final classification is applied per finisher at its own approximate final-lap crossing; before then, recorded position events remain in force. Temporary duplicate ranks are retained during asynchronous timing updates.
 
@@ -76,11 +76,13 @@ Each of the 19 finishers starts a separate, explicitly SIMULATED return from its
 
 A blue **COOLDOWN LAP · SIMULATED** map banner and blue driver strip distinguish the extension. The lap slot shows COOLDOWN / PIT RETURN / PARKED instead of 55/55, and its clock shows cooldown elapsed time. Sector cards and the reported-lap card explicitly say FINAL RACE LAP. The final classification locks after the last finisher crosses, and a footer explains that cooldown map order does not change results.
 
-Hamilton’s detailed telemetry becomes unavailable after his own finish; tyre/result values and simulated battery freeze. Other cars can still be racing. The tower then follows each car through COOLDOWN, IN PIT and PARKED. Playback waits for the last returning finisher, supports pause/seek/speed changes and shows Replay again at the final endpoint.
+After Hamilton’s own finish, his instruments switch to a blue SIMULATED TELEMETRY state. Speed, RPM, gear, throttle, brake and the blue speed trace are generated for his return; tyre age and race results stay fixed. Other cars can still be racing. The tower then follows each car through COOLDOWN, IN PIT and PARKED. Playback waits for the last returning finisher, supports pause/seek/speed changes and shows Replay again at the final endpoint.
 
 ## Simulated battery
 
-The visible SIMULATED battery starts at 65%. It recovers 1.4 percentage points/second under recorded braking at at least 40 km/h, deploys at 2.8 points/second with no braking, throttle at least 85% and speed at least 100 km/h, preserves a 15% reserve and caps at 100%. Missing controls and gaps freeze it. Seeking is deterministic. This is not measured Ferrari ERS capacity or deployment.
+During the race, the visible SIMULATED battery starts at 65%. It recovers 1.4 percentage points/second under recorded braking at at least 40 km/h, deploys at 2.8 points/second with no braking, throttle at least 85% and speed at least 100 km/h, preserves a 15% reserve and caps at 100%. Missing controls and gaps freeze it. Seeking is deterministic. This is not measured Ferrari ERS capacity or deployment.
+
+During cooldown, a separate illustration samples every 0.25 replay seconds. Road speed starts from the return-motion pace, with a final eight-second taper toward pit entry; pit speed is capped at 80 km/h. Schematic map lengths and the limiter/taper mean these are illustrative instrument values, not measured post-race speed. Gears, RPM and lighter pedal inputs follow that speed and its change. Braking recovers 0.50 percentage points/second; coasting/light throttle recovers 0.16 points/second above 20 km/h. Recovery stops at at most 22 extra points, with a 98% ceiling unless already higher. It never reduces an already-full starting value. There is no forced full recharge. On this replay, the finish value of about 15% reaches about 37%. At parking, speed/RPM/throttle become zero, gear becomes N and charging stops. Pause, seeking and replay speed use the same deterministic replay-time model. Recorded arrays and the race battery calculation are unchanged.
 
 ## Files and validation
 
@@ -89,6 +91,7 @@ The visible SIMULATED battery starts at 65%. It recovers 1.4 percentage points/s
 | public/replay.html | Panel structure and timing/notes dialogs |
 | public/assets/replay-layout.css | Screen layout, tower, weather, dialogs |
 | public/assets/replay.mjs | Browser playback and drawing |
+| public/assets/replay-cooldown-telemetry.mjs | Explicitly simulated return instruments and partial battery recovery |
 | public/assets/replay-core.mjs | Telemetry lookup, clock, tyres, battery |
 | public/assets/replay-map.mjs | Circuit/pit alignment, opening correction and returns |
 | public/assets/replay-field-map.mjs | Per-driver movement, finish and retirement |
@@ -100,7 +103,7 @@ The visible SIMULATED battery starts at 65%. It recovers 1.4 percentage points/s
 | data/pit-order-11731.json | FIA team garage allocations and schematic map fractions |
 | data/opening-motion-30.json | Recorded speed profile for reviewed Lawson correction |
 
-Run `node --test tests/replay-*.test.mjs` for the optional developer logic tests. Node.js is not required at runtime. All 48 tests pass. Integration used Linux PHP 8.4.27, PostgreSQL 17.12 and Chromium 156; all 24,017 Hamilton telemetry and 24,404 location samples match the source CSV unchanged. Browser checks cover timing details, rolling sectors, own-driver finish behaviour, playback/seek/retry, pits, missing controls, SC/VSC, seven desktop viewport sizes and mobile docks. Essential readings remain inside their panels and viewport. Windows remains a local user check. See [replay-test-results.json](replay-test-results.json).
+Run `node --test tests/replay-*.test.mjs` for the optional developer logic tests. Node.js is not required at runtime. All 51 tests pass. Integration used Linux PHP 8.4.27, PostgreSQL 17.12 and Chromium 156; all 24,017 Hamilton telemetry and 24,404 location samples match the source CSV unchanged. Browser checks cover timing details, rolling sectors, own-driver finish behaviour, simulated cooldown instruments and partial charging, playback/seek/retry, pits, missing controls, SC/VSC, seven desktop viewport sizes and mobile docks. Essential readings remain inside their panels and viewport. Windows remains a local user check. See [replay-test-results.json](replay-test-results.json).
 
 
 ## Opening and comparison details

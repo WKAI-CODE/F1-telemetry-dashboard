@@ -23,7 +23,7 @@
     "full_field_positions": "22 driver rows, source order and end classification passed",
     "circular_speed_gauge": "passed",
     "race_control_timeline": "SC, SC return, clear, VSC and backward seeking passed",
-    "post_race_cooldown": "continuous lap, pit return, park, telemetry hidden, battery frozen and seek/restart passed",
+    "post_race_cooldown": "continuous return, simulated instruments and trace, partial battery recovery, stable parked zero readings and seek/restart passed",
     "all_driver_map": "22 independent dots, team colours/names, source clock and isolated map retry passed",
     "safety_car_context": "pit badges, authorised unlapping and stopped-car context passed",
     "finish_summary": "P3/55 laps/2 stops and Replay again passed",
@@ -46,7 +46,9 @@
     "car_art_loaded": "passed",
     "unavailable_system_panels_removed": "passed",
     "javascript_errors": [],
-    "essential_readings_unclipped": "passed"
+    "essential_readings_unclipped": "passed",
+    "cooldown_instruments": "simulated speed/RPM/gear/throttle/brake update during playback and zero when parked; race values unchanged",
+    "cooldown_battery": "recovers gradually below full, holds paused/parked and rewinds deterministically"
   },
   "response_bytes": 3736012,
   "windows_tested_by_agent": false,
@@ -89,7 +91,6 @@
     "road_to_pit_join_continuous": true,
     "decelerates_to_stable_park": true,
     "recorded_telemetry_hidden": true,
-    "battery_finish_value_frozen": true,
     "seek_pause_restart_and_automatic_stop": true,
     "finishers": 19,
     "dnf_excluded": 3,
@@ -114,7 +115,16 @@
     "phase_replaces_race_lap_count": true,
     "cooldown_elapsed_clock": true,
     "blue_cooldown_banner": true,
-    "final_race_splits_explicit": true
+    "final_race_splits_explicit": true,
+    "simulated_instruments_explicit": true,
+    "simulated_instruments_speed_rpm_gear_throttle_brake_trace": true,
+    "battery_partial_recovery": true,
+    "battery_max_extra_percentage_points": 22,
+    "battery_ceiling_percent_unless_already_higher": 98,
+    "sample_interval_seconds": 0.25,
+    "pit_instrument_speed_cap_kmh": 80,
+    "parked_zero_readings_and_battery_hold": true,
+    "race_battery_model_unchanged": true
   },
   "field_map_checks": {
     "additional_drivers": 21,
@@ -140,7 +150,7 @@
     "sc_return_control_line_context": true
   },
   "logic_tests": {
-    "passed": 48,
+    "passed": 51,
     "failed": 0
   },
   "driver_label_checks": {
@@ -206,7 +216,7 @@
     "latest_past_sample_only": true,
     "max_age_seconds": 180,
     "units": [
-      "°C",
+      "\u00b0C",
       "m/s",
       "mbar",
       "%"
