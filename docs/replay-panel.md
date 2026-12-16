@@ -16,9 +16,10 @@ The original learning page (`public/index.html`, `public/assets/app.js`, `public
 ## Controls and layout
 
 - Play/Pause, restart, timeline seeking, lap jumps and both Hamilton pit jumps share one replay clock. Space toggles playback outside form controls/dialogs.
-- Replay speeds: 1×, 2×, 3×, 5×, 10× and 20×.
+- Default replay speed is 1×; 2×, 3×, 5×, 10× and 20× remain available.
+- The default opening and Restart go to the later group grid launch at 390.083 s, not the earlier staggered pit release. **Earlier opening** returns to 0:00; the whole timeline remains accessible. Lap numbering stays recorded (the grid launch occurs in lap 2), and cars actually making pit stops remain stopped. Initial Play waits for field preparation to finish, with independent retry still available for a failed map.
 - The wider timing tower shows an **INTERVAL** to the car immediately ahead: P2–P1, P3–P2, etc. The first car shows LEADER. Choose **TO LEADER** for the overall gap.
-- **Expand** opens a timing table with position, current lap, last completed lap, interval, leader gap, same-lap time difference against the car ahead and state. Positive lap Δ means the lap was slower. Missing/stale timing stays unavailable.
+- **Expand** opens a timing table with position, original grid, places gained/lost, current lap, last completed lap, interval, leader gap, same-lap time difference against the car ahead and state. Positive lap Δ means the lap was slower. Missing/stale timing stays unavailable.
 - Weather has a dedicated, larger **CIRCUIT CONDITIONS** strip below the driver header.
 - **NAMES** toggles team-coloured acronym circles/smaller plain dots. Hover a marker or focus a tower row to identify a car. Hamilton remains selected for detailed telemetry.
 - **Expand** keeps the current playback state and updates live; its own Play/Pause button controls the replay. **Data notes** pauses playback. Close or Escape dismisses either dialog. **Full screen** expands the page where supported.
@@ -27,7 +28,7 @@ Desktop windows at least 1000 CSS pixels wide and 640 high fit the critical read
 
 ## Recorded values and calculated display
 
-Hamilton’s speed, RPM, gear, throttle and binary brake are recorded samples, fresh for at most 1.5 seconds. Missing controls remain unavailable. Neutral gear is N. No future telemetry value is displayed early. Wing state, health and other unavailable systems are omitted. The speed dial covers 0–400 km/h; RPM lights are a generic display, not manufacturer shift guidance. The stylised car is an illustration; see [car-art.md](car-art.md).
+Hamilton’s speed, RPM, gear, throttle and binary brake are recorded samples, fresh for at most 1.5 seconds. Missing controls remain unavailable. Neutral gear is N. No future telemetry value is displayed early. Grid-change arrows use original starting positions and recorded timing positions; positive/green means places gained. Non-finishes stay explicit. Hamilton’s header also shows grid → current/finish. Wing state, health and other unavailable systems are omitted. The speed dial covers 0–400 km/h; RPM lights are a generic display, not manufacturer shift guidance. The stylised car is an illustration; see [car-art.md](car-art.md).
 
 All 22 drivers have recorded positions and approximate map locations. Only Hamilton has detailed telemetry. Final classification is applied per finisher at its own approximate final-lap crossing; before then, recorded position events remain in force. Temporary duplicate ranks are retained during asynchronous timing updates.
 
@@ -71,7 +72,9 @@ Weather uses 254 recorded observations: track/air temperature °C, wind speed m/
 
 Every classified finisher continues racing until its own final-lap boundary. Verstappen finishes around 6435.360 seconds, Hamilton at 6440.147, and Perez at 6464.588. Hamilton finishing does not trigger another driver’s slowdown. The additional retained location tail covers the later finishers.
 
-Each of the 19 finishers starts a separate, explicitly SIMULATED return from its own final mapped position. It eases from its preceding pace into a 110-second circuit return, then takes a faster 10–22-second pit return and decelerates to a team-assigned schematic parking spot. Durations and paths after finish are illustration choices. Team order follows the official pit allocation; exact spatial spacing and teammate parking offsets are schematic. No lap 56 or extra recorded stop is added. DNF cars stay excluded.
+Each of the 19 finishers starts a separate, explicitly SIMULATED return from its own final mapped position. It eases from its preceding pace into a car-specific 98–126-second circuit return, then takes a faster 10–22-second pit return and decelerates to a team-assigned schematic parking spot. Durations and paths after finish are illustration choices. Each driver number selects a fixed duration and smooth pace modulation; no random values are regenerated while seeking. All profiles move forwards, preserve continuous joins and can produce passing between cars. The official final order is never derived from their post-race map positions. Team order follows the official pit allocation; exact spatial spacing and teammate parking offsets are schematic. No lap 56 or extra recorded stop is added. DNF cars stay excluded.
+
+A blue **COOLDOWN LAP · SIMULATED** map banner and blue driver strip distinguish the extension. The lap slot shows COOLDOWN / PIT RETURN / PARKED instead of 55/55, and its clock shows cooldown elapsed time. Sector cards and the reported-lap card explicitly say FINAL RACE LAP. The final classification locks after the last finisher crosses, and a footer explains that cooldown map order does not change results.
 
 Hamilton’s detailed telemetry becomes unavailable after his own finish; tyre/result values and simulated battery freeze. Other cars can still be racing. The tower then follows each car through COOLDOWN, IN PIT and PARKED. Playback waits for the last returning finisher, supports pause/seek/speed changes and shows Replay again at the final endpoint.
 
@@ -89,6 +92,7 @@ The visible SIMULATED battery starts at 65%. It recovers 1.4 percentage points/s
 | public/assets/replay-core.mjs | Telemetry lookup, clock, tyres, battery |
 | public/assets/replay-map.mjs | Circuit/pit alignment, opening correction and returns |
 | public/assets/replay-field-map.mjs | Per-driver movement, finish and retirement |
+| public/assets/replay-experience.mjs | Grid-launch selection, position changes and deterministic cooldown profiles |
 | public/assets/replay-context.mjs | Weather, marker style and pit phase |
 | public/assets/replay-timing.mjs | Intervals, lap comparisons and rolling sectors |
 | src/replay-data.php | Read-only PostgreSQL and clock-matched packaged snapshots |
@@ -96,4 +100,13 @@ The visible SIMULATED battery starts at 65%. It recovers 1.4 percentage points/s
 | data/pit-order-11731.json | FIA team garage allocations and schematic map fractions |
 | data/opening-motion-30.json | Recorded speed profile for reviewed Lawson correction |
 
-Run `node --test tests/replay-*.test.mjs` for the optional developer logic tests. Node.js is not required at runtime. All 40 tests pass. Integration used Linux PHP 8.4.27, PostgreSQL 17.12 and Chromium 156; all 24,017 Hamilton telemetry and 24,404 location samples match the source CSV unchanged. Browser checks cover timing details, rolling sectors, own-driver finish behaviour, playback/seek/retry, pits, missing controls, SC/VSC, seven desktop viewport sizes and mobile docks. Essential readings remain inside their panels and viewport. Windows remains a local user check. See [replay-test-results.json](replay-test-results.json).
+Run `node --test tests/replay-*.test.mjs` for the optional developer logic tests. Node.js is not required at runtime. All 44 tests pass. Integration used Linux PHP 8.4.27, PostgreSQL 17.12 and Chromium 156; all 24,017 Hamilton telemetry and 24,404 location samples match the source CSV unchanged. Browser checks cover timing details, rolling sectors, own-driver finish behaviour, playback/seek/retry, pits, missing controls, SC/VSC, seven desktop viewport sizes and mobile docks. Essential readings remain inside their panels and viewport. Windows remains a local user check. See [replay-test-results.json](replay-test-results.json).
+
+
+## Opening and comparison details
+
+The source begins behind the safety car with staggered departures, visible in each driver’s first movement from roughly 3 to 59 seconds. It is not a simultaneous standing start at 0:00. The initial view uses the end of Hamilton’s sustained zero-speed grid wait within lap 2: the first subsequent positive-speed sample is at 390.083 s. This is a clock-matched display starting point, not a certified lights-out timestamp. Earlier race/formation data is retained, not renumbered or rewritten. No artificial movement is assigned to a car receiving service in the pits.
+
+Arrows compare original recorded grid position with the current recorded rank or final result. DNF/DNS/DSQ do not receive a misleading numeric gain; their outcome is explicit in the expanded view. This comparison does not use cooldown track order.
+
+The outlined Ferrari garage square has been removed from the map, while the eleven small team allocation ticks and the underlying pit-box routing remain.

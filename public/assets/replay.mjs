@@ -38,6 +38,8 @@ import {
 
 import { timingDriver, driverFinish, timingRow, gapText, deltaText, sectorCardsAt } from "./replay-timing.mjs";
 
+import { gridLaunchAt, positionChange, cooldownOptions } from "./replay-experience.mjs";
+
 const $ = (id) => document.getElementById(id);
 const compoundColours = {
   SOFT: "#f34d58",
@@ -50,7 +52,7 @@ let data = null,
   batteryValues = [],
   time = 0,
   playing = false,
-  speed = 5,
+  speed = 1,
   lastFrame = null;
 let lastPaint = -Infinity,
   state = null,
@@ -66,6 +68,7 @@ const playbackEnd = () =>
     ...[...fieldCars.values()].map((car) => car.cooldown?.end ?? 0),
   );
 let raceHistory = [];
+let launchTime = 0;
 const fieldCars = new Map(),
   fieldFrame = new Map();
 const fieldPoint = (number) => {
@@ -128,7 +131,13 @@ function seek(next) {
 }
 
 function setupSession() {
-  for (const d of data.field?.drivers ?? []) d.finish_s = finishFor(d.number);
+  launchTime = gridLaunchAt(data);
+  for (const d of data.field?.drivers ?? []) {
+    d.finish_s = finishFor(d.number);
+    d.start_position = data.field_map?.drivers.find(m => m.number === d.number)?.grid_position
+      ?? d.events.find(e => e.t <= 0)?.position ?? null;
+  }
+  $('opening-replay').title = `Earlier opening: pit-lane release at 0:00. Grid launch at ${clock(launchTime)}.`;
 
   text("driver-name", data.race.driver.toUpperCase());
   text("driver-team", data.race.team_name.toUpperCase());
@@ -208,7 +217,7 @@ function setupSession() {
   )?.result;
   cooldown = buildCooldown(mapModel, data.race.duration_s, {
     parkFraction: pitParkingFraction(data.pit_order, data.race.car_number, result?.position),
-    roadSeconds: 110,
+    ...cooldownOptions(data.race.car_number),
   });
   text("duration", clock(playbackEnd()));
   $("timeline").max = Math.ceil(playbackEnd() * 20) / 20;
@@ -253,6 +262,7 @@ function setupSession() {
       (p) => start !== undefined && p.t >= start && p.t <= end,
     );
   });
+  time = launchTime;
   const targetLap = Number(new URLSearchParams(location.search).get("lap"));
   if (
     Number.isInteger(targetLap) &&
@@ -276,11 +286,21 @@ function render() {
   const inPit = Boolean(state.pit || postRace?.inPit);
   const pitPhase = pitPhaseAt(data.pits, raceTime);
   const { lap, sector, stint, ageLap, sample, pit } = state;
-  text("lap", lap.lap_number);
+  text('lap-stat-label', postRace ? 'POST-RACE PHASE' : 'RACE LAP');
+  text('lap-clock-label', postRace ? 'COOLDOWN ELAPSED' : 'LAP ELAPSED · APPROX.');
+  text('lap', postRace ? postRace.phase === 'COOLDOWN' ? 'COOLDOWN' : postRace.phase === 'PARKED' ? 'PARKED' : 'PIT RETURN' : lap.lap_number);
+  $('total-laps').hidden = Boolean(postRace);
+  document.querySelector('.driver-strip').dataset.phase = postRace ? 'cooldown' : 'race';
+  const selected = data.field?.drivers.find(d => d.number === data.race.car_number);
+  const change = positionChange(selected?.start_position, postRace ? selected?.result?.position : state.position);
+  text('selected-position-change', `${postRace ? 'GRID → FINISH' : 'GRID → NOW'} · P${selected?.start_position ?? '—'} → P${postRace ? selected?.result?.position : state.position} · ${change.text}`);
+  $('selected-position-change').title = change.label;
   text("sector", postRace ? "—" : `S${sector}`);
   text("position", `P${state.position}`);
-  text("lap-elapsed", clock(raceTime - lap.start_s, true));
+  text("lap-elapsed", clock(postRace ? time - data.race.duration_s : raceTime - lap.start_s, true));
   text("reported-lap-time", clock(lap.lap_time_s, true));
+  text("reported-lap-label", postRace ? "FINAL RACE LAP" : "REPORTED LAP TIME");
+  text("sector-caption", postRace ? `FINAL RACE LAP SPLITS · LAP ${data.race.total_laps}` : "ROLLING SECTOR TIMES / HAMILTON");
   if (document.activeElement !== $("lap-jump"))
     $("lap-jump").value = lap.lap_number;
   text("elapsed", clock(time));
@@ -385,6 +405,7 @@ function render() {
         : "REPLAY PAUSED · Press play or jump to a lap / pit stop",
   );
   if (postRace && time < fieldRaceEnd()) text('load-status', 'HAM COOLDOWN · Other drivers still finishing · Hamilton motion simulated');
+  if (!postRace && time < launchTime) text('load-status', `${playing ? 'OPENING RUNNING' : 'OPENING PAUSED'} · Recorded pit release / grid formation · Grid launch at ${clock(launchTime)}`);
   Array.from($("rpm-lights").children).forEach((el, i) =>
     el.classList.toggle(
       "active",
@@ -533,13 +554,20 @@ function drawMap() {
     Math.min(time, data.race.duration_s),
   );
   const caution = ["sc", "vsc", "red"].includes(mapControl.kind) && time < fieldRaceEnd();
-  $("circuit-alert").hidden = !caution;
+  const cooling = Boolean(postRace);
+  $("circuit-alert").hidden = !caution && !cooling;
   $("circuit")
     .closest(".circuit-stage")
-    .classList.toggle("caution-active", caution);
+    .classList.toggle("caution-active", caution || cooling);
   $("circuit").closest(".circuit-panel").dataset.control = caution
     ? mapControl.kind
-    : "clear";
+    : cooling ? 'cooldown' : "clear";
+  if (cooling) {
+    $('circuit-alert').dataset.kind = 'cooldown';
+    text('circuit-alert-symbol', 'CD');
+    text('circuit-alert-label', postRace.phase === 'PARKED' ? 'COOLDOWN COMPLETE · PARKED' : postRace.phase === 'PIT RETURN' ? 'COOLDOWN · PIT RETURN' : 'COOLDOWN LAP · SIMULATED');
+    text('circuit-alert-detail', `${data.race.total_laps} race laps completed · ${time < fieldRaceEnd() ? 'Others still finishing' : 'Final results locked; map order may differ'}`);
+  }
   if (caution) {
     $("circuit-alert").dataset.kind = mapControl.kind;
     text("circuit-alert-symbol", mapControl.kind.toUpperCase());
@@ -612,12 +640,6 @@ function drawMap() {
       ctx.fillStyle = team.colour;
       ctx.fillRect(p.x - 2, p.y - 6, 4, 3);
     }
-    if (mapModel.pitGarage) {
-      const garage = project(mapModel.pitGarage);
-      ctx.strokeStyle = "#a0c4ff";
-      ctx.lineWidth = 1;
-      ctx.strokeRect(garage.x - 4, garage.y - 4, 8, 8);
-    }
   }
   mapDots = [];
   const field = fieldAt(data.field, time, data.race.duration_s);
@@ -668,7 +690,7 @@ function drawMap() {
     text(
       "map-signal",
       postRace
-        ? "FINISHER PIT RETURN · SIMULATED"
+        ? `${postRace.phase === 'COOLDOWN' ? 'COOLDOWN LAP' : postRace.phase} · SIMULATED`
         : state.pit
           ? "PIT ROUTE · APPROX."
           : phase.phase === "OUT PIT"
@@ -761,6 +783,8 @@ function refreshPlaybackRange() {
 
 async function loadFieldMap() {
   if (fieldLoading || !data?.field_map) return;
+  const preparingInitialField = fieldCars.size === 0;
+  if (preparingInitialField) $('play').disabled = true;
   fieldLoading = true;
   text("field-map-status", `LOADING FIELD ${1 + fieldCars.size}/22`);
   $("field-map-retry").hidden = true;
@@ -835,6 +859,7 @@ async function loadFieldMap() {
   };
   await Promise.all([next(), next(), next()]);
   fieldLoading = false;
+  if (preparingInitialField) $('play').disabled = false;
   refreshPlaybackRange();
   $("field-map-retry").hidden = !fieldFailures.size;
   render();
@@ -895,7 +920,7 @@ function renderPositions() {
       ? context + (conflict ? " · feed updating" : "")
       : conflict
         ? "Source positions updating · duplicate ranks retained"
-        : "All drivers: map + positions. Hamilton: telemetry.",
+        : final ? 'Final positions locked · cooldown map order does not change results' : 'Driver arrows: places gained/lost from starting grid.', 
   );
   $("positions-note").title =
     (context ??
@@ -962,7 +987,14 @@ function renderPositions() {
     code.textContent = row.acronym;
     const team = document.createElement("small");
     team.textContent = row.team;
-    driver.append(code, team);
+    const change = positionChange(row.start_position, row.position, row.status || (retired ? 'DNF' : ''));
+    const gain = document.createElement('span');
+    gain.className = 'position-change';
+    gain.textContent = change.value == null && change.text !== '—' ? '—' : change.text;
+    gain.dataset.direction = change.value > 0 ? 'up' : change.value < 0 ? 'down' : 'same';
+    gain.title = change.label;
+    li.title += ` · ${change.label}`;
+    driver.append(code, gain, team);
     const status = document.createElement("span");
     status.className = "position-status";
     status.textContent = retired
@@ -1144,10 +1176,10 @@ async function load() {
 $("retry").addEventListener("click", load);
 $("play").addEventListener("click", () => {
   if (!data) return;
-  if (time >= playbackEnd()) seek(0);
+  if (time >= playbackEnd()) seek(launchTime);
   setPlaying(!playing);
 });
-$("restart").addEventListener("click", () => seek(0));
+$("restart").addEventListener("click", () => seek(launchTime));
 $("playback-speed").addEventListener("change", (e) => {
   speed = Number(e.target.value);
   lastFrame = null;
@@ -1252,10 +1284,11 @@ function renderTimingDetails(rows, timing) {
     tr.classList.toggle('selected', r.number === 44);
     const phase = r.number === 44 ? postRace?.phase : fieldPoint(r.number)?.phase;
     const status = retiredAt(fieldCars.get(r.number), time) || r.status === 'DNF' ? 'DNF' : phase ?? pitPhaseAt(data.field_map?.drivers.find(d => d.number === r.number)?.pits, time).phase;
-    const values = [r.position ?? '—', r.acronym, a.lap ?? '—', a.completed ? `${clock(a.completed.lap_time_s, true)} · L${a.completed.lap}` : '—', status === 'DNF' ? '—' : gapText(a.interval), status === 'DNF' ? '—' : gapText(a.gap), a.delta == null ? '—' : `${deltaText(a.delta)} / ${a.ahead}`, status];
+    const change = positionChange(r.start_position, r.position, status === 'DNF' ? 'DNF' : r.status);
+    const values = [r.position ?? '—', r.start_position ?? '—', change.text, r.acronym, a.lap ?? '—', a.completed ? `${clock(a.completed.lap_time_s, true)} · L${a.completed.lap}` : '—', status === 'DNF' ? '—' : gapText(a.interval), status === 'DNF' ? '—' : gapText(a.gap), a.delta == null ? '—' : `${deltaText(a.delta)} / ${a.ahead}`, status];
     for (const v of values) { const td = document.createElement('td'); td.textContent = v; tr.append(td); }
-    tr.children[6].classList.toggle('delta-slower', a.delta > 0);
-    tr.children[6].classList.toggle('delta-faster', a.delta < 0);
+    tr.children[8].classList.toggle('delta-slower', a.delta > 0);
+    tr.children[8].classList.toggle('delta-faster', a.delta < 0);
     return tr;
   }));
 }
@@ -1269,3 +1302,5 @@ $('timing-close').addEventListener('click', () => $('timing-details').close());
 $('timing-play').addEventListener('click', () => {
   if (data) { setPlaying(!playing); render(); }
 });
+
+$('opening-replay').addEventListener('click', () => { if (data) seek(0); });

@@ -102,3 +102,8 @@ The wider tower now defaults to car-ahead interval, offers leader gap, and expan
 ## Live timing and pit-team allocation
 
 The expanded timing view now keeps playback running, has its own Play/Pause button and fits all 22 rows without scrolling at the tested desktop sizes. The main tower also fits all 22 rows in its existing dimensions using responsive row spacing/fonts. Dot size is slightly larger on road and in pit lane. Pit stops and final parking use FIA Document 7’s team garage allocation, with schematic map spacing. Retired cars wait for a recorded active SC/VSC before a six-second fade; exact recovery is illustrative. These refinements require no new installation or database import.
+
+
+## Group launch and clearer post-race experience
+
+Default speed is 1×. Playback opens at the recorded later grid launch (390.083 s); the earlier staggered pit release remains on the timeline and Earlier opening button. Field loading finishes before initial Play is enabled. Original-grid position changes are visible in the tower, expanded timing and Hamilton header. Blue cooldown styling, a phase slot and separate clock distinguish post-race movement from counted race laps. Each finisher has a deterministic 98–126-second road return with smooth pace variation and passing, while final classification remains fixed. The small Ferrari garage outline is removed; assigned pit-box routing stays intact.

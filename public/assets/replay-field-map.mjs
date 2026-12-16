@@ -1,3 +1,4 @@
+import { cooldownOptions } from "./replay-experience.mjs";
 import { buildMapModel, mapPositionAt, buildCooldown, cooldownAt, applyOpeningMotion } from "./replay-map.mjs";
 import { indexAt, MAP_GAP_LIMIT as GAP_LIMIT } from "./replay-core.mjs";
 import { parkingFraction, pitBoxFor, pitParkingFraction } from "./replay-context.mjs";
@@ -54,7 +55,7 @@ export function buildFieldCar(snapshot, metadata, reference) {
       mapPositionAt(model, finish)
         ? buildCooldown(model, finish, {
             parkFraction: pitParkingFraction(metadata.pit_order, snapshot.driver_number, metadata.result.position),
-            roadSeconds: 110,
+            ...cooldownOptions(snapshot.driver_number),
           })
         : null,
   };

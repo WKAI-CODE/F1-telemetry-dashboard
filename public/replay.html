@@ -74,14 +74,14 @@
           <span class="car-number" id="car-number">44</span>
           <div>
             <span class="label" id="driver-team">SELECTED DRIVER</span>
-            <h2 id="driver-name">LEWIS HAMILTON</h2>
+            <h2 id="driver-name">LEWIS HAMILTON</h2><small id="selected-position-change" class="selected-position-change">GRID → NOW · —</small>
           </div>
         </div>
         <div class="strip-stat">
           <span class="label">POSITION</span><strong id="position">—</strong>
         </div>
         <div class="strip-stat">
-          <span class="label">LAP</span
+          <span class="label" id="lap-stat-label">RACE LAP</span
           ><strong
             ><span id="lap">—</span><small id="total-laps"> / —</small></strong
           >
@@ -90,7 +90,7 @@
           <span class="label">SECTOR</span><strong id="sector">—</strong>
         </div>
         <div class="strip-stat lap-clock">
-          <span class="label">LAP ELAPSED · APPROX.</span
+          <span class="label" id="lap-clock-label">LAP ELAPSED · APPROX.</span
           ><strong id="lap-elapsed">—</strong>
         </div>
         <span id="track-state" class="track-state">AWAITING DATA</span>
@@ -180,7 +180,7 @@
             <div id="map-tooltip" class="map-tooltip" hidden></div>
             <div class="map-watermark" aria-hidden="true">SIC</div>
           </div>
-          <div class="split-caption label">
+          <div class="split-caption label" id="sector-caption">
             ROLLING SECTOR TIMES / HAMILTON
           </div>
           <div class="sector-grid">
@@ -274,7 +274,7 @@
                 <span class="label">GEAR</span><strong id="gear">—</strong>
               </div>
               <div class="recorded-lap">
-                <span class="label">REPORTED LAP TIME</span
+                <span class="label" id="reported-lap-label">REPORTED LAP TIME</span
                 ><strong id="reported-lap-time">—</strong
                 ><small>Selected lap result</small>
               </div>
@@ -383,13 +383,13 @@
               PLAY</button
             ><label class="sr-only" for="playback-speed">Playback speed</label
             ><select id="playback-speed" disabled>
-              <option value="1">1× speed</option>
+              <option value="1" selected>1× speed</option>
               <option value="2">2× speed</option>
               <option value="3">3× speed</option>
-              <option value="5" selected>5× speed</option>
+              <option value="5">5× speed</option>
               <option value="10">10× speed</option>
               <option value="20">20× speed</option>
-            </select>
+            </select><button id="opening-replay" class="button" type="button">Earlier opening</button>
           </div>
           <button
             id="jump-options"
@@ -443,7 +443,7 @@
     <dialog id="timing-details" aria-labelledby="timing-heading">
       <div class="notes-header"><h2 id="timing-heading">Full-field timing <small id="timing-live-clock">0:00</small></h2><div><button id="timing-play" class="button" type="button">Play</button><button id="timing-close" class="button" type="button">Close</button></div></div>
       <p>Interval is the gap to the car immediately ahead. Lap Δ compares the same completed lap with that car; positive means slower. Missing or outdated timing shows —.</p>
-      <div class="timing-table-scroll"><table class="timing-table"><thead><tr><th>POS</th><th>DRIVER</th><th>LAP</th><th>LAST LAP</th><th>INTERVAL</th><th>TO LEADER</th><th>LAP Δ / AHEAD</th><th>STATE</th></tr></thead><tbody id="timing-body"></tbody></table></div>
+      <div class="timing-table-scroll"><table class="timing-table"><thead><tr><th>POS</th><th>GRID</th><th>Δ POS</th><th>DRIVER</th><th>LAP</th><th>LAST LAP</th><th>INTERVAL</th><th>TO LEADER</th><th>LAP Δ / AHEAD</th><th>STATE</th></tr></thead><tbody id="timing-body"></tbody></table></div>
       <p id="timing-quality">Recorded intervals; lap crossing times use approximate UTC alignment. Live sector counters and map corrections are calculated.</p>
     </dialog>
     <dialog id="data-notes" aria-labelledby="notes-heading">
@@ -504,6 +504,7 @@
         extra animation; Hamilton’s results and tyre age stay fixed and the battery
         illustration holds at its finish value.
       </p>
+      <p>The recording begins with staggered pit-lane departures. The replay opens at the later grid launch around 6:30; Earlier opening and the timeline retain the earlier data. Cars receiving pit service remain stopped. Grid-change arrows compare the original grid with recorded current/final positions. Cooldown pace and passing are simulated; final race classification stays locked.</p>
       <h3>Sepang 2026 team pit boxes</h3>
       <p>Official garage allocation, arranged with the FIA fast-lane chevrons. Team markers use schematic spacing on this map; this is not surveyed pit-box GPS.</p>
       <ol id="pit-order-list"></ol>

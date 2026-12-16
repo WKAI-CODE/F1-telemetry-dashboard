@@ -703,6 +703,9 @@ export function buildCooldown(model, raceEnd, options = {}) {
     initialSpeed,
     roadSpeed,
     rampSeconds,
+    paceAmplitude: clamp(options.paceAmplitude ?? 0, 0, 0.2),
+    pacePhase: options.pacePhase ?? 0,
+    paceCycles: options.paceCycles ?? 1,
     parkAlong,
     pitSeconds,
     pitInitialSlope,
@@ -718,6 +721,7 @@ export function cooldownAt(model, cooldown, time) {
     return {
       phase: "COOLDOWN",
       inPit: false,
+      roadFraction: cooldownRoadDistance(cooldown, elapsed) / cooldown.roadDistance,
       ...pointOnTrack(
         model.track,
         model.distances,
@@ -796,7 +800,16 @@ function cooldownRoadDistance(c, elapsed) {
   if (!c.rampSeconds) return c.roadDistance * elapsed / c.roadSeconds;
   const u = clamp(elapsed / c.rampSeconds, 0, 1);
   if (elapsed < c.rampSeconds) return c.initialSpeed * elapsed + (c.roadSpeed - c.initialSpeed) * c.rampSeconds * (u ** 3 - 0.5 * u ** 4);
-  return (c.initialSpeed + c.roadSpeed) * c.rampSeconds / 2 + c.roadSpeed * (elapsed - c.rampSeconds);
+  const remainingTime = c.roadSeconds - c.rampSeconds;
+  const fraction = clamp((elapsed - c.rampSeconds) / remainingTime, 0, 1);
+  // This displacement perturbation has zero value and slope at either join.
+  // Its derivative is bounded so cars always keep moving forwards.
+  const cycles = c.paceCycles ?? 1, amplitude = c.paceAmplitude ?? 0;
+  const variation = amplitude * Math.sin(Math.PI * fraction) ** 2
+    * Math.sin(2 * Math.PI * cycles * fraction + (c.pacePhase ?? 0))
+    / (2 * Math.PI * cycles + Math.PI);
+  return (c.initialSpeed + c.roadSpeed) * c.rampSeconds / 2
+    + c.roadSpeed * remainingTime * (fraction + variation);
 }
 
 export function pitPointAt(model, fraction) {

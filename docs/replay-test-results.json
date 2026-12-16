@@ -36,7 +36,10 @@
     "retirement_display": "stopped cars wait for recorded SC/VSC, fade 6s then disappear; rewind verified",
     "circuit_caution_banner": "SC/VSC banner and track highlight with clear reset passed",
     "driver_labels": "smaller team-coloured circles, pit scaling, retirement shrink and toggle passed",
-    "extra_playback_speeds": "2x and 3x advancement passed",
+    "extra_playback_speeds": "1x default; 2x and 3x advancement passed",
+    "grid_launch_opening": "default and restart at 390.083s; earlier pit release accessible; full field ready before Play",
+    "position_change": "grid/current/final comparison in tower, expanded view and selected header passed",
+    "cooldown_phase": "blue map banner, phase replaces race-lap counter, final classification remains fixed",
     "top_sensor_strip": "passed",
     "large_brake_state": "on and unavailable passed",
     "car_art_loaded": "passed",
@@ -93,13 +96,24 @@
     "separate_schematic_parking_positions": true,
     "global_end_waits_for_last_finisher": true,
     "own_driver_finish_required": true,
-    "road_seconds": 110,
+    "road_seconds": null,
     "pit_seconds_range": [
       10,
       22
     ],
     "initial_pace_eases_to_cooldown": true,
-    "late_finisher_recorded_tail": true
+    "late_finisher_recorded_tail": true,
+    "road_seconds_range": [
+      98,
+      126
+    ],
+    "per_driver_deterministic_pace_variation": true,
+    "smooth_positive_motion": true,
+    "simulated_passing_does_not_reorder_final_results": true,
+    "phase_replaces_race_lap_count": true,
+    "cooldown_elapsed_clock": true,
+    "blue_cooldown_banner": true,
+    "final_race_splits_explicit": true
   },
   "field_map_checks": {
     "additional_drivers": 21,
@@ -125,7 +139,7 @@
     "sc_return_control_line_context": true
   },
   "logic_tests": {
-    "passed": 40,
+    "passed": 44,
     "failed": 0
   },
   "driver_label_checks": {
@@ -242,5 +256,25 @@
     "expanded_playback_continues": true,
     "expanded_play_pause_button": true,
     "mobile_table_horizontal_scroll_retained_for_readability": true
+  },
+  "opening_checks": {
+    "default_speed": 1,
+    "default_grid_launch_s": 390.083,
+    "heuristic_quality": "first positive-speed Hamilton sample after sustained lap-2 grid stop; not certified lights-out timestamp",
+    "earlier_pit_release_accessible": true,
+    "recorded_pit_stops_preserved": true,
+    "play_waits_for_initial_field_preparation": true,
+    "restart_uses_grid_launch": true
+  },
+  "position_change_checks": {
+    "original_grid_source": "reviewed field-map manifest",
+    "tower_current_final": true,
+    "expanded_grid_and_delta_columns": true,
+    "selected_header_grid_to_finish": true,
+    "dnf_not_numeric_gain": true
+  },
+  "visual_feedback_checks": {
+    "ferrari_outline_garage_square_removed": true,
+    "team_allocation_ticks_retained": true
   }
 }

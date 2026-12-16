@@ -95,3 +95,10 @@ DNF recovery display uses the stationary confirmation followed by recorded SC/VS
 `pit-order-11731.json` records the eleven team garage groups from FIA Document 7 (01 October 2026), page 3, reviewed on 16 December. It includes the original FIA URL, API-host retrieval URL, PDF response SHA256, source version, team/drivers, garage numbers and a schematic normalized route fraction. The allocation strip follows its printed FAST LANE chevrons from Cadillac toward McLaren. The table and interpretation are documented in [pit-order-2026.md](../docs/pit-order-2026.md).
 
 An observed stationary plateau within a recorded pit visit is mapped to the assigned team fraction, with monotone approach/departure and original times. No service stop is inserted if no plateau is observed. Post-race returns park within the team’s area with small teammate offsets. Garage assignment is researched; precise box coordinates, normalized spacing and post-race parking are schematic. The PHP layer only attaches a snapshot matching the imported session and exact UTC origin. No database re-import or live runtime API request is required.
+
+
+## Opening view and cooldown pace
+
+The source’s first minute is a staggered pit-lane release. The default viewing point is now the later grid launch at 390.083 replay seconds (Hamilton’s first positive-speed sample after a long zero-speed period in lap 2), not a shifted or rewritten UTC origin. Earlier data remains accessible. This viewing point is approximate, not a certified lights-out timestamp; pit-service stops remain recorded.
+
+Position-change arrows subtract the current/final rank from the original grid position in the reviewed manifest. DNF/DNS/DSQ outcomes remain explicit. No final rank is derived from cooldown coordinates. Cooldown durations and local pace variations are deterministic simulations keyed by driver number, not recovered post-race telemetry. Source samples, timestamps, classifications and database rows are unchanged.
