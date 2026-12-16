@@ -1,5 +1,5 @@
-import { buildMapModel, mapPositionAt, buildCooldown } from "./replay-map.mjs";
-import { indexAt, GAP_LIMIT } from "./replay-core.mjs";
+import { buildMapModel, mapPositionAt, buildCooldown, cooldownAt, applyOpeningMotion } from "./replay-map.mjs";
+import { indexAt, MAP_GAP_LIMIT as GAP_LIMIT } from "./replay-core.mjs";
 import { parkingFraction } from "./replay-context.mjs";
 
 /** All drivers share the same track and UTC origin; only their own points move them. */
@@ -35,8 +35,11 @@ export function buildFieldCar(snapshot, metadata, reference) {
     },
     reference,
   );
+  if (metadata.opening_motion?.driver_number === snapshot.driver_number) applyOpeningMotion(model, metadata.opening_motion);
+  const finish = metadata.finish_s ?? metadata.race_end_s;
   return {
     number: snapshot.driver_number,
+    finish_s: finish,
     model,
     pits: metadata.pits,
     retirement: model.locations.at(-1)?.unavailable
@@ -47,10 +50,10 @@ export function buildFieldCar(snapshot, metadata, reference) {
       !metadata.result.dnf &&
       !metadata.result.dns &&
       !metadata.result.dsq &&
-      mapPositionAt(model, metadata.race_end_s)
-        ? buildCooldown(model, metadata.race_end_s, {
+      mapPositionAt(model, finish)
+        ? buildCooldown(model, finish, {
             parkFraction: parkingFraction(metadata.result.position),
-            roadSeconds: 180 + ((metadata.result.position ?? 1) - 1) * 1.5,
+            roadSeconds: 110,
           })
         : null,
   };
@@ -58,14 +61,20 @@ export function buildFieldCar(snapshot, metadata, reference) {
 
 export function fieldCarAt(car, t) {
   if (!car || retiredAt(car, t)) return null;
-  const point = mapPositionAt(car.model, t);
+  const returning = car.cooldown && cooldownAt(car.model, car.cooldown, t);
+  if (returning) return { ...returning, number: car.number };
+  const point = car.retirement && t >= car.retirement.stationary_from_s
+    ? mapPositionAt(car.model, car.retirement.stationary_from_s)
+    : mapPositionAt(car.model, t);
   if (!point) return null;
   return {
     ...point,
     number: car.number,
     inPit: car.pits.some((p) => t >= p.entry_s && t < p.exit_s),
+    retirementScale: car.retirement && t >= car.retirement.stationary_from_s
+      ? 1 - 0.65 * Math.max(0, Math.min(1, (t - car.retirement.stationary_from_s - 4) / 4)) : 1,
     stopped:
-      t > 60 &&
+      car.retirement && t >= car.retirement.stationary_from_s || t > 60 &&
       t -
         (car.model.locations[Math.max(0, indexAt(car.model.locations, t))]
           ?.stationary_since ?? t) >=

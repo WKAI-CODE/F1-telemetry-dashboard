@@ -1,4 +1,4 @@
-import { GAP_LIMIT, indexAt, locationAt, clamp } from "./replay-core.mjs";
+import { MAP_GAP_LIMIT as GAP_LIMIT, indexAt, locationAt, clamp } from "./replay-core.mjs";
 
 /** Closest point on a polyline, including points between feed samples. */
 export function nearestOnPath(point, path, withDistance = false) {
@@ -589,8 +589,19 @@ function smoothTrackProgress(rows, track, distances, opening, extent) {
 export function mapPositionAt(model, t) {
   const sourceIndex = indexAt(model.locations, t),
     current = model.locations[sourceIndex];
-  if (current?.unavailable) return null;
-  let point = locationAt(model.locations, t);
+  if (current?.unavailable || current && t - current.t > GAP_LIMIT) {
+    let i = sourceIndex;
+    while (i >= 0 && model.locations[i].unavailable) i--;
+    const last = model.locations[i];
+    if (last && t - last.t <= 10) return { ...last, feedHeld: true, interpolated: false };
+    return null;
+  }
+  const next = model.locations[sourceIndex + 1];
+  let point = current && t - current.t <= GAP_LIMIT ? { ...current, interpolated: false } : null;
+  if (point && next && !next.unavailable && next.t - current.t <= GAP_LIMIT) {
+    const f = clamp((t - current.t) / (next.t - current.t), 0, 1);
+    point = { ...point, x: current.x + (next.x - current.x) * f, y: current.y + (next.y - current.y) * f, interpolated: f > 0 };
+  }
   const first = model.locations[0];
   if (
     !point &&
@@ -650,7 +661,7 @@ export function buildCooldown(model, raceEnd, options = {}) {
   const total = model.distances.at(-1);
   let roadDistance = (((entryAlong - startAlong) % total) + total) % total;
   if (roadDistance < total * 0.6) roadDistance += total;
-  const roadSeconds = options.roadSeconds ?? 180;
+  const roadSeconds = options.roadSeconds ?? 110;
   const parkAlong =
     options.parkFraction != null
       ? model.pitDistances.at(-1) * options.parkFraction
@@ -659,17 +670,27 @@ export function buildCooldown(model, raceEnd, options = {}) {
           model.pitRoute,
           true,
         )?.along ?? 0);
-  const pitSeconds = Math.max(
-    25,
-    (3 * parkAlong) / (roadDistance / roadSeconds),
-  );
+  const earlier = mapPositionAt(model, raceEnd - 1),
+    earlierAlong = earlier ? nearestOnPath(earlier, model.track, true).along : startAlong,
+    observedStep = ((startAlong - earlierAlong + total * 1.5) % total) - total / 2,
+    meanSpeed = roadDistance / roadSeconds,
+    initialSpeed = clamp(observedStep, meanSpeed, meanSpeed * 2.3),
+    rampSeconds = 8,
+    roadSpeed = (roadDistance - initialSpeed * rampSeconds / 2) / (roadSeconds - rampSeconds / 2);
+  const pitSeconds = Math.max(10, Math.min(22, (2 * parkAlong) / roadSpeed));
+  // Cubic distance starts at road speed and eases continuously to rest.
+  const pitInitialSlope = Math.min(2.9, roadSpeed * pitSeconds / (parkAlong || 1));
   return {
     raceEnd,
     startAlong,
     roadDistance,
     roadSeconds,
+    initialSpeed,
+    roadSpeed,
+    rampSeconds,
     parkAlong,
     pitSeconds,
+    pitInitialSlope,
     duration: roadSeconds + pitSeconds,
     end: raceEnd + roadSeconds + pitSeconds,
   };
@@ -686,7 +707,7 @@ export function cooldownAt(model, cooldown, time) {
         model.track,
         model.distances,
         cooldown.startAlong +
-          (cooldown.roadDistance * elapsed) / cooldown.roadSeconds,
+          cooldownRoadDistance(cooldown, elapsed),
       ),
     };
   const parked = time >= cooldown.end;
@@ -699,8 +720,66 @@ export function cooldownAt(model, cooldown, time) {
     ...pointOnTrack(
       model.pitRoute,
       model.pitDistances,
-      cooldown.parkAlong * (1 - (1 - u) ** 3),
+      cooldown.parkAlong * ((cooldown.pitInitialSlope ?? 3) * u + (3 - 2 * (cooldown.pitInitialSlope ?? 3)) * u * u + ((cooldown.pitInitialSlope ?? 3) - 2) * u * u * u),
       false,
     ),
   };
+}
+
+export function trackPointAt(model, along) {
+  return pointOnTrack(model.track, model.distances, along);
+}
+
+/** Reviewed speed-based correction for the corrupt Lawson opening-grid trace. */
+export function applyOpeningMotion(model, profile) {
+  if (!profile?.samples?.length) return model;
+  const speed = profile.samples.map(([t, v]) => ({ t, v, distance: 0 }));
+  for (let i = 1; i < speed.length; i++) speed[i].distance = speed[i - 1].distance + (speed[i].t - speed[i - 1].t) * (speed[i].v + speed[i - 1].v) / 7.2;
+  const distanceAt = t => {
+    const i = Math.max(0, indexAt(speed, t)), a = speed[i], b = speed[i + 1];
+    return a.distance + (b ? clamp((t - a.t) / (b.t - a.t), 0, 1) * (b.distance - a.distance) : 0);
+  };
+  const total = model.distances.at(-1), anchorDistance = distanceAt(profile.stop_anchor_s),
+    start = mapPositionAt(model, profile.start_s), end = mapPositionAt(model, profile.end_s),
+    startAlong = nearestOnPath(start, model.track, true).along,
+    endAlong = nearestOnPath(end, model.track, true).along;
+  const difference = (a, b) => ((a - b + total * 1.5) % total) - total / 2;
+  const alongAt = t => {
+    let along = -model.opening.backOffset + (distanceAt(t) - anchorDistance) * total / 5543;
+    if (t < profile.start_s + 6) along += difference(startAlong, -model.opening.backOffset + (distanceAt(profile.start_s) - anchorDistance) * total / 5543) * (1 - ease((t - profile.start_s) / 6));
+    if (t > profile.end_s - 6) along += difference(endAlong, -model.opening.backOffset + (distanceAt(profile.end_s) - anchorDistance) * total / 5543) * ease((t - profile.end_s + 6) / 6);
+    return ((along % total) + total) % total;
+  };
+  const initialEnd = profile.initial_end_s ?? 0;
+  const initialJoin = initialEnd ? mapPositionAt(model, initialEnd) : null;
+  const initialJoinAlong = initialJoin ? nearestOnPath(initialJoin, model.track, true).along : 0;
+  const initialAlong = t => {
+    let along = -model.opening.backOffset + (distanceAt(t) - distanceAt(0)) * total / 5543;
+    if (t > initialEnd - 6) {
+      const expectedEnd = -model.opening.backOffset + (distanceAt(initialEnd) - distanceAt(0)) * total / 5543;
+      along += difference(initialJoinAlong, expectedEnd) * ease((t - initialEnd + 6) / 6);
+    }
+    return ((along % total) + total) % total;
+  };
+  const rows = model.locations.filter(p => (p.t < profile.start_s || p.t > profile.end_s) && (!initialEnd || p.t > initialEnd));
+  if (initialEnd) for (const row of [{t:0}, ...speed.filter(p=>p.t>0 && p.t<initialEnd), {t:initialEnd}]) {
+    const along = initialAlong(row.t);
+    rows.push({t:row.t, ...trackPointAt(model, along), trackAlong:along, motionEstimated:true, stationary_since: row.t < 27 ? 0 : row.t });
+  }
+  for (const row of [{ t: profile.start_s }, ...speed.filter(p => p.t > profile.start_s && p.t < profile.end_s), { t: profile.end_s }]) {
+    const along = alongAt(row.t);
+    rows.push({ t: row.t, ...trackPointAt(model, along), trackAlong: along, motionEstimated: true,
+      stationary_since: row.t >= profile.stop_anchor_s && row.t < 390.2 ? profile.stop_anchor_s : row.t });
+  }
+  rows.sort((a, b) => a.t - b.t);
+  model.locations = rows;
+  model.openingCorrection = { start: profile.start_s, end: profile.end_s, quality: profile.quality };
+  return model;
+}
+
+function cooldownRoadDistance(c, elapsed) {
+  if (!c.rampSeconds) return c.roadDistance * elapsed / c.roadSeconds;
+  const u = clamp(elapsed / c.rampSeconds, 0, 1);
+  if (elapsed < c.rampSeconds) return c.initialSpeed * elapsed + (c.roadSpeed - c.initialSpeed) * c.rampSeconds * (u ** 3 - 0.5 * u ** 4);
+  return (c.initialSpeed + c.roadSpeed) * c.rampSeconds / 2 + c.roadSpeed * (elapsed - c.rampSeconds);
 }

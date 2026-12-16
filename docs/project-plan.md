@@ -91,4 +91,9 @@ Driver acronyms appear inside team-coloured circles at the calculated car positi
 
 ## Latest field and weather refinement
 
-Added matching circular acronym markers, eight-second OUT PIT badges and recorded track/air temperature, wind, pressure and humidity in the header. Invalid coordinate spans are unavailable rather than creating fast circuit sweeps; valid movement uses bounded smoothing and circular start-line alignment. All 19 finishers now have explicitly simulated cooldown and pit-return paths with separate schematic parking positions. Retired cars remain excluded. The original learning page and database import are unchanged.
+Added matching circular acronym markers, eight-second OUT PIT badges and recorded track/air temperature, wind, pressure and humidity in a prominent conditions strip. Invalid coordinate spans are unavailable rather than creating fast circuit sweeps; valid movement uses bounded smoothing and circular start-line alignment. All 19 finishers now start their explicitly simulated cooldown and pit-return paths only at their own final-lap boundary with separate schematic parking positions. Retired cars remain excluded. The original learning page and database import are unchanged.
+
+
+## Timing and motion refinement
+
+The wider tower now defaults to car-ahead interval, offers leader gap, and expands to a full timing table with last completed lap and same-lap pace difference. Rolling sector counters reset each sector when it starts, lock recorded splits at completion and retain previous later-sector values. The weather strip is larger and easier to notice. Smaller map markers scale down in pit lane; confirmed retirees stop and shrink before DNF removal. Short retained-feed gaps interpolate without blinking. Lawson’s reviewed opening approach/departure uses recorded speed with calculated grid alignment. Each finisher keeps racing until its own boundary, then has a faster, eased simulated return. No database re-import is required.

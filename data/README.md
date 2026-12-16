@@ -30,7 +30,7 @@ The browser derives an active state from recorded messages: track clear, local/t
 
 ## Full-field map snapshots
 
-`field-map-11731.json` is the clock-matched manifest for all 22 drivers and 73 pit visits. Hamilton continues using the original 24,404 database location samples and reviewed pit windows. `locations-11731/<driver>.json` supplies the other 21 drivers: 512,757 captured location rows reduced to 150,129 retained recorded points, about 3.1 MB in total. No coordinate is resampled in the files. Each `[elapsed_ms,x,y]` triple is an exact source sample; samples are retained at least 0.75 seconds apart, plus the final point. Runtime interpolation and circuit/pit alignment are calculated display estimates. The 1.5-second freshness/gap rule remains in force.
+`field-map-11731.json` is the clock-matched manifest for all 22 drivers and 73 pit visits. Hamilton continues using the original 24,404 database location samples and reviewed pit windows. `locations-11731/<driver>.json` supplies the other 21 drivers: 512,757 captured location rows reduced to 150,129 original retained recorded points (plus the 239-point finish tail described below), about 3.1 MB in total. No coordinate is resampled in the files. Each `[elapsed_ms,x,y]` triple is an exact source sample; samples are retained at least 0.75 seconds apart, plus the final point. Runtime interpolation and circuit/pit alignment are calculated display estimates. Map display interpolation allows valid retained gaps up to 2.5 seconds; recorded telemetry keeps the 1.5-second freshness rule.
 
 Sources are the OpenF1 `location` and `pit` endpoints for session 11731. Each driver snapshot includes its exact filtered request URL, captured-response SHA256, source row count, and shared origin. The manifest includes snapshot-file hashes. Browser/API validation compares every retained point against the raw response. Field data is rejected if its session, driver or exact UTC origin differs from the main replay.
 
@@ -38,7 +38,7 @@ For other drivers, pit windows are **derived estimates**: the captured `pit.date
 
 The read-only `public/api/field-map.php?driver=<number>` endpoint streams a whitelisted snapshot, separate from Hamilton's main replay JSON. It rejects invalid drivers/methods. Loading three snapshots at a time and preparing geometry in a module worker keeps Hamilton playback usable during field loading. A failed driver snapshot can be retried independently. Names are optional, and hovering a dot or focusing a tower row identifies the car while Hamilton telemetry stays selected.
 
-All 19 classified finishers now have explicitly simulated cooldown/pit-return paths after the recorded finish. Their starting points come from their last usable mapped locations; animation durations and separate parking spots are invented. DNF drivers remain excluded. Recorded arrays are unchanged.
+All 19 classified finishers now have explicitly simulated cooldown/pit-return paths after their own final-lap boundary. Their starting points come from their last usable mapped locations; animation durations and separate parking spots are invented. DNF drivers remain excluded. Recorded arrays are unchanged.
 
 Optional developer regeneration (Python standard library only):
 
@@ -70,6 +70,19 @@ Track/air temperature uses °C, wind speed m/s, wind direction degrees, pressure
 
 ## Display quality and pit exits
 
-Raw retained samples remain exact source points, including invalid coordinates. Runtime display preparation rejects locations far outside both circuit and pit-route geometry, prevents interpolation through invalid spans, uses the shortest opening offset around the circuit wrap, and applies a bounded local fit to valid on-track spans. See [motion-review.md](../docs/motion-review.md). This changes calculated display positions, not raw feed data.
+Raw retained samples remain exact source points, including invalid coordinates. Runtime display preparation rejects locations far outside both circuit and pit-route geometry, prevents interpolation through invalid spans, uses the shortest opening offset around the circuit wrap, and applies a bounded local fit to valid on-track spans. Lawson’s reviewed corrupt opening periods also use his recorded speed and an illustrative grid anchor. See [motion-review.md](../docs/motion-review.md). This changes calculated display positions, not raw feed data.
 
 OUT PIT lasts eight replay seconds after each pit exit and is a UI indication, not a new official feed state. Hamilton uses reviewed pit bounds; the other drivers retain the derived approximate windows described above.
+
+
+## Field timing and individual finishes (16 December update)
+
+`timing-11731.json` packages 21,448 interval observations and 1,145 lap rows for all 22 drivers. Source URLs/hashes are included: `intervals?session_key=11731` (captured 16 December) and the previously captured `laps?session_key=11731`. It retains source interval/gap values, including +1 LAP strings and nulls. Provider definitions: https://openf1.org/docs/#intervals and https://openf1.org/docs/#laps.
+
+Each compact interval row is `[elapsed_s, interval, gap_to_leader, ahead_number_at_observation, leader_number_at_observation]`. The final two fields are calculated from the position events at that observation; ambiguity stays null. The UI accepts observations up to 30 seconds old only when the inferred neighbour/leader still matches the displayed unique order. It does not derive race gaps from map geometry. Lap Δ compares the same numbered completed lap against the car ahead; future lap results are hidden.
+
+Finisher times are approximate `date_start + lap_duration` for lap 55, with Hamilton’s reviewed database boundary retained. Three DNF drivers have no finish-return time. The later finishers require additional real location coverage beyond Hamilton’s original cutoff. A shared captured location response from 10:20:22.100Z to 10:20:48Z supplies 239 additional retained exact source points, with no original points removed. Each changed snapshot and the manifest include tail source/hash/counts; per-file SHA256 and retained row counts are updated. Total additional-driver retained points: 150,368. Original capture counts remain labelled as original source rows.
+
+`opening-motion-30.json` stores Lawson’s recorded opening speed profile from the clock-matched `car_data` endpoint, source URL and response hash. Its grid-approach/departure display is calculated, not another physical location feed. This corrects his corrupt opening coordinate spans without inventing measured telemetry. See [motion-review.md](../docs/motion-review.md).
+
+DNF display now stages a stationary full-size dot for four seconds, a four-second shrink, then removal/DNF at the same documented eight-second estimate. This is retrospective animation, not a live official retirement announcement.

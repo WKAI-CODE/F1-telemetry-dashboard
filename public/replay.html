@@ -16,17 +16,6 @@
           >44</span
         ><span class="brand-caption">TELEMETRY REPLAY</span></a
       >
-      <div
-        class="weather-strip"
-        id="weather-strip"
-        aria-label="Recorded circuit weather"
-      >
-        <span><small>TRACK</small><b id="weather-track">—</b></span>
-        <span><small>AIR</small><b id="weather-air">—</b></span>
-        <span><small>WIND</small><b id="weather-wind">—</b></span>
-        <span><small>PRESSURE</small><b id="weather-pressure">—</b></span>
-        <span><small>HUMIDITY</small><b id="weather-humidity">—</b></span>
-      </div>
       <div class="top-right">
         <button id="notes-open" class="header-button" type="button">
           Data notes
@@ -107,6 +96,19 @@
         <span id="track-state" class="track-state">AWAITING DATA</span>
       </div>
 
+      <div
+        class="weather-strip"
+        id="weather-strip"
+        aria-label="Recorded circuit weather"
+      >
+        <span class="weather-title">CIRCUIT<br />CONDITIONS</span>
+        <span><small>TRACK</small><b id="weather-track">—</b></span>
+        <span><small>AIR</small><b id="weather-air">—</b></span>
+        <span><small>WIND</small><b id="weather-wind">—</b></span>
+        <span><small>PRESSURE</small><b id="weather-pressure">—</b></span>
+        <span><small>HUMIDITY</small><b id="weather-humidity">—</b></span>
+      </div>
+
       <div class="workspace">
         <aside
           class="panel positions-panel"
@@ -115,11 +117,11 @@
         >
           <div class="panel-header">
             <h2 id="positions-heading">RACE POSITIONS</h2>
-            <span class="small-tag" id="field-count">—</span>
+            <span class="small-tag" id="field-count">—</span><button id="timing-open" class="header-button" type="button">Expand ↗</button>
           </div>
           <div class="positions-subtitle">
             <span id="positions-scope">RECORDED POSITION FEED</span
-            ><span>HAM telemetry selected</span>
+            ><label for="gap-mode" class="sr-only">Timing tower gap</label><select id="gap-mode"><option value="interval">INTERVAL</option><option value="gap">TO LEADER</option></select>
           </div>
           <div
             class="positions-scroll"
@@ -179,7 +181,7 @@
             <div class="map-watermark" aria-hidden="true">SIC</div>
           </div>
           <div class="split-caption label">
-            REPORTED LAP RESULTS / SELECTED LAP
+            ROLLING SECTOR TIMES / HAMILTON
           </div>
           <div class="sector-grid">
             <div>
@@ -189,7 +191,7 @@
             </div>
             <div>
               <span class="label"><i class="sector-key s2"></i> SECTOR 2</span
-              ><strong id="s2">—</strong><small>Reported split</small>
+              ><strong id="s2">—</strong><small id="s2-note">Awaiting sector</small>
             </div>
             <div>
               <span class="label"><i class="sector-key s3"></i> SECTOR 3</span
@@ -438,6 +440,12 @@
         <span class="keyboard-hint">SPACE · PLAY / PAUSE</span>
       </footer>
     </main>
+    <dialog id="timing-details" aria-labelledby="timing-heading">
+      <div class="notes-header"><h2 id="timing-heading">Full-field timing</h2><button id="timing-close" class="button" type="button">Close</button></div>
+      <p>Interval is the gap to the car immediately ahead. Lap Δ compares the same completed lap with that car; positive means slower. Missing or outdated timing shows —.</p>
+      <div class="timing-table-scroll"><table class="timing-table"><thead><tr><th>POS</th><th>DRIVER</th><th>LAP</th><th>LAST LAP</th><th>INTERVAL</th><th>TO LEADER</th><th>LAP Δ / AHEAD</th><th>STATE</th></tr></thead><tbody id="timing-body"></tbody></table></div>
+      <p id="timing-quality">Recorded intervals; lap crossing times use approximate UTC alignment. Live sector counters and map corrections are calculated.</p>
+    </dialog>
     <dialog id="data-notes" aria-labelledby="notes-heading">
       <div class="notes-header">
         <h2 id="notes-heading">Data & simulation notes</h2>
@@ -452,8 +460,7 @@
         grid placement is illustrative: the dot begins behind the display start
         marker, holds while stationary and eases into the aligned feed over 25
         seconds after movement starts. Raw coordinates and the replay clock stay
-        unchanged; this is not surveyed GPS. Sector cards show the selected
-        lap’s reported results, including results later in that lap. Lap 1
+        unchanged; this is not surveyed GPS. Sector cards run the active sector timer, lock each completed split, and retain the previous lap’s later splits until those sectors start again. Lap 1
         sector 1 is provider-only; the unavailable lap 2 sector 3 remainder is
         labelled calculated. Position comes from position events. Tyre age is
         the selected stint’s reported lap-end usage, not measured wear. The
@@ -485,19 +492,17 @@
         race positions; race control may also authorise unlapping. The timing
         order is retained, rather than frozen or treated as a log of overtakes.
         Full-field dots use thinned approximate location samples on a shared
-        clock. Their visual order is not an overtaking judgement. Grid anchors
-        are illustrative, gaps stay unavailable. Confirmed final DNF results
+        clock. Their visual order is not an overtaking judgement. Grid anchors are illustrative. Short map gaps up to 2.5 seconds interpolate; longer gaps briefly hold a marked last position. Confirmed final DNF results
         gate retirement markers; the removal time is estimated from the final
-        stationary trace plus eight seconds, not an official retirement time.
+        stationary trace plus eight seconds (four stopped, then four shrinking), not an official retirement time.
         Temporary stops are not treated as DNF. Driver labels never change dot
         coordinates. The amber circuit overlay shows SC/VSC status, not a
-        measured physical safety-car position. Gaps stay unavailable, and only
-        Hamilton has a simulated post-race cooldown. Brake is an on/off signal,
+        measured physical safety-car position. All 19 finishers begin simulated cooldowns only after their own recorded final-lap boundary. Brake is an on/off signal,
         not pressure. Pit-lane geometry and motion remain schematic display
         alignment. After the recorded finish, a simulated cooldown follows the
         circuit once, enters the pit lane and parks. It is not a recorded 56th
         race lap. Speed, RPM, gear and controls show unavailable during this
-        extra animation; race results and tyre age stay fixed and the battery
+        extra animation; Hamilton’s results and tyre age stay fixed and the battery
         illustration holds at its finish value.
       </p>
     </dialog>

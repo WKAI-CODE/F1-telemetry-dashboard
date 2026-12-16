@@ -27,12 +27,15 @@
     "all_driver_map": "22 independent dots, team colours/names, source clock and isolated map retry passed",
     "safety_car_context": "pit badges, authorised unlapping and stopped-car context passed",
     "finish_summary": "P3/55 laps/2 stops and Replay again passed",
-    "weather_panel": "recorded values/units and screen fit passed",
+    "weather_panel": "larger main-panel strip, recorded values/units and screen fit passed",
+    "rolling_sectors": "running timers, boundary reset and calculated previous split passed",
+    "expanded_timing": "interval and leader gap mode, 22 detail rows and last completed lap passed",
+    "independent_finish": "Perez keeps racing after Hamilton finishes; own lap boundaries passed",
     "out_pit_badge": "Hamilton and field exit status passed",
     "fleet_cooldown": "19 finishers return/park; 3 DNF excluded; resume and restart passed",
     "retirement_display": "DNF estimates hide 3 dots; temporary grid waits and backward seeking verified",
     "circuit_caution_banner": "SC/VSC banner and track highlight with clear reset passed",
-    "driver_labels": "team-coloured acronym circles at car coordinates and toggle passed",
+    "driver_labels": "smaller team-coloured circles, pit scaling, retirement shrink and toggle passed",
     "extra_playback_speeds": "2x and 3x advancement passed",
     "top_sensor_strip": "passed",
     "large_brake_state": "on and unavailable passed",
@@ -41,7 +44,7 @@
     "javascript_errors": [],
     "essential_readings_unclipped": "passed"
   },
-  "response_bytes": 3015632,
+  "response_bytes": 3733967,
   "windows_tested_by_agent": false,
   "source_field_drivers": 22,
   "source_field_position_events": 880,
@@ -69,16 +72,12 @@
     "shortest_circular_opening_correction": true,
     "bounded_local_fit_seconds_either_side": 1.1,
     "all_22_streams_audited": true,
-    "lawson_intervals_over_450_kmh_implied": 0,
-    "other_implied_speed_outliers": [
-      {
-        "driver": 27,
-        "start_s": 57.181,
-        "end_s": 58.081,
-        "implied_kmh": 458,
-        "quality": "coordinate/timestamp diagnostic, not measured speed"
-      }
-    ]
+    "map_gap_limit_seconds": 2.5,
+    "telemetry_gap_limit_seconds": 1.5,
+    "shared_short_gaps_per_retained_stream": 34,
+    "short_gap_interiors_all_drivers_tested": true,
+    "lawson_initial_and_lap2_speed_based_correction": true,
+    "lawson_grid_wait_stationary_and_restart_continuous": true
   },
   "post_race_animation_checks": {
     "explicitly_simulated": true,
@@ -92,13 +91,21 @@
     "dnf_excluded": 3,
     "independent_continuous_returns": true,
     "separate_schematic_parking_positions": true,
-    "global_end_waits_for_last_finisher": true
+    "global_end_waits_for_last_finisher": true,
+    "own_driver_finish_required": true,
+    "road_seconds": 110,
+    "pit_seconds_range": [
+      10,
+      22
+    ],
+    "initial_pace_eases_to_cooldown": true,
+    "late_finisher_recorded_tail": true
   },
   "field_map_checks": {
     "additional_drivers": 21,
     "source_location_rows": 512757,
-    "retained_recorded_points": 150129,
-    "snapshot_bytes": 3103067,
+    "retained_recorded_points": 150368,
+    "snapshot_bytes": 3112624,
     "every_retained_point_matches_captured_source": true,
     "clock_and_manifest_hashes_match": true,
     "additional_pit_visits_checked": 71,
@@ -106,7 +113,8 @@
     "all_driver_pit_badges": true,
     "stationary_indicator_not_retirement_timestamp": true,
     "worker_loading_and_isolated_retry": true,
-    "driver_whitelist_and_method_checks": true
+    "driver_whitelist_and_method_checks": true,
+    "finish_tail_points": 239
   },
   "safety_car_review": {
     "hamilton_p17_to_p15_coincides_with_norris_leclerc_pits": true,
@@ -117,7 +125,7 @@
     "sc_return_control_line_context": true
   },
   "logic_tests": {
-    "passed": 31,
+    "passed": 37,
     "failed": 0
   },
   "driver_label_checks": {
@@ -126,7 +134,14 @@
     "marker_centred_at_calculated_car_position": true,
     "contrast_aware_text": true,
     "toggle_and_hover_retained": true,
-    "close_car_markers_may_overlap": true
+    "close_car_markers_may_overlap": true,
+    "radius_scales_with_map_height": true,
+    "normal_marker_radius_px": [
+      7,
+      11.8
+    ],
+    "pit_marker_scale": 0.62,
+    "retirement_shrink_then_remove": true
   },
   "retirement_display_checks": {
     "confirmed_final_dnf_required": true,
@@ -141,7 +156,10 @@
       "63": 5761.147
     },
     "hidden_dot_and_dnf_row_after_estimate": true,
-    "rewind_restores_pre_retirement_state": true
+    "rewind_restores_pre_retirement_state": true,
+    "full_size_stopped_seconds": 4,
+    "shrink_seconds": 4,
+    "stationary_display_anchored": true
   },
   "circuit_caution_checks": {
     "sc_vsc_banner": true,
@@ -177,5 +195,22 @@
     "hamilton_reviewed_windows": true,
     "other_windows_approximate": true,
     "seeking_deterministic": true
+  },
+  "field_timing_checks": {
+    "drivers": 22,
+    "interval_observations": 21448,
+    "lap_rows": 1145,
+    "no_future_completed_laps": true,
+    "interval_matches_current_car_ahead": true,
+    "interval_max_age_seconds": 30,
+    "same_numbered_lap_pace_comparison": true,
+    "independent_final_lap_boundaries": true
+  },
+  "rolling_sector_checks": {
+    "no_future_sector_results": true,
+    "reset_only_active_sector": true,
+    "retain_previous_later_sectors": true,
+    "completed_split_quality_label": true,
+    "seek_deterministic": true
   }
 }

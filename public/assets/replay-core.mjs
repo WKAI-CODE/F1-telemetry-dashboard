@@ -1,5 +1,7 @@
 // Pure replay rules. UI code is separate so timing and seeking can be tested.
 export const GAP_LIMIT = 1.5;
+// Only map display interpolation tolerates sparse retained samples. Telemetry stays strict.
+export const MAP_GAP_LIMIT = 2.5;
 export const clamp = (value, low, high) => Math.max(low, Math.min(high, value));
 
 export function indexAt(rows, t, key = "t") {
@@ -109,7 +111,7 @@ export function fieldAt(field, t, duration) {
   if (!field?.drivers?.length) return [];
   const rows = field.drivers.map((driver) => {
     const event = driver.events[indexAt(driver.events, t)];
-    const finished = t >= duration;
+    const finished = t >= (driver.finish_s ?? duration);
     const position = finished
       ? (driver.result?.position ?? event?.position)
       : event?.position;

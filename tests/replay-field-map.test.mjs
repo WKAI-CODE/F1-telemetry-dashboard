@@ -54,7 +54,7 @@ test("all 21 additional location snapshots match the session, clock, hashes and 
     );
     count += snapshot.samples.length;
   }
-  assert.equal(count, 150129);
+  assert.equal(count, 150368);
 });
 test("other cars move independently, can stop without invented retirement times, and seeking is deterministic", () => {
   const metadata = manifest.drivers.find((d) => d.number === 63),
@@ -225,7 +225,8 @@ test("Lawson invalid coordinates are unavailable, not interpolated into extreme 
   const metadata = manifest.drivers.find((d) => d.number === 30),
     snapshot = read("../data/locations-11731/30.json");
   const car = buildFieldCar(snapshot, metadata, reference);
-  for (const t of [10, 40, 350, 390]) assert.equal(fieldCarAt(car, t), null);
+  for (const t of [10, 40, 390]) assert.equal(fieldCarAt(car, t), null);
+  assert.equal(fieldCarAt(car, 350).feedHeld, true);
   assert.ok(fieldCarAt(car, 46));
   assert.ok(fieldCarAt(car, 394));
   assert.equal(

@@ -40,9 +40,10 @@
           "quality": "api_date_exit_minus_lane_duration"
         }
       ],
-      "rows": 7149,
+      "rows": 7159,
       "source_rows": 24417,
-      "sha256": "c2c249b50d3f19286c7dfa84598957914cc304f64c393c4f87110d853dcb7647"
+      "sha256": "6535c07d9773cb799641be0dbf777dfcb71a69734f67c08320bb8e5bda80c911",
+      "finish_tail_points": 10
     },
     {
       "number": 3,
@@ -75,7 +76,8 @@
       ],
       "rows": 7149,
       "source_rows": 24417,
-      "sha256": "12e8ae500c393c505d50c5bc90f756aaa4132de8d74a125e885431d0e01b9723"
+      "sha256": "08ab9a660e2a3e5b30d877ea12d81c406d8f79586bbb8cf2c64de2badfae93f4",
+      "finish_tail_points": 0
     },
     {
       "number": 5,
@@ -122,9 +124,10 @@
           "quality": "api_date_exit_minus_lane_duration"
         }
       ],
-      "rows": 7149,
+      "rows": 7176,
       "source_rows": 24417,
-      "sha256": "8338715e47585363ac65ce3bbdfac883c37997d4fd55c505f2e69c08772d8db5"
+      "sha256": "1022a2f402d8d335e1e2992308f611ff316e0bf4f72b556e66b3012368730918",
+      "finish_tail_points": 27
     },
     {
       "number": 6,
@@ -155,9 +158,10 @@
           "quality": "api_date_exit_minus_lane_duration"
         }
       ],
-      "rows": 7149,
+      "rows": 7153,
       "source_rows": 24417,
-      "sha256": "39c82b48fecf7ad9d495887d541257debf1a91a5ed2069fabdd354d748d6455c"
+      "sha256": "5a5bea5017aa57f76e03287e67349bd94a7b945d3fe1843dd4a36e28584ae689",
+      "finish_tail_points": 4
     },
     {
       "number": 10,
@@ -196,9 +200,10 @@
           "quality": "api_date_exit_minus_lane_duration"
         }
       ],
-      "rows": 7149,
+      "rows": 7170,
       "source_rows": 24417,
-      "sha256": "8c3aefe944f4e9c30e4501667129d08144e0f7df5fca7334e652ad6b5d2283da"
+      "sha256": "bf96cd7d0b59ae7d2187bce12d8cda5b83d8673e7c889dfdb9a414c5c29bcabd",
+      "finish_tail_points": 21
     },
     {
       "number": 11,
@@ -261,9 +266,10 @@
           "quality": "api_date_exit_minus_lane_duration"
         }
       ],
-      "rows": 7149,
+      "rows": 7177,
       "source_rows": 24417,
-      "sha256": "ae3f49efc1bbf0e239f6060cbe5d55decea1cb07e9ee2cd4ebb1ee3242b0f12b"
+      "sha256": "1f5f80caf66191d9fede7e680f6086db30329624ae27a11f69a2b9278dba337d",
+      "finish_tail_points": 28
     },
     {
       "number": 12,
@@ -296,7 +302,8 @@
       ],
       "rows": 7149,
       "source_rows": 24417,
-      "sha256": "3822e3ebaae95f496c9f85c38330803cf5b73a29927f3592ec41f39122f357ed"
+      "sha256": "30b6a339997aead9dbb404acb24aa503886a60c436eecfd06cc850d491c98f9c",
+      "finish_tail_points": 0
     },
     {
       "number": 14,
@@ -327,9 +334,10 @@
           "quality": "api_date_exit_minus_lane_duration"
         }
       ],
-      "rows": 7149,
+      "rows": 7159,
       "source_rows": 24417,
-      "sha256": "11e38535d1ecd30f7a842fa3d46f73c83ffb075d5106b4e87ad284f995e8b00d"
+      "sha256": "a083013252613caf5e80fdbc7fcf4dd601453657951407a920751f2b775d6b08",
+      "finish_tail_points": 10
     },
     {
       "number": 16,
@@ -368,9 +376,10 @@
           "quality": "api_date_exit_minus_lane_duration"
         }
       ],
-      "rows": 7149,
+      "rows": 7152,
       "source_rows": 24417,
-      "sha256": "331a45c00df342f945b47eedf5fad2b08bd5e5e94cbe5a7549b70fbe36cf4de2"
+      "sha256": "aef6d7f63d56e1cf95635cf19df327c431877bf3feb5da84919e49f348d91050",
+      "finish_tail_points": 3
     },
     {
       "number": 18,
@@ -409,9 +418,10 @@
           "quality": "api_date_exit_minus_lane_duration"
         }
       ],
-      "rows": 7149,
+      "rows": 7164,
       "source_rows": 24417,
-      "sha256": "dba6bd01267a3be2427afa02c652773135a22b8fbfe05ef6277ab7c426833539"
+      "sha256": "89d7983ba2bdf2d8470e57261e2dc05d8fe6afc733271a845df428118f448dac",
+      "finish_tail_points": 15
     },
     {
       "number": 23,
@@ -483,9 +493,10 @@
           "quality": "api_date_exit_minus_lane_duration"
         }
       ],
-      "rows": 7149,
+      "rows": 7163,
       "source_rows": 24417,
-      "sha256": "56e694b90c23611184fa4f837e9b3935a3d7a26577a6abf96542992d6dfe18a3"
+      "sha256": "c5a44ddf3d7d2e6ef86bb4ab8f193940079e3ad4fc04f69a3478f4bd721e1646",
+      "finish_tail_points": 14
     },
     {
       "number": 30,
@@ -516,9 +527,10 @@
           "quality": "api_date_exit_minus_lane_duration"
         }
       ],
-      "rows": 7149,
+      "rows": 7158,
       "source_rows": 24417,
-      "sha256": "63068e4298e2b74e4f1c98bd166ca42c2c4390e86215125172dc0a1acbd0cc60"
+      "sha256": "177a771dabdde98d888881a631e7b4e7a50d806970b5ceedee4fa6dcdeb51d35",
+      "finish_tail_points": 9
     },
     {
       "number": 31,
@@ -549,9 +561,10 @@
           "quality": "api_date_exit_minus_lane_duration"
         }
       ],
-      "rows": 7149,
+      "rows": 7169,
       "source_rows": 24417,
-      "sha256": "f43d0efc099a84fb3384a453b127a9312d90c91fb4db4dc7241dcd32b2e1701b"
+      "sha256": "7af95ffec4c6f512de4f0dc6c77642fa905a173598b9e87fbfcd37c90d1a9601",
+      "finish_tail_points": 20
     },
     {
       "number": 41,
@@ -582,9 +595,10 @@
           "quality": "api_date_exit_minus_lane_duration"
         }
       ],
-      "rows": 7149,
+      "rows": 7162,
       "source_rows": 24417,
-      "sha256": "77815b739e205e14a741e6ad4f7557804f62ae4b3a1db03b673d0d3b482ed18a"
+      "sha256": "306ca424e37ccae45e73ce16b68176d07528cdaf6eef3a65593a4e2321ec9e99",
+      "finish_tail_points": 13
     },
     {
       "number": 43,
@@ -615,9 +629,10 @@
           "quality": "api_date_exit_minus_lane_duration"
         }
       ],
-      "rows": 7149,
+      "rows": 7165,
       "source_rows": 24417,
-      "sha256": "7caae8ed7037200ae1938be34132b830fe859ef1f1c2d14c619b9788e27db4aa"
+      "sha256": "4944ffa42c0a246988440359f6d902592ba06dbeb528e8938dcec9b59a424c53",
+      "finish_tail_points": 16
     },
     {
       "number": 44,
@@ -674,9 +689,10 @@
           "quality": "api_date_exit_minus_lane_duration"
         }
       ],
-      "rows": 7149,
+      "rows": 7173,
       "source_rows": 24417,
-      "sha256": "7369f020ec148871360d763a24d56a471df8a6f9a367e8030bbdf5fdd9673baf"
+      "sha256": "d079b1b8bd68431a95fb1872733be60e3701b09e3f383fa59ab2c615d265a4f3",
+      "finish_tail_points": 24
     },
     {
       "number": 63,
@@ -756,9 +772,10 @@
           "quality": "api_date_exit_minus_lane_duration"
         }
       ],
-      "rows": 7149,
+      "rows": 7154,
       "source_rows": 24417,
-      "sha256": "31168b4d6b2cc240134ce81914e8d47ac08c69b7f21d2b3a5aa93380a9a0c455"
+      "sha256": "2b3bdecc7ee7dfbc561339554f0a8e0ababc355a74ce1ae3d29bea7c56a399d8",
+      "finish_tail_points": 5
     },
     {
       "number": 87,
@@ -789,10 +806,16 @@
           "quality": "api_date_exit_minus_lane_duration"
         }
       ],
-      "rows": 7149,
+      "rows": 7169,
       "source_rows": 24417,
-      "sha256": "dc76ee9a6cfe2d69fa5e5461e46772ac1c21fb55dd5cb837381c825f0308de1d"
+      "sha256": "06e07cf53886823618781e90b57bfd99da5ab029354035b16310efebb83bd484",
+      "finish_tail_points": 20
     }
   ],
-  "race_duration_s": 6440.147
+  "race_duration_s": 6440.147,
+  "finish_tail_source": {
+    "url": "https://api.openf1.org/v1/location?session_key=11731&date%3E=2026-10-04T10%3A20%3A22.100Z&date%3C=2026-10-04T10%3A20%3A48Z",
+    "response_sha256": "b7744b303f3a843f522409e6fc56caea7d871a650a226aa29eea202de753bd08"
+  },
+  "finish_tail_retrieved_on": "2026-12-16"
 }

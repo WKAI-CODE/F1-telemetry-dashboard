@@ -26,14 +26,17 @@ def main():
     previous = json.loads(manifest_path.read_text())
     origin = datetime.fromisoformat(field['replay_start_utc'].replace('Z', '+00:00'))
     race_duration = previous.get('race_duration_s', 6440.147)
-    finish = origin+timedelta(seconds=race_duration+2)
+    timing_path = project/'data/timing-11731.json'
+    timing = json.loads(timing_path.read_text()) if timing_path.exists() else {}
+    last_finish = max([race_duration]+[d['finish_s'] for d in timing.get('drivers', []) if d.get('finish_s') is not None])
+    finish = origin+timedelta(seconds=last_finish+2)
     args.cache.mkdir(parents=True, exist_ok=True)
 
     def fetch(name, endpoint, **params):
         url = 'https://api.openf1.org/v1/'+endpoint+'?'+urlencode(params)
         # OpenF1 comparison syntax has no additional '=' after the operator.
         url = url.replace('date%3E%3D=', 'date%3E').replace('date%3C%3D=', 'date%3C')
-        path = args.cache/(name+'.json')
+        path = args.cache/(name+('-through-'+str(round(last_finish)) if endpoint == 'location' else '')+'.json')
         if path.exists():
             raw = path.read_bytes()
         else:
