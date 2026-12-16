@@ -112,3 +112,9 @@ Default speed is 1×. Playback opens at 0:00 with a labelled synchronized first-
 ## Shared first launch and pit-exit queue correction
 
 All 22 first-opening map dots now share one signal (5.522 s) and blend back to recorded location timing by 120 s. This is visibly labelled simulated; sensor/timing data remain recorded. The second start remains on its recorded clock. Lap-2 long waits are moved to the pit-exit queue, in source exit order, while short observed service stops remain at team boxes. Queue arrivals/releases and the opening illustration have continuity, immutability and seeking tests. Default/Restart returns to 0:00.
+
+## High-priority motion repairs and Lap Lab
+
+Replaced noisy pit-route progress with continuous speed profiles that preserve recorded garage stops and pit-exit queues. Cooldown gauges and map distance now use one shared speed law, including the 80 km/h simulated limiter and a gentle parked stop. Return duration follows each team’s schematic parking distance.
+
+Data check is now Lap Lab: a race-style editorial layout, recorded Speed/RPM/Throttle charts, sector quality badges, peak readings, complete-control counts, eight-row sample pagination/filtering, Source JSON and Replay this lap. It uses the existing API; no new database import or dependencies.

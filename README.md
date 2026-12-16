@@ -12,9 +12,9 @@ All 22 rows fit the existing desktop tower and expanded timing window without sc
 
 - [Run the race replay panel](docs/replay-panel.md)
 - Open `http://127.0.0.1:8000/replay.html` after starting the existing development server.
-- The original `public/index.html`, `public/assets/app.js` and `public/assets/style.css` remain the separate one-lap check and learning page. The replay does not overwrite those files.
+- **Lap Lab** at `public/index.html` is the separate, redesigned Data check page: recorded signal charts, sector quality labels, peak readings, sample pagination/filtering and a direct link to replay the inspected lap. It uses the same PHP/PostgreSQL API.
 
-- [Run the one-lap browser check](docs/one-lap-check.md)
+- [Explore Lap Lab / Data check](docs/one-lap-check.md)
 - [Database setup and import](database/README.md)
 - [Database schema](database/schema.sql)
 - [Validation queries](database/validate_import.sql)
@@ -30,3 +30,5 @@ Pit stops and post-race parking now use the FIA’s Sepang 2026 team garage allo
 The default opening and Restart now begin at 0:00 with a labelled synchronized map launch. All 22 dots share the same launch signal; the illustration rejoins the recorded map clock by 2:00. **Grid launch** jumps to the later recorded restart around 6:30. Recorded readings and timing are unchanged. Lap-2 long waits are shown at the pit-exit queue, while short observed tyre-service stops remain at the team boxes. Original grid/current/final position changes appear in the tower, expanded timing and Hamilton header. Cooldown gets a blue **COOLDOWN LAP · SIMULATED** banner and replaces the race-lap counter with its phase. The Ferrari garage outline square is removed. Simulated passing during cooldown never changes the final classification.
 
 Hamilton’s cooldown now keeps the instruments working with explicitly **SIMULATED TELEMETRY**: speed, RPM, gears, throttle, brake and speed trace. The simulated battery recovers partially during coasting and braking (about 15% → 37% in this return), then holds when parked. Original race readings and results are unchanged; no database re-import is needed.
+
+High-priority motion fixes replace noisy pit-distance playback with smooth travel between recorded stop/queue anchors. Cooldown map movement and instruments now share one speed profile, with an 80 km/h simulated pit limiter and a gentle stop. [Fix details and validation](docs/high-priority-fixes.md).

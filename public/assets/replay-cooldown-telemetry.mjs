@@ -1,26 +1,11 @@
 import { clamp, indexAt } from './replay-core.mjs';
-import { cooldownRoadDistance } from './replay-map.mjs';
+import { cooldownMotionSpeed } from './replay-map.mjs';
 
-// Post-race instrument illustration. These are never added to recorded feeds.
-function laneSpeed(c, elapsed) {
-  const u = clamp((elapsed - c.roadSeconds) / c.pitSeconds, 0, 1);
-  const slope = c.pitInitialSlope ?? 3;
-  return c.parkAlong / c.pitSeconds * (slope + 2 * (3 - 2 * slope) * u + 3 * (slope - 2) * u * u);
-}
+// Read the exact same speed profile used to place the cooldown dot.
 function speedAt(model, c, t) {
-  const elapsed = clamp(t - c.raceEnd, 0, c.duration);
-  if (t >= c.end) return 0;
-  const metresPerUnit = 5543 / model.distances.at(-1);
-  if (elapsed >= c.roadSeconds) return clamp(laneSpeed(c, elapsed) * metresPerUnit * 3.6, 0, 80);
-  const low = Math.max(0, elapsed - 0.05), high = Math.min(c.roadSeconds, elapsed + 0.05);
-  const speed = (cooldownRoadDistance(c, high) - cooldownRoadDistance(c, low)) / (high - low) * metresPerUnit * 3.6;
-  // Schematic path length is not surveyed: ease the instrument illustration to
-  // a pit-limiter value over the last eight road seconds.
-  const pitEntrySpeed = Math.min(80, laneSpeed(c, c.roadSeconds) * metresPerUnit * 3.6);
-  const u = clamp((elapsed - c.roadSeconds + 8) / 8, 0, 1);
-  const blend = u * u * (3 - 2 * u);
-  return Math.max(0, speed + (pitEntrySpeed - speed) * blend);
+  return cooldownMotionSpeed(c, clamp(t - c.raceEnd, 0, c.duration)) * 5543 / model.distances.at(-1) * 3.6;
 }
+
 function simulatedSample(model, c, t) {
   const elapsed = t - c.raceEnd, parked = t >= c.end, inPit = elapsed >= c.roadSeconds;
   const speed = speedAt(model, c, t);

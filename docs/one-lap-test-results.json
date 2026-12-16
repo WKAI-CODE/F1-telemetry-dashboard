@@ -23,5 +23,25 @@
     "page_errors": []
   },
   "windows_php86_launch_tested": false,
-  "user_database_modified_by_assistant": false
+  "user_database_modified_by_assistant": false,
+  "lap_lab_redesign": {
+    "lap31_values": "passed",
+    "pagination_and_filter": "passed",
+    "chart_metrics_and_missing_breaks": "passed",
+    "lap32_tyres": "passed",
+    "split_quality_labels": "passed",
+    "selected_lap_replay_link": "passed",
+    "rapid_selection_abort": "passed",
+    "failed_load_hides_stale_results_and_recovers": "passed",
+    "layouts": [
+      "1920x1080",
+      "1440x900",
+      "1366x768",
+      "1024x768",
+      "768x1024",
+      "390x844",
+      "360x800"
+    ],
+    "javascript_errors": []
+  }
 }

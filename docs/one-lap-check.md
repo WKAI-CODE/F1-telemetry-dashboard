@@ -1,6 +1,6 @@
-# Read one lap through PHP
+# Lap Lab / Data check
 
-This milestone connects the browser to PHP and PostgreSQL. It shows a selected lap's recorded results and a small telemetry preview. It is not yet the animated dashboard.
+Lap Lab is the Data check page for inspecting one recorded Hamilton lap. It connects the browser to PHP and PostgreSQL, with a separate link back to the animated replay.
 
 ## Start on your Windows computer
 
@@ -29,9 +29,9 @@ The corresponding browser address is then `http://127.0.0.1:8001`.
 2. Load lap **32**: reported time **2:00.477**, position at lap end **P7**, **MEDIUM**, reported age **4** laps, used set.
 3. Load lap **2**: sector 3 is displayed as **2:25.264, calculated**, with the recorded split still unavailable.
 4. Load lap **1**: sector 1 is labelled provider-only. Enable **Unavailable controls only** to inspect missing readings shown as `—`.
-5. Use **View JSON** to see the response from `api/lap.php?lap=31`.
+5. Use **Source JSON** to see the response from `api/lap.php?lap=31`.
 
-The response includes every telemetry and location sample for the selected lap. The page deliberately previews only the first ten relevant telemetry rows. The unavailable-controls filter shows the first ten matching rows, not invented replacement values.
+The response includes every telemetry and location sample for the selected lap. The ledger pages through all matching telemetry in groups of eight, with Previous/Next controls. The unavailable-controls filter resets to the first matching page and leaves missing cells as dashes. Switch the chart between Speed, RPM and Throttle; gaps over 1.5 seconds and missing channels break the plotted line. Peak readings and complete-control counts are calculated from the selected lap’s actual samples. **Replay this lap** opens the main replay at that lap.
 
 ## How this works
 
@@ -60,9 +60,9 @@ If needed, set the non-password values in the terminal before starting the scrip
 
 ## Meanings to keep clear
 
-Lap time and position refer to the recorded lap result. The tyre compound and age describe the reported lap record, not the exact fitting instant or physical wear. Future live playback will use the separate pit-exit switch events. Telemetry and coordinate samples share UTC dates but are sampled at different instants; do not match them by row number. Lap boundaries and coordinates remain approximate.
+Lap time and position refer to the recorded lap result. The tyre compound and age describe the reported lap record, not the exact fitting instant or physical wear. The main replay uses the separate pit-exit switch events. Telemetry and coordinate samples share UTC dates but are sampled at different instants; do not match them by row number. Lap boundaries and coordinates remain approximate.
 
-There is no battery percentage, moving dot, playback clock or interpolation in this milestone. These will be added after the browser-to-database flow is confirmed on the user's computer.
+Lap Lab shows recorded readings and clearly labelled calculated summaries; it contains no simulated battery or cooldown data. The moving dots and playback controls remain in the separate race replay.
 
 ## Troubleshooting
 

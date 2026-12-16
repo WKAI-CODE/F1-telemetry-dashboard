@@ -47,8 +47,28 @@
     "unavailable_system_panels_removed": "passed",
     "javascript_errors": [],
     "essential_readings_unclipped": "passed",
-    "cooldown_instruments": "simulated speed/RPM/gear/throttle/brake update during playback and zero when parked; race values unchanged",
-    "cooldown_battery": "recovers gradually below full, holds paused/parked and rewinds deterministically"
+    "cooldown_instruments": "shared motion/gauge speed, limiter, braking and parked zero readings passed",
+    "cooldown_battery": "recovers gradually below full, holds paused/parked and rewinds deterministically",
+    "lap_lab": {
+      "lap31_values": "passed",
+      "pagination_and_filter": "passed",
+      "chart_metrics_and_missing_breaks": "passed",
+      "lap32_tyres": "passed",
+      "split_quality_labels": "passed",
+      "selected_lap_replay_link": "passed",
+      "rapid_selection_abort": "passed",
+      "failed_load_hides_stale_results_and_recovers": "passed",
+      "layouts": [
+        "1920x1080",
+        "1440x900",
+        "1366x768",
+        "1024x768",
+        "768x1024",
+        "390x844",
+        "360x800"
+      ],
+      "javascript_errors": []
+    }
   },
   "response_bytes": 3736012,
   "windows_tested_by_agent": false,
@@ -100,8 +120,8 @@
     "own_driver_finish_required": true,
     "road_seconds": null,
     "pit_seconds_range": [
-      10,
-      22
+      10.704873,
+      41.967535
     ],
     "initial_pace_eases_to_cooldown": true,
     "late_finisher_recorded_tail": true,
@@ -124,7 +144,12 @@
     "sample_interval_seconds": 0.25,
     "pit_instrument_speed_cap_kmh": 80,
     "parked_zero_readings_and_battery_hold": true,
-    "race_battery_model_unchanged": true
+    "race_battery_model_unchanged": true,
+    "shared_motion_instrument_speed_profile": true,
+    "pit_map_and_instrument_speed_cap_kmh": 80,
+    "road_approach_slowdown_seconds": 8,
+    "parking_slowdown_seconds_max": 4,
+    "duration_follows_limiter_and_schematic_distance": true
   },
   "field_map_checks": {
     "additional_drivers": 21,
@@ -150,7 +175,7 @@
     "sc_return_control_line_context": true
   },
   "logic_tests": {
-    "passed": 51,
+    "passed": 56,
     "failed": 0
   },
   "driver_label_checks": {
@@ -314,5 +339,14 @@
     "arrival_hold_release_continuous": true,
     "source_windows_and_durations_unchanged": true,
     "tower_pit_exit_and_out_pit_status": true
+  },
+  "pit_motion_checks": {
+    "recorded_windows_and_service_queue_plateaux_preserved": true,
+    "additional_visits_tested": 71,
+    "race_display_speed_guard_equivalent_kmh": 440,
+    "full_field_quarter_second_audit_over450": 0,
+    "no_recorded_arrays_modified": true,
+    "unmarked_coordinate_repeats_not_invented_stops": true,
+    "source_gap_hold_tested": true
   }
 }

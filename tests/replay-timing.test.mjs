@@ -50,7 +50,7 @@ test('recorded timing covers 22 drivers and individual finish boundaries; later 
   assert.equal(fieldCarAt(car,d.finish_s+0.01).phase,'COOLDOWN');
   const a=fieldCarAt(car,d.finish_s),b=fieldCarAt(car,d.finish_s+.001);assert.ok(Math.hypot(a.x-b.x,a.y-b.y)<2);
   if(d.number===11)assert.equal(fieldCarAt(car,6445).phase,undefined);
-  assert.ok(car.cooldown.roadSeconds>=98 && car.cooldown.roadSeconds<=126 && car.cooldown.pitSeconds<=22);
+  assert.ok(car.cooldown.roadSeconds>=98 && car.cooldown.roadSeconds<=126 && car.cooldown.pitSeconds>0 && car.cooldown.pitSeconds<=65);
  }
 });
 test('Lawson waits at a stable grid position, without a branch sweep, then restarts continuously from recorded speed', () => {

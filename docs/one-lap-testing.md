@@ -21,4 +21,8 @@ Validated in an isolated Linux test environment with PHP 8.4.27, the PostgreSQL 
 - A failed load hides the previous result rather than presenting stale data.
 - Desktop and narrow mobile layouts were checked; no uncaught page errors or page-wide horizontal overflow occurred in the tested mobile viewport.
 
-The Windows PowerShell launcher and the user's PHP 8.6 environment still require the local launch check in [the guide](one-lap-check.md). This is a one-lap data reader, not a validated animated race replay. Test results are recorded in `one-lap-test-results.json`.
+The Windows PowerShell launcher and the user's PHP 8.6 environment still require the local launch check in [the guide](one-lap-check.md). This document covers the separate lap inspector; animated-replay checks are recorded in replay-test-results.json. Test results are recorded in `one-lap-test-results.json`.
+
+## Lap Lab redesign validation — 16 December 2026
+
+The redesigned frontend keeps the same API. Browser checks cover recorded lap 31/32 values, eight-row pagination and unavailable filtering, three chart channels with gaps, provider-only/calculated split badges, selected-lap replay links, rapid requests with abort/stale-response protection and failed-load recovery. The page fits without page-wide overflow at 1920×1080, 1440×900, 1366×768, 1024×768, 768×1024, 390×844 and 360×800. No uncaught JavaScript errors occurred. No new runtime dependencies or database import are required.

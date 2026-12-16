@@ -109,3 +109,7 @@ The lap-2 queue assignments are derived from the reviewed pit manifest: visits b
 ## Cooldown instruments
 
 `public/assets/replay-cooldown-telemetry.mjs` generates Hamilton’s post-finish instruments and partial battery recovery locally from the simulated return pace. No additional measured telemetry was obtained or inserted. The panel and notes label these readings simulated; source CSV/JSON/database rows remain unchanged. Rules, limits and sampling are documented in [replay-panel.md](../docs/replay-panel.md).
+
+## High-priority motion fixes and Lap Lab
+
+No source snapshot, CSV, database row, garage allocation or recorded event boundary changes in this update. Race pit motion uses smooth estimated distance profiles around retained service/exit-queue plateaux, replacing raw cumulative jitter playback. Cooldown uses one simulated speed profile for its dot and instruments, including an 80 km/h pit limit and gradual parking. The distance-dependent return takes longer than the old fixed short pit duration. Lap Lab charts and summaries are calculated only from the existing per-lap API; missing values stay missing. See [fix validation](../docs/high-priority-fixes.md).

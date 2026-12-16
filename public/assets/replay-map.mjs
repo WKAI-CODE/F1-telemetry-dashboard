@@ -1,3 +1,4 @@
+import { buildPitTravel, pitTravelAt, buildTravelSegment, travelAt } from './replay-motion.mjs';
 import { MAP_GAP_LIMIT as GAP_LIMIT, indexAt, locationAt, clamp } from "./replay-core.mjs";
 
 /** Closest point on a polyline, including points between feed samples. */
@@ -519,7 +520,7 @@ export function buildMapModel(data, reference) {
     locations.sort((a, b) => a.t - b.t);
   }
   smoothTrackProgress(locations, track, distances, opening, extent);
-  return {
+  const model = {
     pitDistances,
     pitProgress,
     distances,
@@ -536,6 +537,20 @@ export function buildMapModel(data, reference) {
     opening,
     bounds: [...track, ...pitRoute],
   };
+  if (calibrated) {
+    const unit = 5543 / distances.at(-1);
+    const trackSpeed = (a, b) => {
+      const first = trackAlongAt(model, a), last = trackAlongAt(model, b);
+      if (first == null || last == null) return 0;
+      return Math.max(0, ((last - first + distances.at(-1) * 1.5) % distances.at(-1) - distances.at(-1) / 2) / (b - a));
+    };
+    for (const window of pitProgress) window.motion = buildPitTravel(window.points, {
+      startSpeed: trackSpeed(window.start - 0.3, window.start),
+      endSpeed: trackSpeed(window.end, window.end + 0.3),
+      maxSpeed: 440 / (unit * 3.6),
+    });
+  }
+  return model;
 }
 
 // A bounded, centred local fit reduces timestamp/coordinate jitter without
@@ -632,7 +647,11 @@ export function mapPositionAt(model, t) {
     let i = sourceIndex;
     while (i >= 0 && model.locations[i].unavailable) i--;
     const last = model.locations[i];
-    if (last && t - last.t <= 10) return { ...last, feedHeld: true, interpolated: false };
+    if (last && t - last.t <= 10) {
+      const heldWindow = model.pitProgress.find(w => last.t >= w.start && last.t <= w.end);
+      const q = heldWindow?.motion ? pointOnTrack(model.pitRoute, model.pitDistances, pitTravelAt(heldWindow.motion, last.t).distance, false) : last;
+      return { ...last, x: q.x, y: q.y, feedHeld: true, interpolated: false };
+    }
     return null;
   }
   const next = model.locations[sourceIndex + 1];
@@ -660,7 +679,7 @@ export function mapPositionAt(model, t) {
     ? pointOnTrack(
         model.pitRoute,
         model.pitDistances,
-        routeProgressAt(window.points, t),
+        window.motion ? pitTravelAt(window.motion, current && (!next || next.unavailable || next.t - current.t > GAP_LIMIT) ? current.t : t).distance : routeProgressAt(window.points, t),
         false,
       )
     : trackPositionAt(model, t, point);
@@ -700,24 +719,28 @@ export function buildCooldown(model, raceEnd, options = {}) {
   let roadDistance = (((entryAlong - startAlong) % total) + total) % total;
   if (roadDistance < total * 0.6) roadDistance += total;
   const roadSeconds = options.roadSeconds ?? 110;
-  const parkAlong =
-    options.parkFraction != null
-      ? model.pitDistances.at(-1) * options.parkFraction
-      : (nearestOnPath(
-          model.pitGarage ?? model.pitRoute.at(-1),
-          model.pitRoute,
-          true,
-        )?.along ?? 0);
+  const parkAlong = options.parkFraction != null
+    ? model.pitDistances.at(-1) * options.parkFraction
+    : (nearestOnPath(model.pitGarage ?? model.pitRoute.at(-1), model.pitRoute, true)?.along ?? 0);
   const earlier = mapPositionAt(model, raceEnd - 1),
     earlierAlong = earlier ? nearestOnPath(earlier, model.track, true).along : startAlong,
     observedStep = ((startAlong - earlierAlong + total * 1.5) % total) - total / 2,
     meanSpeed = roadDistance / roadSeconds,
     initialSpeed = clamp(observedStep, meanSpeed, meanSpeed * 2.3),
     rampSeconds = 8,
-    roadSpeed = (roadDistance - initialSpeed * rampSeconds / 2) / (roadSeconds - rampSeconds / 2);
-  const pitSeconds = Math.max(10, Math.min(22, (2 * parkAlong) / roadSpeed));
-  // Cubic distance starts at road speed and eases continuously to rest.
-  const pitInitialSlope = Math.min(2.9, roadSpeed * pitSeconds / (parkAlong || 1));
+    entryRampSeconds = 8,
+    pitSpeed = 80 / 3.6 * total / 5543,
+    roadSpeed = (roadDistance - initialSpeed * rampSeconds / 2 - pitSpeed * entryRampSeconds / 2) / (roadSeconds - (rampSeconds + entryRampSeconds) / 2),
+    brakeSeconds = Math.min(4, parkAlong / pitSpeed),
+    pitSeconds = parkAlong / pitSpeed + brakeSeconds / 2;
+  // The same distance law drives the dot and its instruments. A longer drawn
+  // pit route takes longer at the limiter; never fake a lower gauge speed.
+  const pitMotion = buildTravelSegment({ t: 0, along: 0 }, { t: pitSeconds, along: parkAlong }, {
+    startSpeed: pitSpeed, endSpeed: 0, maxSpeed: pitSpeed, rampSeconds: 0,
+  });
+  pitMotion.rampIn = 0;
+  pitMotion.rampOut = brakeSeconds;
+  pitMotion.cruiseSpeed = pitSpeed;
   return {
     raceEnd,
     startAlong,
@@ -731,7 +754,9 @@ export function buildCooldown(model, raceEnd, options = {}) {
     paceCycles: options.paceCycles ?? 1,
     parkAlong,
     pitSeconds,
-    pitInitialSlope,
+    pitSpeed,
+    entryRampSeconds,
+    pitMotion,
     duration: roadSeconds + pitSeconds,
     end: raceEnd + roadSeconds + pitSeconds,
   };
@@ -753,16 +778,13 @@ export function cooldownAt(model, cooldown, time) {
       ),
     };
   const parked = time >= cooldown.end;
-  const u = parked
-    ? 1
-    : clamp((elapsed - cooldown.roadSeconds) / cooldown.pitSeconds, 0, 1);
   return {
     phase: parked ? "PARKED" : "PIT RETURN",
     inPit: true,
     ...pointOnTrack(
       model.pitRoute,
       model.pitDistances,
-      cooldown.parkAlong * ((cooldown.pitInitialSlope ?? 3) * u + (3 - 2 * (cooldown.pitInitialSlope ?? 3)) * u * u + ((cooldown.pitInitialSlope ?? 3) - 2) * u * u * u),
+      travelAt(cooldown.pitMotion, elapsed - cooldown.roadSeconds).distance,
       false,
     ),
   };
@@ -822,18 +844,39 @@ export function applyOpeningMotion(model, profile) {
 
 export function cooldownRoadDistance(c, elapsed) {
   if (!c.rampSeconds) return c.roadDistance * elapsed / c.roadSeconds;
-  const u = clamp(elapsed / c.rampSeconds, 0, 1);
-  if (elapsed < c.rampSeconds) return c.initialSpeed * elapsed + (c.roadSpeed - c.initialSpeed) * c.rampSeconds * (u ** 3 - 0.5 * u ** 4);
-  const remainingTime = c.roadSeconds - c.rampSeconds;
-  const fraction = clamp((elapsed - c.rampSeconds) / remainingTime, 0, 1);
-  // This displacement perturbation has zero value and slope at either join.
-  // Its derivative is bounded so cars always keep moving forwards.
+  const time = clamp(elapsed, 0, c.roadSeconds), u = clamp(time / c.rampSeconds, 0, 1);
+  if (time < c.rampSeconds) return c.initialSpeed * time + (c.roadSpeed - c.initialSpeed) * c.rampSeconds * (u ** 3 - 0.5 * u ** 4);
+  const middleSeconds = c.roadSeconds - c.rampSeconds - c.entryRampSeconds;
+  const initialDistance = (c.initialSpeed + c.roadSpeed) * c.rampSeconds / 2;
+  if (time > c.roadSeconds - c.entryRampSeconds) {
+    const t = time - c.roadSeconds + c.entryRampSeconds, f = t / c.entryRampSeconds;
+    return initialDistance + c.roadSpeed * middleSeconds + c.roadSpeed * t
+      + (c.pitSpeed - c.roadSpeed) * c.entryRampSeconds * (f ** 3 - 0.5 * f ** 4);
+  }
+  const fraction = (time - c.rampSeconds) / middleSeconds;
   const cycles = c.paceCycles ?? 1, amplitude = c.paceAmplitude ?? 0;
   const variation = amplitude * Math.sin(Math.PI * fraction) ** 2
     * Math.sin(2 * Math.PI * cycles * fraction + (c.pacePhase ?? 0))
     / (2 * Math.PI * cycles + Math.PI);
-  return (c.initialSpeed + c.roadSpeed) * c.rampSeconds / 2
-    + c.roadSpeed * remainingTime * (fraction + variation);
+  return initialDistance + c.roadSpeed * middleSeconds * (fraction + variation);
+}
+
+export function cooldownMotionSpeed(c, elapsed) {
+  if (elapsed >= c.duration) return 0;
+  if (elapsed >= c.roadSeconds) return travelAt(c.pitMotion, elapsed - c.roadSeconds).speed;
+  if (elapsed < c.rampSeconds) {
+    const u = clamp(elapsed / c.rampSeconds, 0, 1);
+    return c.initialSpeed + (c.roadSpeed - c.initialSpeed) * u * u * (3 - 2 * u);
+  }
+  if (elapsed > c.roadSeconds - c.entryRampSeconds) {
+    const u = (elapsed - c.roadSeconds + c.entryRampSeconds) / c.entryRampSeconds;
+    return c.roadSpeed + (c.pitSpeed - c.roadSpeed) * u * u * (3 - 2 * u);
+  }
+  const f = (elapsed - c.rampSeconds) / (c.roadSeconds - c.rampSeconds - c.entryRampSeconds);
+  const angle = 2 * Math.PI * c.paceCycles * f + c.pacePhase;
+  const derivative = c.paceAmplitude * (Math.PI * Math.sin(2 * Math.PI * f) * Math.sin(angle)
+    + 2 * Math.PI * c.paceCycles * Math.sin(Math.PI * f) ** 2 * Math.cos(angle)) / (2 * Math.PI * c.paceCycles + Math.PI);
+  return c.roadSpeed * (1 + derivative);
 }
 
 export function pitPointAt(model, fraction) {
