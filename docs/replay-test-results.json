@@ -189,7 +189,7 @@
     "sc_return_control_line_context": true
   },
   "logic_tests": {
-    "passed": 61,
+    "passed": 64,
     "failed": 0
   },
   "driver_label_checks": {
@@ -389,5 +389,21 @@
     "new_zip_reconstruction_identical": true,
     "package_sha256": "c5519a02ba6babdf1b0b46007ec9f95d255d91e14ff387e4ce6b7b4d6f719621",
     "user_database_modified": false
+  },
+  "opening_start_context_checks": {
+    "phases": "Lap 2 formation/wait, launch before lap-3 crossing, lap 3 racing and expiry verified against full API",
+    "clock": "2x playback clock advances while recorded car remains stationary; pause and backward seek restore context",
+    "precedence": "local yellow, SC and VSC remain visible; missing race control does not fabricate context",
+    "layout": "Full labels fit 1366x768, 1024x768, 1280x640; no new mobile horizontal overflow",
+    "page_errors": [],
+    "recorded_standing_start_s": 216.886,
+    "observed_hamilton_wait_s": 331.202,
+    "observed_hamilton_launch_s": 390.083,
+    "approximate_lap3_start_s": 392.859,
+    "approximate_lap3_end_s": 534.469,
+    "raw_arrays_unchanged": true,
+    "official_f1_and_fia_reports_reviewed": true,
+    "earlier_aborted_attempt_not_used_as_wait_reason": true,
+    "certified_lights_out_timestamp": false
   }
 }

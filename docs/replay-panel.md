@@ -17,6 +17,7 @@ The original learning page (`public/index.html`, `public/assets/app.js`, `public
 
 - Play/Pause, restart, timeline seeking, lap jumps and both Hamilton pit jumps share one replay clock. Space toggles playback outside form controls/dialogs.
 - Default replay speed is 1×; 2×, 3×, 5×, 10× and 20× remain available.
+- During the lap-2 grid wait, an amber explanation says why the cars stop: a standing start after the wet Safety Car laps. It changes to a green launch/lap-3 explanation when racing begins. Active caution messages take precedence. See [opening-start-context.md](opening-start-context.md) for evidence and timing limits.
 - The default opening and Restart start at 0:00. All 22 map dots wait for one shared signal at about 5.5 seconds, then launch together in a clearly labelled **SYNCHRONIZED OPENING · SIMULATED** map presentation. It blends back to recorded map timing by 2:00. Telemetry, positions, lap/sector timing and the UTC origin remain unchanged. **Grid launch** jumps to the later recorded restart at 390.083 s. Initial Play waits for field preparation, with independent retry available for a failed map.
 - The wider timing tower shows an **INTERVAL** to the car immediately ahead: P2–P1, P3–P2, etc. The first car shows LEADER. Choose **TO LEADER** for the overall gap.
 - **Expand** opens a timing table with position, original grid, places gained/lost, current lap, last completed lap, interval, leader gap, same-lap time difference against the car ahead and state. Positive lap Δ means the lap was slower. Missing/stale timing stays unavailable.
@@ -98,6 +99,7 @@ During cooldown, a separate illustration samples every 0.25 replay seconds. Road
 | public/assets/replay-field-loader.mjs | Worker optimisation with constructor/error/timeout fallback |
 | public/assets/replay-field-map.mjs | Per-driver movement, finish and retirement |
 | public/assets/replay-experience.mjs | Grid-launch selection, position changes and deterministic cooldown profiles |
+| public/assets/replay-start-context.mjs | Sourced lap-2 grid-wait, standing-launch and lap-3 explanations |
 | public/assets/replay-context.mjs | Weather, marker style and pit phase |
 | public/assets/replay-timing.mjs | Intervals, lap comparisons and rolling sectors |
 | src/replay-data.php | Read-only PostgreSQL and clock-matched packaged snapshots |
@@ -105,7 +107,7 @@ During cooldown, a separate illustration samples every 0.25 replay seconds. Road
 | data/pit-order-11731.json | FIA team garage allocations and schematic map fractions |
 | data/opening-motion-30.json | Recorded speed profile for reviewed Lawson correction |
 
-Run `node --test tests/replay-*.test.mjs` for the optional developer logic tests. Node.js is not required at runtime. All 61 tests pass. Integration used Linux PHP 8.4.27, PostgreSQL 17.12 and Chromium 156; all 24,017 Hamilton telemetry and 24,404 location samples match the source CSV unchanged. Browser checks cover timing details, rolling sectors, own-driver finish behaviour, simulated cooldown instruments and partial charging, playback/seek/retry, pits, missing controls, SC/VSC, seven desktop viewport sizes and mobile docks. Essential readings remain inside their panels and viewport. Windows remains a local user check. See [replay-test-results.json](replay-test-results.json).
+Run `node --test tests/replay-*.test.mjs` for the optional developer logic tests. Node.js is not required at runtime. All 64 tests pass. Integration used Linux PHP 8.4.27, PostgreSQL 17.12 and Chromium 156; all 24,017 Hamilton telemetry and 24,404 location samples match the source CSV unchanged. Browser checks cover timing details, rolling sectors, own-driver finish behaviour, simulated cooldown instruments and partial charging, playback/seek/retry, pits, missing controls, SC/VSC, seven desktop viewport sizes and mobile docks. Essential readings remain inside their panels and viewport. Windows remains a local user check. See [replay-test-results.json](replay-test-results.json).
 
 
 ## Opening and comparison details

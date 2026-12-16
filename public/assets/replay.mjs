@@ -1,3 +1,4 @@
+import { buildStartContext, startContextAt } from "./replay-start-context.mjs";
 import { createFieldBuilder } from "./replay-field-loader.mjs";
 import {
   clamp,
@@ -77,6 +78,7 @@ const playbackEnd = () =>
   );
 let raceHistory = [];
 let launchTime = 0;
+let startContext = null;
 let openingConfig = null, queuePlans = [];
 const fieldCars = new Map(),
   fieldFrame = new Map();
@@ -146,6 +148,7 @@ function seek(next) {
 
 function setupSession() {
   launchTime = gridLaunchAt(data);
+  startContext = buildStartContext(data, launchTime);
   openingConfig = { start_s: data.telemetry.find(sample => sample.speed >= 5)?.t ?? 0, end_s: 120 };
   queuePlans = pitExitQueueAssignments(data.field_map, launchTime);
   for (const d of data.field?.drivers ?? []) {
@@ -403,6 +406,14 @@ function render() {
   $("race-status").title = control.message
     ? `${control.message} (${control.date_utc})`
     : control.detail;
+  const startPhase = ['clear', 'unknown'].includes(control.kind) ? startContextAt(startContext, time) : null;
+  text('race-status-heading', startPhase ? 'RACE CONTEXT' : 'RACE STATUS');
+  if (startPhase) {
+    $('race-status').dataset.kind = startPhase.kind;
+    text('race-status-label', startPhase.status);
+    text('race-status-detail', startPhase.statusDetail);
+    $('race-status').title = `Opening procedure context · ${startContext.quality}. Source: ${startContext.source}`;
+  }
   fill("throttle-fill", sample?.throttle);
   fill("brake-fill", sample?.brake === true ? 100 : 0);
   text(
@@ -427,6 +438,7 @@ function render() {
   if (!postRace && time < launchTime) text('load-status', time < openingConfig.end_s
     ? `${playing ? 'OPENING RUNNING' : 'OPENING PAUSED'} · SYNCHRONIZED MAP ILLUSTRATION · Recorded readings unchanged`
     : `${playing ? 'OPENING RUNNING' : 'OPENING PAUSED'} · Recorded grid formation · Later grid launch at ${clock(launchTime)}`);
+  if (startPhase) text('load-status', `${playing ? 'REPLAY RUNNING' : 'REPLAY PAUSED'} · ${startPhase.title}`);
   Array.from($("rpm-lights").children).forEach((el, i) =>
     el.classList.toggle(
       "active",
@@ -573,19 +585,26 @@ function drawMap() {
   );
   const caution = ["sc", "vsc", "red"].includes(mapControl.kind) && time < fieldRaceEnd();
   const cooling = Boolean(postRace);
+  const startPhase = !cooling && ['clear', 'unknown'].includes(mapControl.kind) ? startContextAt(startContext, time) : null;
   const openingIllustration = time < openingConfig.end_s && !caution && !cooling;
-  $("circuit-alert").hidden = !caution && !cooling && !openingIllustration;
+  $("circuit-alert").hidden = !caution && !cooling && !openingIllustration && !startPhase;
   $("circuit")
     .closest(".circuit-stage")
-    .classList.toggle("caution-active", caution || cooling || openingIllustration);
+    .classList.toggle("caution-active", Boolean(caution || cooling || openingIllustration || startPhase));
   $("circuit").closest(".circuit-panel").dataset.control = caution
     ? mapControl.kind
-    : cooling ? 'cooldown' : openingIllustration ? 'opening' : "clear";
+    : cooling ? 'cooldown' : openingIllustration ? 'opening' : startPhase?.kind ?? "clear";
   if (openingIllustration) {
     $('circuit-alert').dataset.kind = 'opening';
     text('circuit-alert-symbol', 'MAP');
     text('circuit-alert-label', 'SYNCHRONIZED OPENING · SIMULATED');
     text('circuit-alert-detail', 'Shared launch motion · recorded clocks and readings unchanged');
+  }
+  if (startPhase) {
+    $('circuit-alert').dataset.kind = startPhase.kind;
+    text('circuit-alert-symbol', startPhase.symbol);
+    text('circuit-alert-label', startPhase.title);
+    text('circuit-alert-detail', startPhase.detail);
   }
   if (cooling) {
     $('circuit-alert').dataset.kind = 'cooldown';

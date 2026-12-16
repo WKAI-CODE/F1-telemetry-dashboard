@@ -1685,3 +1685,13 @@ main > .weather-strip b { font-size: 14px; font-weight: 700; }
 .circuit-panel[data-control="opening"] { border-color: #4d817c; }
 .car-panel[data-telemetry="simulated"] > .panel-header { background: #172a3a; }
 .car-panel[data-telemetry="simulated"] #sample-status { color: #a6caf0; }
+
+/* Start-procedure context explains a real grid wait without changing raw flags. */
+.race-status[data-kind="grid"] { border-left-color: #e3bc65; color: #edca7a; }
+.race-status[data-kind="launch"] { border-left-color: #78c4a2; color: #98d8bc; }
+.circuit-alert[data-kind="grid"] { border-color: #b28e43; background: #302917ed; color: #f1cf7e; }
+.circuit-alert[data-kind="grid"] small { color: #e0cd9d; }
+.circuit-alert[data-kind="launch"] { border-color: #4c967b; background: #14362bed; color: #a4e2c6; }
+.circuit-alert[data-kind="launch"] small { color: #b0d3c1; }
+.circuit-panel[data-control="grid"] { border-color: #9a814c; }
+.circuit-panel[data-control="launch"] { border-color: #477a65; }

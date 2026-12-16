@@ -48,7 +48,7 @@
           role="status"
           aria-live="polite"
         >
-          <span class="race-status-heading">RACE STATUS</span
+          <span class="race-status-heading" id="race-status-heading">RACE STATUS</span
           ><strong id="race-status-label">STATUS UNAVAILABLE</strong
           ><small id="race-status-detail"
             >Waiting for race-control messages</small
@@ -500,6 +500,8 @@
         race lap. Speed, RPM, gear, controls and the speed trace use explicitly simulated cooldown readings during this extra animation. The map and instruments use the same speed profile, slowing to a simulated 80 km/h in the pit lane and easing to rest. Return duration follows the drawn parking distance. The battery recovers gradually during coasting and braking, up to 22 additional percentage points with a soft ceiling below full charge; it stops recovering when parked. Hamilton’s race results and tyre age stay fixed. These are illustrative values, not measured post-race Ferrari telemetry.
       </p>
       <p>The opening map uses a labelled synchronized launch illustration, blending back to the recorded positions by 2:00; recorded readings, lap timing and ranks stay unchanged. Grid launch jumps to the later recorded restart around 6:30. Lap-2 pit-lane waits are aligned to the exit queue, with shorter observed service stops kept at team boxes. Grid-change arrows compare the original grid with recorded current/final positions. Cooldown pace and passing are simulated; final race classification stays locked.</p>
+      <p>The lap-2 grid wait prepares a standing start after the wet opening laps behind the Safety Car. Racing is underway when the field launches, with Hamilton crossing into recorded lap 3 shortly afterwards. The map explains grid formation, waiting, launch and the first racing lap. These context phases use the recorded STANDING START message, Hamilton’s continuous zero-speed period and approximate timing boundaries; they are not new flag messages or certified lights-out timestamps. The earlier software-related aborted attempt happened before this replay’s 16:33 MYT origin.</p>
+      <p><a href="https://www.formula1.com/en/latest/article/verstappen-wins-rain-hit-bahrain-gp-in-malaysia-over-antonelli-as-russell-retires-late-on.6qfpIHPch8mIVj2YgfHdCp" target="_blank" rel="noopener">Official F1 race report: opening start procedure</a></p>
       <h3>Sepang 2026 team pit boxes</h3>
       <p>Official garage allocation, arranged with the FIA fast-lane chevrons. Team markers use schematic spacing on this map; this is not surveyed pit-box GPS.</p>
       <ol id="pit-order-list"></ol>
