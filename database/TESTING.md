@@ -16,3 +16,7 @@ Checks performed:
 PGlite's test database has a fixed internal database name. The production guard was tested for rejection separately, then only the marked database-name guard was removed in the embedded-engine harness to run the import. All data, schema, transaction and validation SQL remained unchanged. The user's actual PostgreSQL installation is still the final import target; its version has not been inferred from the libpq client-library version.
 
 `test_results.json` records the engine version and successful checks. `validate_import.sql` repeats the dataset invariants in pgAdmin after local import.
+
+## Final quality-constraint validation — 16 December 2026
+
+Native PostgreSQL 17.12 and PHP 8.4.27 tests additionally reproduced the legacy NULL loophole and verified the new migration, CLI startup helper, fresh import and repeat import. Recorded-raw NULL/mismatch edits are rejected; legitimate unavailable readings still allow NULLs. Repeated migration is safe and recorded-row fingerprints are unchanged. A corrupted legacy fixture failed atomically without automatic repair. Wrong-database and connection failures were handled safely. The current ZIP reproduces byte-for-byte from its included source. See final_quality_validation in test_results.json and the final bug-fix guide.

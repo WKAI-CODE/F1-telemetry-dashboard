@@ -49,5 +49,25 @@
   ],
   "user_database_executed": false,
   "zip_reconstruction_identical": true,
-  "package_sha256": "53300ca55436b94365b3266a4e4976478acf2c543e67bb8fb087af1f986eec3f"
+  "package_sha256": "c5519a02ba6babdf1b0b46007ec9f95d255d91e14ff387e4ce6b7b4d6f719621",
+  "foundation_package_sha256": "53300ca55436b94365b3266a4e4976478acf2c543e67bb8fb087af1f986eec3f",
+  "current_package_validation_engine": "Native PostgreSQL 17.12 / PHP 8.4.27",
+  "final_quality_validation": {
+    "empty_database_skips_until_import": true,
+    "legacy_loophole_reproduced_in_fixture": true,
+    "automatic_migration_preserves_every_row": true,
+    "cli_and_sql_idempotent": true,
+    "reject_throttle_null": true,
+    "reject_brake_null": true,
+    "reject_mismatched_raw": true,
+    "unavailable_readings_still_allow_null": true,
+    "bad_legacy_data_fails_atomically_without_repairing_rows": true,
+    "wrong_database_refused": true,
+    "fresh_import_has_strong_guards": true,
+    "repeat_new_import_and_validation_pass": true,
+    "connection_failure_is_generic_and_nonzero": true,
+    "new_zip_reconstruction_identical": true,
+    "package_sha256": "c5519a02ba6babdf1b0b46007ec9f95d255d91e14ff387e4ce6b7b4d6f719621",
+    "user_database_modified": false
+  }
 }

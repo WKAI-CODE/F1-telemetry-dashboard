@@ -54,4 +54,4 @@ The PHP API and database schema/import are unchanged. No new libraries, database
 
 ## Other review items
 
-This update addresses the two high-priority motion findings and the requested Data check redesign. The worker-constructor failure fallback, optional-field-null recovery, focused timeline thumb, raw-control NULL constraint migration and expanded timing endpoint Play remain separate lower-priority findings. No database constraint migration is included.
+This update addressed the two high-priority motion findings and the requested Data check redesign. The five remaining findings have since been resolved, including the safe database constraint migration; see [final-bug-fixes.md](final-bug-fixes.md).

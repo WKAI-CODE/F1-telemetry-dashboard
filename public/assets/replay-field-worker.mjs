@@ -7,10 +7,11 @@ self.onmessage = ({ data }) => {
   }
   try {
     self.postMessage({
+      jobId: data.jobId,
       number: data.snapshot.driver_number,
       car: buildFieldCar(data.snapshot, data.metadata, reference),
     });
   } catch {
-    self.postMessage({ number: data.snapshot.driver_number, error: true });
+    self.postMessage({ jobId: data.jobId, number: data.snapshot.driver_number, error: true });
   }
 };

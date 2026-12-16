@@ -18,6 +18,11 @@ BEGIN
        OR (SELECT count(*) FROM f1.telemetry_samples WHERE race_id=1 AND driver_id=1 AND (throttle_percent IS NULL OR brake_on IS NULL)) <> 70 THEN
         RAISE EXCEPTION 'Invalid controls have not been preserved correctly';
     END IF;
+    IF EXISTS (SELECT 1 FROM f1.telemetry_samples WHERE race_id=1 AND driver_id=1
+        AND ((throttle_quality='recorded' AND throttle_raw IS NULL)
+          OR (brake_quality='recorded' AND brake_raw IS NULL))) THEN
+        RAISE EXCEPTION 'Recorded control readings must retain non-NULL raw values';
+    END IF;
     IF NOT EXISTS (SELECT 1 FROM f1.laps WHERE race_id=1 AND driver_id=1 AND lap_number=2
         AND sector3_recorded_s IS NULL AND sector3_calculated_s=145.264)
        OR NOT EXISTS (SELECT 1 FROM f1.laps WHERE race_id=1 AND driver_id=1 AND lap_number=1 AND sector1_quality='provider_only') THEN

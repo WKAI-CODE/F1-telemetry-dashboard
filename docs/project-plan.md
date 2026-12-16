@@ -118,3 +118,7 @@ All 22 first-opening map dots now share one signal (5.522 s) and blend back to r
 Replaced noisy pit-route progress with continuous speed profiles that preserve recorded garage stops and pit-exit queues. Cooldown gauges and map distance now use one shared speed law, including the 80 km/h simulated limiter and a gentle parked stop. Return duration follows each team’s schematic parking distance.
 
 Data check is now Lap Lab: a race-style editorial layout, recorded Speed/RPM/Throttle charts, sector quality badges, peak readings, complete-control counts, eight-row sample pagination/filtering, Source JSON and Replay this lap. It uses the existing API; no new database import or dependencies.
+
+## First-version bug cleanup
+
+The seven reviewed findings are addressed across the two fix updates. The final five changes add recoverable worker/optional-field loading, correct slider interaction, shared endpoint-aware transport controls and an automatic constraint-only database migration. Feature work is complete for the first version; the final local Windows launch check remains. The README transparently identifies the substantial ChatGPT implementation assistance.

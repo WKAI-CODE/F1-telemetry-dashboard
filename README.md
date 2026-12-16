@@ -2,6 +2,10 @@
 
 A learning project using Python, PHP, PostgreSQL, HTML, CSS and JavaScript.
 
+## AI-assisted learning project
+
+Built with substantial ChatGPT assistance. The project author developed the concept, chose the features, guided design changes and tested the experience; ChatGPT generated most of the implementation code. The learning goal is to understand and explain that code while developing HTML, CSS, JavaScript, PHP and PostgreSQL skills.
+
 ## Current milestone
 
 The full-race panel shows all 22 drivers as moving, team-coloured map dots, with driver-acronym circles enabled by default, slightly enlarged for readability and reduced in pit lane and hover/focus identification. Hamilton remains the only driver with detailed speed, RPM, gear, pedal, tyre and battery panels. Recorded pit visits, race positions and SC/VSC messages follow a shared clock; the map is explicitly approximate. Confirmed DNF drivers stop, wait for recorded SC/VSC, then fade out over six replay seconds and remain marked DNF in the tower. Safety-car context explains pit cycles and authorised unlapping without freezing or rewriting the timing order.
@@ -32,3 +36,5 @@ The default opening and Restart now begin at 0:00 with a labelled synchronized m
 Hamilton’s cooldown now keeps the instruments working with explicitly **SIMULATED TELEMETRY**: speed, RPM, gears, throttle, brake and speed trace. The simulated battery recovers partially during coasting and braking (about 15% → 37% in this return), then holds when parked. Original race readings and results are unchanged; no database re-import is needed.
 
 High-priority motion fixes replace noisy pit-distance playback with smooth travel between recorded stop/queue anchors. Cooldown map movement and instruments now share one speed profile, with an 80 km/h simulated pit limiter and a gentle stop. [Fix details and validation](docs/high-priority-fixes.md).
+
+The five remaining review findings are now resolved: recoverable field loading, Hamilton-only fallback for missing position data, a synchronized focused timeline, stronger database quality guards and Replay again in expanded timing. Restart with the supplied launcher to apply the safe database constraint update automatically. [Final fixes and validation](docs/final-bug-fixes.md).

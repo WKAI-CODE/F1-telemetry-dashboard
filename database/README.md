@@ -1,6 +1,6 @@
 # Import the reviewed Hamilton data
 
-This is the first database milestone. The dashboard and PHP replay API are not built yet.
+This is the reviewed database foundation used by the replay dashboard and Lap Lab.
 
 The import contains the reviewed Hamilton / Sepang snapshot: 55 laps, 24,017 car readings, 24,404 approximate location readings, three tyre stints, two pit visits, 165 sector events and 47 position-state messages. No battery readings are invented.
 
@@ -124,3 +124,7 @@ python tools/build_database_import.py --source-dir database/import/source
 Rebuilding does not connect to PostgreSQL or call external APIs. It recreates the ZIP and an ignored `database/generated` directory.
 
 Sources and their original data rights are recorded in the manifest and [data review](../docs/data-review.md). The private project dataset is not a new independent sensor recording.
+
+## Updating an existing installation
+
+After pulling the final bug-fix update, stop and restart PHP through `tools/start-dev.ps1`. It automatically applies `database/migrations/001_control_quality.sql` to add stricter raw-control quality checks without changing any race rows. No re-import is needed. Fresh import archives already have these named guards. [Details and troubleshooting](../docs/final-bug-fixes.md).

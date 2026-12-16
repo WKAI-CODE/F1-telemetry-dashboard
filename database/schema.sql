@@ -118,9 +118,9 @@ CREATE TABLE IF NOT EXISTS f1.telemetry_samples (
     brake_quality TEXT NOT NULL CHECK (brake_quality IN ('recorded','unavailable_invalid')),
     PRIMARY KEY (race_id, driver_id, recorded_at),
     FOREIGN KEY (race_id, driver_id, approximate_lap_number) REFERENCES f1.laps,
-    CHECK ((throttle_quality = 'recorded' AND throttle_percent IS NOT NULL AND throttle_raw = throttle_percent)
+    CONSTRAINT telemetry_throttle_quality_v2 CHECK ((throttle_quality = 'recorded' AND throttle_percent IS NOT NULL AND throttle_raw IS NOT NULL AND throttle_raw = throttle_percent)
         OR (throttle_quality = 'unavailable_invalid' AND throttle_percent IS NULL)),
-    CHECK ((brake_quality = 'recorded' AND brake_on IS NOT NULL AND brake_raw IN (0,100)
+    CONSTRAINT telemetry_brake_quality_v2 CHECK ((brake_quality = 'recorded' AND brake_on IS NOT NULL AND brake_raw IS NOT NULL AND brake_raw IN (0,100)
             AND brake_on = (brake_raw = 100))
         OR (brake_quality = 'unavailable_invalid' AND brake_on IS NULL))
 );

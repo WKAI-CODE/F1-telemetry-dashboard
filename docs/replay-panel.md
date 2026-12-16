@@ -9,7 +9,7 @@ git pull --ff-only
 powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\start-dev.ps1
 ```
 
-Stop an old development server with Ctrl+C before starting it again. Enter the PostgreSQL password locally, then open http://127.0.0.1:8000/replay.html and refresh with Ctrl+F5. The existing database import is sufficient. No new runtime installation is required. Keep any local learning edits if Git reports a conflict.
+Stop an old development server with Ctrl+C before starting it again. The launcher checks/applies the stricter database control-quality constraints automatically without changing recorded rows; no re-import is needed. Enter the PostgreSQL password locally, then open http://127.0.0.1:8000/replay.html and refresh with Ctrl+F5. The existing database import is sufficient. No new runtime installation is required. Keep any local learning edits if Git reports a conflict.
 
 The original learning page (`public/index.html`, `public/assets/app.js`, `public/assets/style.css`) is separate and unchanged. **Data check** opens it. `/replay.html?lap=31` opens a selected lap.
 
@@ -22,7 +22,7 @@ The original learning page (`public/index.html`, `public/assets/app.js`, `public
 - **Expand** opens a timing table with position, original grid, places gained/lost, current lap, last completed lap, interval, leader gap, same-lap time difference against the car ahead and state. Positive lap Δ means the lap was slower. Missing/stale timing stays unavailable.
 - Weather has a dedicated, larger **CIRCUIT CONDITIONS** strip below the driver header.
 - **NAMES** toggles team-coloured acronym circles/smaller plain dots. Hover a marker or focus a tower row to identify a car. Hamilton remains selected for detailed telemetry.
-- **Expand** keeps the current playback state and updates live; its own Play/Pause button controls the replay. **Data notes** pauses playback. Close or Escape dismisses either dialog. **Full screen** expands the page where supported.
+- **Expand** keeps the current playback state and updates live; its own Play/Pause/Replay again button shares the main transport action. **Data notes** pauses playback. Close or Escape dismisses either dialog. **Full screen** expands the page where supported.
 
 Desktop windows at least 1000 CSS pixels wide and 640 high fit the critical readings and controls in one viewport. The existing tower dimensions are preserved while row spacing/fonts scale to show all 22 drivers without internal scrolling. The expanded timing window also fits all 22 rows across the tested desktop sizes. On smaller windows the content scrolls while the playback dock stays visible. Expand **Lap / pit jumps** for secondary controls.
 
@@ -95,6 +95,7 @@ During cooldown, a separate illustration samples every 0.25 replay seconds. Road
 | public/assets/replay-core.mjs | Telemetry lookup, clock, tyres, battery |
 | public/assets/replay-motion.mjs | Continuous speed/distance ramps for pit movement and parking |
 | public/assets/replay-map.mjs | Circuit/pit alignment, opening correction and returns |
+| public/assets/replay-field-loader.mjs | Worker optimisation with constructor/error/timeout fallback |
 | public/assets/replay-field-map.mjs | Per-driver movement, finish and retirement |
 | public/assets/replay-experience.mjs | Grid-launch selection, position changes and deterministic cooldown profiles |
 | public/assets/replay-context.mjs | Weather, marker style and pit phase |
@@ -104,7 +105,7 @@ During cooldown, a separate illustration samples every 0.25 replay seconds. Road
 | data/pit-order-11731.json | FIA team garage allocations and schematic map fractions |
 | data/opening-motion-30.json | Recorded speed profile for reviewed Lawson correction |
 
-Run `node --test tests/replay-*.test.mjs` for the optional developer logic tests. Node.js is not required at runtime. All 56 tests pass. Integration used Linux PHP 8.4.27, PostgreSQL 17.12 and Chromium 156; all 24,017 Hamilton telemetry and 24,404 location samples match the source CSV unchanged. Browser checks cover timing details, rolling sectors, own-driver finish behaviour, simulated cooldown instruments and partial charging, playback/seek/retry, pits, missing controls, SC/VSC, seven desktop viewport sizes and mobile docks. Essential readings remain inside their panels and viewport. Windows remains a local user check. See [replay-test-results.json](replay-test-results.json).
+Run `node --test tests/replay-*.test.mjs` for the optional developer logic tests. Node.js is not required at runtime. All 61 tests pass. Integration used Linux PHP 8.4.27, PostgreSQL 17.12 and Chromium 156; all 24,017 Hamilton telemetry and 24,404 location samples match the source CSV unchanged. Browser checks cover timing details, rolling sectors, own-driver finish behaviour, simulated cooldown instruments and partial charging, playback/seek/retry, pits, missing controls, SC/VSC, seven desktop viewport sizes and mobile docks. Essential readings remain inside their panels and viewport. Windows remains a local user check. See [replay-test-results.json](replay-test-results.json).
 
 
 ## Opening and comparison details
@@ -118,3 +119,5 @@ Arrows compare original recorded grid position with the current recorded rank or
 The outlined Ferrari garage square has been removed from the map, while the eleven small team allocation ticks and the underlying pit-box routing remain.
 
 Race pit movement now uses display-only continuous speed ramps around exact source-time service/queue plateaux. Original snapshots, entry/exit timing and garage order are unchanged. The schematic lane can exaggerate real distances, so the 440 km/h map-equivalent guard is an animation bound, not a claimed pit-lane physical speed. Cooldown uses its own true shared simulated 80 km/h profile. See [high-priority-fixes.md](high-priority-fixes.md).
+
+If optional field data is missing or has an unusable shape, Hamilton-only playback remains available and the map explains the missing data. The selected driver’s grid/final positions come from the database; unavailable other-driver classifications are not fabricated. Worker failures fall back to the same map builder, and failed field requests expose retry without disabling ongoing playback. The focused timeline resumes thumb updates as soon as active pointer/key scrubbing ends. See [final-bug-fixes.md](final-bug-fixes.md).

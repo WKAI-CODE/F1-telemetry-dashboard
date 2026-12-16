@@ -14,13 +14,13 @@ function fetchReplay(PDO $db): ?array
 SELECT r.event_name, r.circuit_name, r.event_date, r.total_laps, r.openf1_session_key AS session_key,
        extract(epoch FROM r.replay_end_utc-r.replay_start_utc)::float8 AS duration_s,
        to_char(r.replay_start_utc AT TIME ZONE 'UTC','YYYY-MM-DD"T"HH24:MI:SS.US"Z"') AS start_utc,
-       d.full_name AS driver, d.abbreviation, e.car_number, e.team_name, e.grid_position
+       d.full_name AS driver, d.abbreviation, e.car_number, e.team_name, e.grid_position, e.finish_position
 FROM f1.races r JOIN f1.race_entries e USING(race_id)
 JOIN f1.drivers d USING(driver_id)
 WHERE r.race_id=1 AND e.driver_id=1
 SQL)->fetch();
         if ($race === false) { $db->commit(); return null; }
-        foreach (['total_laps','car_number','grid_position','session_key'] as $key) $race[$key] = (int) $race[$key];
+        foreach (['total_laps','car_number','grid_position','finish_position','session_key'] as $key) $race[$key] = (int) $race[$key];
         $race['duration_s'] = (float) $race['duration_s'];
 
         // Fixed identifiers are the single reviewed race/driver supported by version one.

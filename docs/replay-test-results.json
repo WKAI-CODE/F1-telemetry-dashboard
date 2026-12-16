@@ -11,7 +11,7 @@
     "desktop_mobile_layout": "single-screen at 1024x768, 1280x640, 1280x720, 1366x768, 1440x900, 1536x864, 1920x1080; docked controls at 390 and 768px",
     "notes_dialog": "passed",
     "fullscreen_toggle": "passed",
-    "timeline_pointer_seek": "passed",
+    "timeline_pointer_seek": "active drag/key scrub holds; focused thumb follows after release",
     "pit_row_badge": "both visits and pit exit passed",
     "opening_map_dot": "visible behind start marker; opening alignment labelled",
     "play_pause_seek_restart": "passed",
@@ -68,9 +68,19 @@
         "360x800"
       ],
       "javascript_errors": []
-    }
+    },
+    "final_regressions": {
+      "worker_constructor_blocked": "22 real driver maps load through fallback; Play works; no page errors",
+      "missing_field": "Hamilton-only playback, real start/final positions and finish summary work without page errors",
+      "missing_field_and_timing": "Hamilton-only playback, real start/final positions and finish summary work without page errors",
+      "missing_malformed_field": "Hamilton-only playback, real start/final positions and finish summary work without page errors",
+      "failed_field_retry": "Play remains usable on failure; field retry restores all maps and keeps playback state",
+      "timeline": "focus, keyboard release and pointer drag/release follow playback correctly",
+      "expanded_replay_again": "endpoint restarts, keeps modal open and synchronises both transports"
+    },
+    "expanded_endpoint_replay_again": "shared transport restarts inside modal and keeps both buttons in sync"
   },
-  "response_bytes": 3736012,
+  "response_bytes": 3736032,
   "windows_tested_by_agent": false,
   "source_field_drivers": 22,
   "source_field_position_events": 880,
@@ -164,7 +174,11 @@
     "stationary_indicator_not_retirement_timestamp": true,
     "worker_loading_and_isolated_retry": true,
     "driver_whitelist_and_method_checks": true,
-    "finish_tail_points": 239
+    "finish_tail_points": 239,
+    "worker_constructor_error_fallback": true,
+    "worker_runtime_message_timeout_fallback": true,
+    "retry_keeps_playback_usable": true,
+    "missing_field_hamilton_only_fallback": true
   },
   "safety_car_review": {
     "hamilton_p17_to_p15_coincides_with_norris_leclerc_pits": true,
@@ -175,7 +189,7 @@
     "sc_return_control_line_context": true
   },
   "logic_tests": {
-    "passed": 56,
+    "passed": 61,
     "failed": 0
   },
   "driver_label_checks": {
@@ -348,5 +362,32 @@
     "no_recorded_arrays_modified": true,
     "unmarked_coordinate_repeats_not_invented_stops": true,
     "source_gap_hold_tested": true
+  },
+  "remaining_review_bug_checks": {
+    "worker_constructor_blocked": "22 real driver maps load through fallback; Play works; no page errors",
+    "missing_field": "Hamilton-only playback, real start/final positions and finish summary work without page errors",
+    "missing_field_and_timing": "Hamilton-only playback, real start/final positions and finish summary work without page errors",
+    "missing_malformed_field": "Hamilton-only playback, real start/final positions and finish summary work without page errors",
+    "failed_field_retry": "Play remains usable on failure; field retry restores all maps and keeps playback state",
+    "timeline": "focus, keyboard release and pointer drag/release follow playback correctly",
+    "expanded_replay_again": "endpoint restarts, keeps modal open and synchronises both transports"
+  },
+  "database_quality_migration": {
+    "empty_database_skips_until_import": true,
+    "legacy_loophole_reproduced_in_fixture": true,
+    "automatic_migration_preserves_every_row": true,
+    "cli_and_sql_idempotent": true,
+    "reject_throttle_null": true,
+    "reject_brake_null": true,
+    "reject_mismatched_raw": true,
+    "unavailable_readings_still_allow_null": true,
+    "bad_legacy_data_fails_atomically_without_repairing_rows": true,
+    "wrong_database_refused": true,
+    "fresh_import_has_strong_guards": true,
+    "repeat_new_import_and_validation_pass": true,
+    "connection_failure_is_generic_and_nonzero": true,
+    "new_zip_reconstruction_identical": true,
+    "package_sha256": "c5519a02ba6babdf1b0b46007ec9f95d255d91e14ff387e4ce6b7b4d6f719621",
+    "user_database_modified": false
   }
 }

@@ -26,7 +26,7 @@ An additional captured `location` tail retains 239 exact source points for later
 
 ## Tests
 
-Tests exercise all 22 timing streams, every shared short-gap interior, Lawson’s stationary/restart and join continuity, pit marker scaling, retirement stages/rewind, no future sectors/laps, interval-neighbour checks, and independent finishing. Browser tests check timing modal/mode, weather relocation, rolling sector reset, Perez racing after Hamilton’s finish, all-19 parking, viewport fit, pits and retry. All 56 portable logic checks and the integration run pass; original Hamilton CSV rows remain unchanged.
+Tests exercise all 22 timing streams, every shared short-gap interior, Lawson’s stationary/restart and join continuity, pit marker scaling, retirement stages/rewind, no future sectors/laps, interval-neighbour checks, and independent finishing. Browser tests check timing modal/mode, weather relocation, rolling sector reset, Perez racing after Hamilton’s finish, all-19 parking, viewport fit, pits and retry. All 61 portable logic checks and the integration run pass; original Hamilton CSV rows remain unchanged.
 
 Pit visit geometry aligns observed service plateaux to each team’s assigned box, with the specific lap-2 exit-queue waits handled separately below; times, lane joins and source coordinates stay unchanged. All 71 additional visits retain continuous joins under this mapping.
 

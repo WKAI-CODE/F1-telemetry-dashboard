@@ -1,3 +1,4 @@
+import { createFieldBuilder } from "./replay-field-loader.mjs";
 import {
   clamp,
   indexAt,
@@ -63,6 +64,8 @@ let lastPaint = -Infinity,
   reference = [],
   trackSegments = [];
 let loading = false;
+let initialFieldPrepared = false;
+let timelineScrubbing = false;
 let mapModel = null,
   cooldown = null,
   postRace = null;
@@ -83,12 +86,17 @@ const fieldPoint = (number) => {
 };
 const finishFor = (number) => driverFinish(data?.timing, number, data.race.duration_s);
 const fieldRaceEnd = () => Math.max(data.race.duration_s, ...(data.timing?.drivers.map(d => d.finish_s ?? 0) ?? []));
-let fieldWorker = null,
+let fieldBuilder = null,
   fieldLoading = false,
   fieldFailures = new Set(),
   mapDots = [],
   mapLabels = [],
   hoverNumber = null;
+const selectedDriver = () => data.field?.drivers?.find(d => d.number === data.race.car_number) ?? {
+  number: data.race.car_number, acronym: data.race.abbreviation, name: data.race.driver,
+  team: data.race.team_name, colour: '#ED1131', start_position: data.race.grid_position,
+  result: { position: data.race.finish_position ?? data.laps.at(-1)?.position_at_end },
+};
 const fieldPit = (number) =>
   number === data.race.car_number
     ? state.pit
@@ -142,7 +150,7 @@ function setupSession() {
   queuePlans = pitExitQueueAssignments(data.field_map, launchTime);
   for (const d of data.field?.drivers ?? []) {
     d.finish_s = finishFor(d.number);
-    d.start_position = data.field_map?.drivers.find(m => m.number === d.number)?.grid_position
+    d.start_position = data.field_map?.drivers?.find(m => m.number === d.number)?.grid_position
       ?? d.events.find(e => e.t <= 0)?.position ?? null;
   }
   $('opening-replay').title = `Jump to the later recorded grid launch at ${clock(launchTime)}. Restart returns to the synchronized opening at 0:00.`;
@@ -221,9 +229,7 @@ function setupSession() {
   reference = data.locations.filter((p) => p.lap === referenceLap.lap_number);
   mapModel = buildMapModel({ ...data, map_pit_fraction: pitBoxFor(data.pit_order, data.race.car_number)?.fraction }, reference);
   mapModel.synchronizedOpening = buildSynchronizedOpening(mapModel, openingConfig);
-  const result = data.field?.drivers.find(
-    (d) => d.number === data.race.car_number,
-  )?.result;
+  const result = selectedDriver().result;
   cooldown = buildCooldown(mapModel, data.race.duration_s, {
     parkFraction: pitParkingFraction(data.pit_order, data.race.car_number, result?.position),
     ...cooldownOptions(data.race.car_number),
@@ -304,7 +310,7 @@ function render() {
   text('lap', postRace ? postRace.phase === 'COOLDOWN' ? 'COOLDOWN' : postRace.phase === 'PARKED' ? 'PARKED' : 'PIT RETURN' : lap.lap_number);
   $('total-laps').hidden = Boolean(postRace);
   document.querySelector('.driver-strip').dataset.phase = postRace ? 'cooldown' : 'race';
-  const selected = data.field?.drivers.find(d => d.number === data.race.car_number);
+  const selected = selectedDriver();
   const change = positionChange(selected?.start_position, postRace ? selected?.result?.position : state.position);
   text('selected-position-change', `${postRace ? 'GRID → FINISH' : 'GRID → NOW'} · P${selected?.start_position ?? '—'} → P${postRace ? selected?.result?.position : state.position} · ${change.text}`);
   $('selected-position-change').title = change.label;
@@ -317,7 +323,7 @@ function render() {
   if (document.activeElement !== $("lap-jump"))
     $("lap-jump").value = lap.lap_number;
   text("elapsed", clock(time));
-  if (document.activeElement !== $("timeline")) $("timeline").value = time;
+  if (!timelineScrubbing) $("timeline").value = time;
   $("timeline").style.setProperty(
     "--played",
     `${(time / playbackEnd()) * 100}%`,
@@ -670,7 +676,7 @@ function drawMap() {
     const phase = returning
       ? location.inPit ? "IN PIT" : "ON TRACK"
       : pitPhaseAt(
-          data.field_map?.drivers.find((d) => d.number === row.number)?.pits,
+          data.field_map?.drivers?.find((d) => d.number === row.number)?.pits,
           time,
         ).phase;
     const p = project(location);
@@ -686,7 +692,7 @@ function drawMap() {
       queueing: location.queueing,
       retirementScale: location.retirementScale,
       retirementOpacity: location.retirementOpacity,
-      markerScale: pitMarkerScale(data.field_map?.drivers.find(d => d.number === row.number)?.pits, time, returning ? location : null),
+      markerScale: pitMarkerScale(data.field_map?.drivers?.find(d => d.number === row.number)?.pits, time, returning ? location : null),
     });
   }
   const location = postRace ?? openingPositionAt(mapModel, time);
@@ -695,9 +701,7 @@ function drawMap() {
   $("circuit").closest(".circuit-panel").classList.toggle("in-pit", inPit);
   if (location) {
     const p = project(location),
-      driver = data.field.drivers.find(
-        (d) => d.number === data.race.car_number,
-      );
+      driver = { ...selectedDriver(), position: state.position };
     mapDots.push({
       ...p,
       ...driver,
@@ -778,8 +782,12 @@ function drawMap() {
   $("circuit").dataset.labelCount = mapLabels.length;
   text(
     "field-map-status",
-    postRace
-      ? `${mapDots.length} CARS · FINISHERS RETURNING`
+    !data.field?.drivers?.length
+      ? 'HAM ONLY · POSITION DATA UNAVAILABLE'
+      : !data.field_map?.drivers?.length
+        ? 'HAM ONLY · FIELD MAP UNAVAILABLE'
+      : postRace
+        ? `${mapDots.length} CARS · FINISHERS RETURNING`
       : fieldLoading
         ? `LOADING FIELD ${available}/22`
         : `${mapDots.length}/${22 - retired} ACTIVE${retired ? ` · ${retired} DNF` : ""}${fieldFailures.size ? " · RETRY" : ""}`,
@@ -806,89 +814,55 @@ function refreshPlaybackRange() {
 }
 
 async function loadFieldMap() {
-  if (fieldLoading || !data?.field_map) return;
-  const preparingInitialField = fieldCars.size === 0;
-  if (preparingInitialField) $('play').disabled = true;
+  if (fieldLoading || !data?.field_map?.drivers?.length || !data.field?.drivers?.length) return;
+  const preparingInitialField = !initialFieldPrepared;
   fieldLoading = true;
-  text("field-map-status", `LOADING FIELD ${1 + fieldCars.size}/22`);
-  $("field-map-retry").hidden = true;
-  const pending = data.field_map.drivers.filter(
-    (d) => d.number !== data.race.car_number && !fieldCars.has(d.number),
-  );
-  if (!fieldWorker && typeof Worker !== "undefined") {
-    fieldWorker = new Worker(
-      new URL("./replay-field-worker.mjs", import.meta.url),
-      { type: "module" },
-    );
-    fieldWorker.postMessage({ type: "init", reference });
-  }
-  const waits = new Map();
-  if (fieldWorker) {
-    fieldWorker.onmessage = ({ data: reply }) => {
-      waits.get(reply.number)?.(reply);
-      waits.delete(reply.number);
-    };
-    fieldWorker.onerror = () => {
-      for (const [number, resolve] of waits) resolve({ number, error: true });
-      waits.clear();
-      fieldWorker.terminate();
-      fieldWorker = null;
-    };
-  }
-  let cursor = 0;
-  const next = async () => {
-    while (cursor < pending.length) {
-      const base = pending[cursor++];
-      const metadata = {
-        ...base,
-        result: data.field.drivers.find((d) => d.number === base.number)
-          ?.result,
-        race_end_s: data.race.duration_s,
-        finish_s: finishFor(base.number),
-        opening_motion: base.number === 30 ? data.opening_motion : null,
-        pit_order: data.pit_order,
-        neutralisation: neutralisationIntervals(raceHistory, data.race.duration_s),
-        synchronized_opening: openingConfig,
-        queue_windows: queuePlans.filter(queue => queue.number === base.number),
-      };
-      try {
-        const response = await fetch(
-          `api/field-map.php?driver=${metadata.number}`,
-          { cache: "no-store" },
-        );
-        if (!response.ok) throw Error("Map unavailable");
-        const snapshot = await response.json();
-        if (
-          snapshot.driver_number !== metadata.number ||
-          snapshot.session_key !== data.race.session_key ||
-          snapshot.replay_start_utc !== data.race.start_utc
-        )
-          throw Error("Map clock mismatch");
-        let car;
-        if (fieldWorker) {
-          const job = new Promise((resolve) =>
-            waits.set(metadata.number, resolve),
-          );
-          fieldWorker.postMessage({ snapshot, metadata });
-          const result = await job;
-          if (result.error) throw Error("Map alignment failed");
-          car = result.car;
-        } else car = buildFieldCar(snapshot, metadata, reference);
-        if (!car) throw Error("Empty map");
-        fieldCars.set(metadata.number, car);
-        fieldFailures.delete(metadata.number);
-      } catch {
-        fieldFailures.add(metadata.number);
+  if (preparingInitialField) $('play').disabled = true;
+  text('field-map-status', `LOADING FIELD ${1 + fieldCars.size}/22`);
+  $('field-map-retry').hidden = true;
+  const pending = data.field_map.drivers.filter(d => d.number !== data.race.car_number && !fieldCars.has(d.number));
+  try {
+    fieldBuilder ??= createFieldBuilder({ reference });
+    let cursor = 0;
+    const next = async () => {
+      while (cursor < pending.length) {
+        const base = pending[cursor++];
+        const metadata = {
+          ...base,
+          result: data.field.drivers.find(d => d.number === base.number)?.result,
+          race_end_s: data.race.duration_s, finish_s: finishFor(base.number),
+          opening_motion: base.number === 30 ? data.opening_motion : null,
+          pit_order: data.pit_order,
+          neutralisation: neutralisationIntervals(raceHistory, data.race.duration_s),
+          synchronized_opening: openingConfig,
+          queue_windows: queuePlans.filter(queue => queue.number === base.number),
+        };
+        const controller = new AbortController();
+        const timeout = setTimeout(() => controller.abort(), 15000);
+        try {
+          const response = await fetch(`api/field-map.php?driver=${metadata.number}`, { cache: 'no-store', signal: controller.signal });
+          if (!response.ok) throw Error('Map unavailable');
+          const snapshot = await response.json();
+          if (snapshot.driver_number !== metadata.number || snapshot.session_key !== data.race.session_key || snapshot.replay_start_utc !== data.race.start_utc) throw Error('Map clock mismatch');
+          const car = await fieldBuilder.build(snapshot, metadata);
+          if (!car) throw Error('Empty map');
+          fieldCars.set(metadata.number, car); fieldFailures.delete(metadata.number);
+        } catch { fieldFailures.add(metadata.number); }
+        finally { clearTimeout(timeout); }
+        render();
       }
-      render();
-    }
-  };
-  await Promise.all([next(), next(), next()]);
-  fieldLoading = false;
-  if (preparingInitialField) $('play').disabled = false;
-  refreshPlaybackRange();
-  $("field-map-retry").hidden = !fieldFailures.size;
-  render();
+    };
+    await Promise.all([next(), next(), next()]);
+  } catch {
+    for (const driver of pending) if (!fieldCars.has(driver.number)) fieldFailures.add(driver.number);
+  } finally {
+    fieldLoading = false;
+    initialFieldPrepared = true;
+    if (preparingInitialField) $('play').disabled = false;
+    refreshPlaybackRange();
+    $('field-map-retry').hidden = !fieldFailures.size;
+    render();
+  }
 }
 $("field-map-retry").addEventListener("click", loadFieldMap);
 $("map-labels").addEventListener("change", () => {
@@ -968,7 +942,7 @@ function renderPositions() {
       postRace
         ? fieldPoint(r.number)?.phase
         : pitPhaseAt(
-            data.field_map?.drivers.find((d) => d.number === r.number)?.pits,
+            data.field_map?.drivers?.find((d) => d.number === r.number)?.pits,
             time,
           ).phase,
     ]),
@@ -988,7 +962,7 @@ function renderPositions() {
     li.classList.toggle("pending", row.conflict);
     const returning = row.number === data.race.car_number ? postRace : fieldPoint(row.number)?.phase ? fieldPoint(row.number) : null;
     const phase = pitPhaseAt(
-      data.field_map?.drivers.find((d) => d.number === row.number)?.pits,
+      data.field_map?.drivers?.find((d) => d.number === row.number)?.pits,
       time,
     );
     const inPit = returning ? Boolean(returning.inPit) : Boolean(fieldPit(row.number));
@@ -1190,9 +1164,14 @@ async function load() {
       !next.locations?.length
     )
       throw Error("The imported replay is incomplete.");
+    if (!Array.isArray(next.field?.drivers)) next.field = null;
+    if (!Array.isArray(next.field_map?.drivers)) next.field_map = null;
     data = next;
     setupSession();
   } catch (error) {
+    setPlaying(false);
+    data = null;
+    for (const id of ['timeline', 'play', 'restart', 'playback-speed', 'lap-jump', 'jump-button']) $(id).disabled = true;
     text(
       "load-status",
       `${error.message} Start PHP with tools/start-dev.ps1 and open this page through http://127.0.0.1:8000/replay.html.`,
@@ -1205,16 +1184,31 @@ async function load() {
 }
 
 $("retry").addEventListener("click", load);
-$("play").addEventListener("click", () => {
-  if (!data) return;
+function togglePlayback() {
+  if (!data || fieldLoading && !initialFieldPrepared) return;
   if (time >= playbackEnd()) seek(0);
   setPlaying(!playing);
-});
+  render();
+}
+$("play").addEventListener("click", togglePlayback);
 $("restart").addEventListener("click", () => seek(0));
 $("playback-speed").addEventListener("change", (e) => {
   speed = Number(e.target.value);
   lastFrame = null;
 });
+const timelineKeys = new Set(['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End', 'PageUp', 'PageDown']);
+const finishScrub = () => {
+  if (!timelineScrubbing) return;
+  timelineScrubbing = false;
+  if (data) render();
+};
+$('timeline').addEventListener('pointerdown', () => { timelineScrubbing = true; });
+window.addEventListener('pointerup', finishScrub);
+window.addEventListener('pointercancel', finishScrub);
+window.addEventListener('blur', finishScrub);
+$('timeline').addEventListener('blur', finishScrub);
+$('timeline').addEventListener('keydown', event => { if (timelineKeys.has(event.key)) timelineScrubbing = true; });
+$('timeline').addEventListener('keyup', event => { if (timelineKeys.has(event.key)) finishScrub(); });
 $("timeline").addEventListener("input", (e) => seek(Number(e.target.value)));
 $("lap-form").addEventListener("submit", (e) => {
   e.preventDefault();
@@ -1306,7 +1300,8 @@ new ResizeObserver(([entry]) => {
 function renderTimingDetails(rows, timing) {
   const body = $('timing-body');
   text('timing-live-clock', clock(time));
-  text('timing-play', playing ? 'Pause' : 'Play');
+  text('timing-play', time >= playbackEnd() && !playing ? 'Replay again' : playing ? 'Pause' : 'Play');
+  $('timing-play').disabled = fieldLoading && !initialFieldPrepared;
   const signature = JSON.stringify(rows.map(r => [r.number, r.position, timing.get(r.number), retiredAt(fieldCars.get(r.number), time), fieldPoint(r.number)?.phase]));
   if (body.dataset.signature === signature) return;
   body.dataset.signature = signature;
@@ -1314,7 +1309,7 @@ function renderTimingDetails(rows, timing) {
     const a = timing.get(r.number), tr = document.createElement('tr');
     tr.classList.toggle('selected', r.number === 44);
     const phase = r.number === 44 ? postRace?.phase : fieldPoint(r.number)?.phase;
-    const status = retiredAt(fieldCars.get(r.number), time) || r.status === 'DNF' ? 'DNF' : phase ?? (fieldPoint(r.number)?.queueing ? 'PIT EXIT QUEUE' : pitPhaseAt(data.field_map?.drivers.find(d => d.number === r.number)?.pits, time).phase);
+    const status = retiredAt(fieldCars.get(r.number), time) || r.status === 'DNF' ? 'DNF' : phase ?? (fieldPoint(r.number)?.queueing ? 'PIT EXIT QUEUE' : pitPhaseAt(data.field_map?.drivers?.find(d => d.number === r.number)?.pits, time).phase);
     const change = positionChange(r.start_position, r.position, status === 'DNF' ? 'DNF' : r.status);
     const values = [r.position ?? '—', r.start_position ?? '—', change.text, r.acronym, a.lap ?? '—', a.completed ? `${clock(a.completed.lap_time_s, true)} · L${a.completed.lap}` : '—', status === 'DNF' ? '—' : gapText(a.interval), status === 'DNF' ? '—' : gapText(a.gap), a.delta == null ? '—' : `${deltaText(a.delta)} / ${a.ahead}`, status];
     for (const v of values) { const td = document.createElement('td'); td.textContent = v; tr.append(td); }
@@ -1330,8 +1325,6 @@ $('timing-open').addEventListener('click', () => {
 });
 $('timing-close').addEventListener('click', () => $('timing-details').close());
 
-$('timing-play').addEventListener('click', () => {
-  if (data) { setPlaying(!playing); render(); }
-});
+$('timing-play').addEventListener('click', togglePlayback);
 
 $('opening-replay').addEventListener('click', () => { if (data) seek(launchTime); });
