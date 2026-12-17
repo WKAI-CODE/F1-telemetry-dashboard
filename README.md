@@ -22,6 +22,34 @@ This is a learning and visualization project, with no claimed official F1, FIA o
 
 Detailed telemetry is Hamilton-only. Other drivers have timing and map data; they are not selectable telemetry cars in v1.0.
 
+## Dashboard walkthrough
+
+### Race replay and Hamilton telemetry
+
+Follow the field on the Sepang map alongside Hamilton's speed, RPM, gear, pedals and reported tyre set. Race positions, weather and playback controls stay visible in the same dashboard.
+
+![Sector 44 dashboard with driver positions, the Sepang circuit map and Hamilton's telemetry](docs/images/dashboard-overview.webp)
+
+<details>
+<summary><strong>Safety Car view</strong> — track status and pit activity</summary>
+
+The amber circuit and Safety Car banner make the caution period easy to recognise. The position tower also shows pit activity and retirements.
+
+![Safety Car period with an amber circuit, caution banner and pit-status labels](docs/images/safety-car.webp)
+
+</details>
+
+<details>
+<summary><strong>Expanded timing</strong> — intervals and lap comparisons</summary>
+
+Compare starting-grid changes, completed lap times, gaps to the car ahead and leader, and differences for the same completed lap. Hamilton's row is highlighted; unavailable values appear as a dash.
+
+![Expanded timing table showing all 22 drivers, position changes, intervals, lap comparisons and status](docs/images/expanded-timing.webp)
+
+</details>
+
+These screenshots show the local v1.0 replay. The map is approximate and the battery is simulated; the data categories below explain these limits.
+
 ## What the data means
 
 | Label | Examples | Interpretation |

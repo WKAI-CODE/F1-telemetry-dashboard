@@ -1,6 +1,6 @@
 # File guide
 
-This catalogue covers **all 110 tracked files** after the documentation pass. A file can be important without running in the browser: setup scripts, source records, tests and documents have separate roles.
+This catalogue covers **all 113 tracked files** including the README screenshots. A file can be important without running in the browser: setup scripts, source records, tests and documents have separate roles.
 
 No runtime file was moved or renamed. `public/` is the web root; `src/`, `data/` and `database/` are server-side/project inputs. `data/locations-11731/` has 21 files because Hamilton's coordinates come from PostgreSQL.
 
@@ -109,6 +109,9 @@ The extracted `database/import/`, regenerated `database/generated/`, caches and 
 | [docs/file-guide.md](../docs/file-guide.md) | Current guide | This complete file catalogue, including itself. |
 | [docs/final-bug-fixes.md](../docs/final-bug-fixes.md) | Dated repair record | Worker/fallback, timeline, raw-control guards and expanded Replay again repairs. |
 | [docs/high-priority-fixes.md](../docs/high-priority-fixes.md) | Dated repair record | Pit-motion repair, shared cooldown model and Lap Lab redesign; later fixes are linked. |
+| [docs/images/dashboard-overview.webp](../docs/images/dashboard-overview.webp) | Documentation · screenshot | Owner-supplied overview of the local replay dashboard, used in the README. |
+| [docs/images/expanded-timing.webp](../docs/images/expanded-timing.webp) | Documentation · screenshot | Owner-supplied full-field timing view with intervals, lap comparisons and status. |
+| [docs/images/safety-car.webp](../docs/images/safety-car.webp) | Documentation · screenshot | Owner-supplied Safety Car view showing the amber circuit, caution banner and pit labels. |
 | [docs/learning-guide.md](../docs/learning-guide.md) | Current guide | Beginner reading order through HTML/CSS/JavaScript/PHP/SQL and the replay. |
 | [docs/motion-review.md](../docs/motion-review.md) | Review/reference | Lawson corrections, map gaps, retirement/finish handling and pit-exit queue decisions. |
 | [docs/one-lap-check.md](../docs/one-lap-check.md) | Current guide | Lap Lab usage, API/data flow, connection settings and quality labels. |
