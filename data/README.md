@@ -1,5 +1,7 @@
 # Replay snapshots
 
+**Current v1.0 data reference.** These files are packaged snapshots, not a live feed. Source metadata and calculated/simulated display conventions are documented below. See [credits](../docs/credits.md), [file descriptions](../docs/file-guide.md#packaged-data) and the [documentation index](../docs/README.md).
+
 ## Position-only field snapshot
 
 `field-11731.json` adds all 22 drivers' position records to the replay. It does not add their telemetry or map coordinates, and requires no PostgreSQL migration/import.

@@ -1,40 +1,88 @@
-# F1 Telemetry Replay Dashboard
+# Sector 44 · F1 Telemetry Replay Dashboard
 
-A learning project using Python, PHP, PostgreSQL, HTML, CSS and JavaScript.
+An **AI-assisted student project** for exploring an F1 race through moving driver markers, race timing and car readings.
 
-## AI-assisted learning project
+**Status:** v1.0 complete · **Main telemetry:** Lewis Hamilton · **Circuit:** Sepang · **Runtime:** local PHP + PostgreSQL
 
-Built with substantial ChatGPT assistance. The project author developed the concept, chose the features, guided design changes and tested the experience; ChatGPT generated most of the implementation code. The learning goal is to understand and explain that code while developing HTML, CSS, JavaScript, PHP and PostgreSQL skills.
+## Authorship and AI credit
 
-## Current milestone
+Created and directed by **[WKAI-CODE](https://github.com/WKAI-CODE)**. I developed the idea, chose features, tested the dashboard and guided its design and behaviour through feedback. **ChatGPT generated most of the implementation code** and assisted with research, debugging and documentation. My next goal is to understand the code and make changes independently.
 
-The full-race panel shows all 22 drivers as moving, team-coloured map dots, with driver-acronym circles enabled by default, slightly enlarged for readability and reduced in pit lane and hover/focus identification. Hamilton remains the only driver with detailed speed, RPM, gear, pedal, tyre and battery panels. Recorded pit visits, race positions and SC/VSC messages follow a shared clock; the map is explicitly approximate. Confirmed DNF drivers stop, wait for recorded SC/VSC, then fade out over six replay seconds and remain marked DNF in the tower. Safety-car context explains pit cycles and authorised unlapping without freezing or rewriting the timing order.
+This is a learning and visualization project, with no claimed official F1, FIA or Ferrari affiliation. [Full credits and data attribution](docs/credits.md).
 
-The dashboard includes a separated paddock-side pit route, circular speed dial, stylised car illustration, timeline/lap/pit controls and clickable SC/VSC bands, a clear on-circuit caution banner and amber track outline. Playback defaults to 1× and supports 2×, 3×, 5×, 10× and 20×. Each of the 19 finishers has a distinct deterministic pace profile and starts its labelled simulated cooldown at its own final-lap boundary, then returns to the pit lane and parks, then shows a result summary and **Replay again**. Desktop controls fit one screen, with docked playback on smaller windows. Recorded weather appears in a larger strip beneath the driver header, and OUT PIT marks the first eight seconds after pit exit. Short map-feed gaps interpolate without blinking; Lawson’s reviewed opening-grid movement uses recorded speed with clearly calculated alignment. The existing PHP/PostgreSQL setup remains sufficient; the packaged field-map files require no new database import.
+## What v1.0 does
 
-All 22 rows fit the existing desktop tower and expanded timing window without scrolling. Expanded timing keeps playback running and includes its own Play/Pause control. The wider tower shows recorded intervals to the car ahead, with a leader-gap option. **Expand** opens all-driver lap times, interval, leader gap and same-lap pace difference. Hamilton’s sector cards run and lock at each sector boundary.
+- Replays the selected 55-lap race with **22 driver markers**, race positions, intervals and grid-to-current/final position changes.
+- Shows Hamilton's recorded **speed, RPM, gear, throttle and binary brake**, plus reported tyre compound and age.
+- Displays rolling sector times, pit activity, track-status messages and weather observations.
+- Explains the lap-2 grid wait and standing start; the lap-3 acknowledgement clears shortly after the field resumes.
+- Provides play/pause, a timeline, lap/pit jumps, expanded timing and **1× / 2× / 3× / 5× / 10× / 20×** playback.
+- Includes clearly labelled **simulated battery behaviour, synchronized opening-map motion and post-race cooldowns**.
+- Includes **Lap Lab**, a separate page for one-lap charts, quality labels, source JSON, filtering and pagination.
 
-- [Run the race replay panel](docs/replay-panel.md)
-- Open `http://127.0.0.1:8000/replay.html` after starting the existing development server.
-- **Lap Lab** at `public/index.html` is the separate, redesigned Data check page: recorded signal charts, sector quality labels, peak readings, sample pagination/filtering and a direct link to replay the inspected lap. It uses the same PHP/PostgreSQL API.
+Detailed telemetry is Hamilton-only. Other drivers have timing and map data; they are not selectable telemetry cars in v1.0.
 
-- [Explore Lap Lab / Data check](docs/one-lap-check.md)
-- [Database setup and import](database/README.md)
-- [Database schema](database/schema.sql)
-- [Validation queries](database/validate_import.sql)
-- [Project plan and selected features](docs/project-plan.md)
-- [Data review and limitations](docs/data-review.md)
-- [Safety-car position review](docs/safety-car-review.md)
+## What the data means
 
-If the database is already imported, start with the replay panel guide. Otherwise follow the database guide first. Passwords are entered locally at launch and are not stored in project files.
+| Label | Examples | Interpretation |
+|---|---|---|
+| Recorded / reported | Speed, RPM, gears, controls, timing ranks, pit records, weather and tyre lap age | Captured readings or reported results; not a guarantee that every sample is correct |
+| Approximate / calculated | Map alignment, pit geometry, replay boundaries and retirement/removal display | Display estimates, not certified GPS or exact marshal-action timing |
+| Calculated split | Missing lap-2 sector 3 remainder | Separate from the unavailable recorded split |
+| Simulated | Battery, synchronized first-opening map and cooldown motion/instruments | Educational animation, not measured Ferrari ERS or post-race telemetry |
+| Unavailable | Missing controls, actual battery state and wing/engine-health measurements | Missing readings stay unavailable; unsupported systems are omitted |
 
+Tyre age is **reported usage, not wear percentage**. Map order is not proof of an overtake. Cooldown passing never changes final classification. [Data meanings and sources](data/README.md).
 
-Pit stops and post-race parking now use the FIA’s Sepang 2026 team garage allocation. Spacing on the map is schematic; the researched source and exact garage groups are listed in Data notes and [pit-order-2026.md](docs/pit-order-2026.md).
+## Run locally
 
-The default opening and Restart now begin at 0:00 with a labelled synchronized map launch. All 22 dots share the same launch signal; the illustration rejoins the recorded map clock by 2:00. **Grid launch** jumps to the later recorded restart around 6:30. Recorded readings and timing are unchanged. Lap-2 long waits are shown at the pit-exit queue, while short observed tyre-service stops remain at the team boxes. Original grid/current/final position changes appear in the tower, expanded timing and Hamilton header. Cooldown gets a blue **COOLDOWN LAP · SIMULATED** banner and replaces the race-lap counter with its phase. The Ferrari garage outline square is removed. Simulated passing during cooldown never changes the final classification.
+| Page | Local address after starting PHP |
+|---|---|
+| Race replay | <http://127.0.0.1:8000/replay.html> |
+| Lap Lab / Data check | <http://127.0.0.1:8000/> |
 
-Hamilton’s cooldown now keeps the instruments working with explicitly **SIMULATED TELEMETRY**: speed, RPM, gears, throttle, brake and speed trace. The simulated battery recovers partially during coasting and braking (about 15% → 37% in this return), then holds when parked. Original race readings and results are unchanged; no database re-import is needed.
+**First setup:** configure PHP with `pdo_pgsql`, run PostgreSQL and import the included dataset using the [setup guide](docs/setup.md). pgAdmin is the management client, not the database server itself.
 
-High-priority motion fixes replace noisy pit-distance playback with smooth travel between recorded stop/queue anchors. Cooldown map movement and instruments now share one speed profile, with an 80 km/h simulated pit limiter and a gentle stop. [Fix details and validation](docs/high-priority-fixes.md).
+**Existing Windows installation:** from the repository's PowerShell terminal:
 
-The five remaining review findings are now resolved: recoverable field loading, Hamilton-only fallback for missing position data, a synchronized focused timeline, stronger database quality guards and Replay again in expanded timing. Restart with the supplied launcher to apply the safe database constraint update automatically. [Final fixes and validation](docs/final-bug-fixes.md).
+```powershell
+git pull --ff-only
+powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\start-dev.ps1
+```
+
+Enter the database password locally. Keep the terminal open; stop PHP with **Ctrl+C**. For another PHP folder, pass `-PhpFolder "C:\your-php-folder"`. The launcher also checks the database quality constraints. This documentation update needs no data re-import.
+
+If Git blocks an update, follow [preserve local edits](docs/setup.md#preserve-local-edits-when-updating). After frontend updates, refresh with **Ctrl+F5**. Use PHP rather than VS Code Live Server for these pages.
+
+## Technology and repository layout
+
+| Part | Technology | Location |
+|---|---|---|
+| Pages and appearance | HTML, CSS | [public/](public/README.md) |
+| Replay, charts and interaction | JavaScript, ES modules, Canvas | [public/assets/](public/README.md) |
+| Read-only JSON endpoints | PHP + PDO | [public/api/](public/README.md), [src/](src/README.md) |
+| Imported Hamilton records | PostgreSQL | [database/](database/README.md) |
+| Additional packaged snapshots | JSON | [data/](data/README.md) |
+| Launch and data preparation | PowerShell, PHP, Python | [tools/](tools/README.md) |
+| Optional logic tests | Node.js built-in test runner | [tests/](tests/README.md) |
+
+Python and Node.js are **not required to run the dashboard**. There is no npm build, framework installation or live OpenF1 request during normal playback. Runtime file locations are preserved; [the file guide](docs/file-guide.md) explains every tracked file.
+
+## Start reading here
+
+- **Run it:** [setup](docs/setup.md), [database import](database/README.md), [replay controls](docs/replay-panel.md).
+- **Understand it:** [file guide](docs/file-guide.md), [learning route](docs/learning-guide.md), [Lap Lab](docs/one-lap-check.md).
+- **Check the evidence:** [validation report](docs/replay-test-results.json), [review index](docs/README.md), [data provenance](data/README.md).
+- **Understand the project:** [v1.0 scope](docs/project-plan.md), [changelog](CHANGELOG.md), [AI/data/art credits](docs/credits.md).
+
+## Validation and limits
+
+The current logic suite has **65 passing tests**:
+
+```powershell
+node --test tests/replay-*.test.mjs
+```
+
+Integration checks used Linux PHP 8.4.27, PostgreSQL 17.12 and Chromium 156; all 24,017 Hamilton car samples and 24,404 location samples were compared with the included CSVs. Targeted browser checks cover the latest brief restart acknowledgement. The owner separately confirmed the updated project locally on Windows/PHP 8.6. An automated Windows test run is not claimed. [Coverage and limitations](tests/README.md).
+
+The selected event is a packaged snapshot, not a live feed. Approximate geometry, source gaps and display conventions remain documented limits. Multi-driver detailed telemetry, custom strategy simulation and a hosted public demo are outside v1.0.

@@ -1,5 +1,7 @@
 # Motion, timing and finish review
 
+> **Development review record.** This preserves findings and follow-up decisions from successive builds. The completed version and current limits are summarized in [v1.0 scope](project-plan.md); later fixes supersede earlier open items.
+
 ## Lawson opening trace
 
 Raw Lawson coordinates repeatedly contain (-7201, -8347), outside the reference bounds. His later lap-2 trace also runs beyond the starting grid before dropping out from about 348–393 seconds. Simply rejecting those coordinates removed the extreme sweep but did not repair the approach to the grid.

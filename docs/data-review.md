@@ -1,5 +1,7 @@
 # Sepang / Lewis Hamilton: data research and planning update
 
+> **Historical research — 3 December 2026.** This preserves the pre-build findings and references to an earlier, larger research pack. Statements below about an undecided start or a future implementation describe that stage. For the completed v1.0, use [current scope](project-plan.md), [data reference](../data/README.md) and [credits](credits.md).
+
 Research date: 3 December 2026, revised after the data-handling review. The selected first-version driver is **Lewis Hamilton (#44), Ferrari**, replacing Max Verstappen as the main replay subject. The circuit, race and visual direction remain Sepang, the 4 October 2026 Bahrain Grand Prix in Malaysia, a full race, one car dot, design B, recorded race strategy and a labelled simulated battery. The start date remains undecided. This deliverable contains data research, not a dashboard implementation or final project plan.
 
 ## Data issues: reviewed handling

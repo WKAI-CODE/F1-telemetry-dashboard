@@ -109,7 +109,7 @@ The internal IDs for this snapshot are `race_id = 1` and `driver_id = 1`. The Op
 - Lap 2 sector 3 is still missing. Its recorded value is `NULL`; the separate calculated remainder is `145.264` seconds. Lap 1 sector 1 is labelled provider-only.
 - Tyre age is reported completed-lap usage, not a wear percentage. Lap-based stints describe the reported lap records; for a live display during the pit visit, use the separate pit-exit switch event rather than switching immediately at a lap boundary. The fitting instant is unknown.
 - Position messages are not a count of overtakes. DRS is unavailable; it is not measured Active Aero data.
-- The later battery display will be clearly simulated and separate from these records.
+- The implemented battery display is clearly labelled simulated and is separate from these records.
 
 ## Repeating the import
 

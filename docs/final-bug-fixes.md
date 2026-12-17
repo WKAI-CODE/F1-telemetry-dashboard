@@ -1,6 +1,6 @@
 # Final five review fixes
 
-16 December 2026. This update resolves the five review findings left after the high-priority motion fixes. Features are complete for the first version; Windows/PHP 8.6 still needs the final local launch check.
+16 December 2026. This update resolves the five review findings left after the high-priority motion fixes. Features are complete for the first version. The owner subsequently confirmed the updated dashboard locally on Windows/PHP 8.6; automated coverage remains the Linux environment described below.
 
 ## Update and run
 

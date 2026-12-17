@@ -11,7 +11,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\start-dev.ps1
 
 Stop an old development server with Ctrl+C before starting it again. The launcher checks/applies the stricter database control-quality constraints automatically without changing recorded rows; no re-import is needed. Enter the PostgreSQL password locally, then open http://127.0.0.1:8000/replay.html and refresh with Ctrl+F5. The existing database import is sufficient. No new runtime installation is required. Keep any local learning edits if Git reports a conflict.
 
-The original learning page (`public/index.html`, `public/assets/app.js`, `public/assets/style.css`) is separate and unchanged. **Data check** opens it. `/replay.html?lap=31` opens a selected lap.
+Lap Lab (`public/index.html`, `public/assets/app.js`, `public/assets/style.css`) is the separate, redesigned one-lap inspector. **Data check** opens it. `/replay.html?lap=31` opens a selected lap.
 
 ## Controls and layout
 

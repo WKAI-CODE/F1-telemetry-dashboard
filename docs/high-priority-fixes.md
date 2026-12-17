@@ -1,5 +1,7 @@
 # High-priority motion repairs and Lap Lab
 
+> **Development review record.** This preserves findings and follow-up decisions from successive builds. The completed version and current limits are summarized in [v1.0 scope](project-plan.md); later fixes supersede earlier open items.
+
 16 December 2026. Follow-up to the review of commit `0b1f6e7a9f74dae672acb0a91acd8860dad08c7b`.
 
 ## Pit-route bursts
